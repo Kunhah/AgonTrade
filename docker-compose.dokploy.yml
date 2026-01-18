@@ -138,8 +138,6 @@ services:
   redis:
     image: redis:latest
     command: ["redis-server", "--appendonly", "yes"]
-    sysctls:
-      vm.overcommit_memory: "1"
     volumes:
       - redis_data:/data
     healthcheck:
