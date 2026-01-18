@@ -4,7 +4,7 @@ services:
   # -------------------------
   frontend:
     build:
-      context: https://${GITHUB_AUTH:-}github.com/Kunhah/EpochalQuant_Frontend.git
+      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Frontend.git
       dockerfile: Dockerfile
     image: epochalquant-frontend:latest
     environment:
@@ -31,7 +31,7 @@ services:
   # -------------------------
   backend:
     build:
-      context: https://${GITHUB_AUTH:-}github.com/Kunhah/EpochalQuant_Bot.git
+      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Bot.git
       dockerfile: Dockerfile
     image: epochalquant-backend:latest
     environment:
@@ -77,7 +77,7 @@ services:
   # -------------------------
   telegram:
     build:
-      context: https://${GITHUB_AUTH:-}github.com/Kunhah/EpochalQuant_Telegram.git
+      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Telegram.git
       dockerfile: Dockerfile
     image: epochalquant-telegram:latest
     environment:
@@ -96,7 +96,7 @@ services:
   # -------------------------
   discord:
     build:
-      context: https://${GITHUB_AUTH:-}github.com/Kunhah/EpochalQuant_Discord.git
+      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Discord.git
       dockerfile: Dockerfile
     image: epochalquant-discord:latest
     environment:
