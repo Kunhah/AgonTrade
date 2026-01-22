@@ -3,10 +3,8 @@ services:
   # Frontend (public)
   # -------------------------
   frontend:
-    build:
-      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Frontend.git
-      dockerfile: Dockerfile
-    image: epochalquant-frontend:latest
+    image: ${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
+    pull_policy: always
     environment:
       - EPOCHALQUANT_BACKEND_URL=http://backend:5000
       - EPOCHALQUANT_BACKEND_WS_URL=ws://backend:5000
@@ -30,10 +28,8 @@ services:
   # Backend API (internal/public)
   # -------------------------
   backend:
-    build:
-      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Bot.git
-      dockerfile: Dockerfile
-    image: epochalquant-backend:latest
+    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    pull_policy: always
     environment:
       # Server
       - RUST_LOG=info
@@ -49,8 +45,8 @@ services:
       - CASSANDRA_KEYSPACE=epochalquant
       - CASSANDRA_REPLICATION_FACTOR=1
 
-      # Redis
-      - REDIS_URL=redis://redis:6379
+      # Valkey
+      - VALKEY_URL=redis://valkey:6379
 
       # Feature flags
       - USE_PREDEFINED_BROKER=${USE_PREDEFINED_BROKER:-false}
@@ -62,7 +58,7 @@ services:
     depends_on:
       cassandra:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
@@ -76,10 +72,8 @@ services:
   # Telegram Bot
   # -------------------------
   telegram:
-    build:
-      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Telegram.git
-      dockerfile: Dockerfile
-    image: epochalquant-telegram:latest
+    image: ${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
+    pull_policy: always
     environment:
       - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?set_your_telegram_bot_token}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
@@ -95,10 +89,8 @@ services:
   # Discord Bot
   # -------------------------
   discord:
-    build:
-      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Discord.git
-      dockerfile: Dockerfile
-    image: epochalquant-discord:latest
+    image: ${EPOCHALQUANT_DISCORD_IMAGE:-docker.io/kunhah/epochalquant-discord:latest}
+    pull_policy: always
     environment:
       - DISCORD_TOKEN=${DISCORD_TOKEN:?set_your_discord_bot_token}
       - EPOCHALQUANT_API_URL=http://backend:5000
@@ -133,15 +125,15 @@ services:
     restart: unless-stopped
 
   # -------------------------
-  # Redis/Valkey
+  # Valkey
   # -------------------------
-  redis:
+  valkey:
     image: valkey/valkey:latest
     command: ["valkey-server", "--appendonly", "yes"]
     volumes:
-      - redis_data:/data
+      - valkey_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "valkey-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -149,4 +141,4 @@ services:
 
 volumes:
   cassandra_data:
-  redis_data:
+  valkey_data:

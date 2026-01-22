@@ -49,8 +49,8 @@ services:
       - CASSANDRA_KEYSPACE=epochalquant
       - CASSANDRA_REPLICATION_FACTOR=1
 
-      # Redis
-      - REDIS_URL=redis://redis:6379
+      # Valkey
+      - VALKEY_URL=redis://valkey:6379
 
       # Feature flags
       - USE_PREDEFINED_BROKER=${USE_PREDEFINED_BROKER:-false}
@@ -62,7 +62,7 @@ services:
     depends_on:
       cassandra:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
@@ -133,17 +133,17 @@ services:
     restart: unless-stopped
 
   # -------------------------
-  # Redis/Valkey
+  # Valkey
   # -------------------------
-  redis:
-    image: redis:latest
-    command: ["redis-server", "--appendonly", "yes"]
+  valkey:
+    image: valkey/valkey:latest
+    command: ["valkey-server", "--appendonly", "yes"]
     sysctls:
       vm.overcommit_memory: "1"
     volumes:
-      - redis_data:/data
+      - valkey_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "valkey-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -151,4 +151,4 @@ services:
 
 volumes:
   cassandra_data:
-  redis_data:
+  valkey_data:

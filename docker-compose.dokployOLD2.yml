@@ -1,0 +1,152 @@
+services:
+  # -------------------------
+  # Frontend (public)
+  # -------------------------
+  frontend:
+    build:
+      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Frontend.git
+      dockerfile: Dockerfile
+    image: epochalquant-frontend:latest
+    environment:
+      - EPOCHALQUANT_BACKEND_URL=http://backend:5000
+      - EPOCHALQUANT_BACKEND_WS_URL=ws://backend:5000
+      - CASSANDRA_CONTACT_POINTS=cassandra:9042
+      - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
+      - APP_BASE_URL=${APP_BASE_URL:-http://localhost}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-*}
+      - RUST_LOG=info
+    ports:
+      # Host port 8080 forwards to container port 5000; adjust if Dokploy allocates its own entrypoint.
+      - "8080:5000"
+    depends_on:
+      backend:
+        condition: service_started
+      cassandra:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # -------------------------
+  # Backend API (internal/public)
+  # -------------------------
+  backend:
+    build:
+      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Bot.git
+      dockerfile: Dockerfile
+    image: epochalquant-backend:latest
+    environment:
+      # Server
+      - RUST_LOG=info
+      - PORT=5000
+      - GRPC_PORT=5001
+
+      # Auth / Secrets (override in Dokploy)
+      - JWT_SECRET=${JWT_SECRET:-change_me}
+      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:-change_me}
+
+      # Cassandra
+      - CASSANDRA_NODES=cassandra:9042
+      - CASSANDRA_KEYSPACE=epochalquant
+      - CASSANDRA_REPLICATION_FACTOR=1
+
+      # Valkey
+      - VALKEY_URL=redis://valkey:6379
+
+      # Feature flags
+      - USE_PREDEFINED_BROKER=${USE_PREDEFINED_BROKER:-false}
+      - DISABLE_POSTGRES=1
+
+    ports:
+      - "5000:5000"
+      - "5001:5001"
+    depends_on:
+      cassandra:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    restart: unless-stopped
+
+  # -------------------------
+  # Telegram Bot
+  # -------------------------
+  telegram:
+    build:
+      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Telegram.git
+      dockerfile: Dockerfile
+    image: epochalquant-telegram:latest
+    environment:
+      - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?set_your_telegram_bot_token}
+      - CASSANDRA_CONTACT_POINTS=cassandra:9042
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
+      - EPOCHALQUANT_API_URL=http://backend:5000
+      - RUST_LOG=info
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # -------------------------
+  # Discord Bot
+  # -------------------------
+  discord:
+    build:
+      context: https://${GITHUB_AUTH:-}@github.com/Kunhah/EpochalQuant_Discord.git
+      dockerfile: Dockerfile
+    image: epochalquant-discord:latest
+    environment:
+      - DISCORD_TOKEN=${DISCORD_TOKEN:?set_your_discord_bot_token}
+      - EPOCHALQUANT_API_URL=http://backend:5000
+      - CASSANDRA_CONTACT_POINTS=cassandra:9042
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
+      - RUST_LOG=info
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # -------------------------
+  # Cassandra
+  # -------------------------
+  cassandra:
+    image: cassandra:4.1
+    environment:
+      - CASSANDRA_CLUSTER_NAME=EpochalQuantCluster
+      - CASSANDRA_DC=dc1
+      - CASSANDRA_RACK=rack1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - MAX_HEAP_SIZE=1G
+      - HEAP_NEWSIZE=256M
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh localhost 9042 -e 'SELECT now() FROM system.local;'"]
+      interval: 30s
+      timeout: 10s
+      retries: 30
+      start_period: 180s
+    restart: unless-stopped
+
+  # -------------------------
+  # Valkey
+  # -------------------------
+  valkey:
+    image: valkey/valkey:latest
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  cassandra_data:
+  valkey_data:
