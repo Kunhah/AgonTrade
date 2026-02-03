@@ -38,6 +38,9 @@ services:
 
       # Auth / Secrets (override in Dokploy)
       - JWT_SECRET=${JWT_SECRET:-change_me}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:-change_me_access}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-change_me_refresh}
+      - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:-public_jwt_secret}
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:-change_me}
 
       # Cassandra
