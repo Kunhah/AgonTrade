@@ -45,8 +45,18 @@ services:
 
       # Cassandra
       - CASSANDRA_NODES=cassandra:9042
+      - CASSANDRA_CONTACT_POINTS=cassandra:9042
       - CASSANDRA_KEYSPACE=epochalquant
       - CASSANDRA_REPLICATION_FACTOR=1
+
+      # Optional startup seed (idempotent admin upsert)
+      - VAULT_55521_AUTO_SEED=${VAULT_55521_AUTO_SEED:-false}
+      - VAULT_73194_EMAIL=${VAULT_73194_EMAIL:-}
+      - VAULT_73194_PASSWORD=${VAULT_73194_PASSWORD:-}
+      - VAULT_73194_USERNAME=${VAULT_73194_USERNAME:-}
+      - VAULT_84217_EMAIL=${VAULT_84217_EMAIL:-}
+      - VAULT_84217_PASSWORD=${VAULT_84217_PASSWORD:-}
+      - VAULT_84217_USERNAME=${VAULT_84217_USERNAME:-}
 
       # Valkey
       - VALKEY_URL=redis://valkey:6379
