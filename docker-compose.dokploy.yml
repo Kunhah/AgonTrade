@@ -203,9 +203,9 @@ services:
       - CASSANDRA_RACK=rack1
       - CASSANDRA_NUM_TOKENS=16
       - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
-      - MAX_HEAP_SIZE=1G
-      - HEAP_NEWSIZE=256M
-      - JVM_EXTRA_OPTS=-XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+ParallelRefProcEnabled -XX:+AlwaysPreTouch
+      - MAX_HEAP_SIZE=${CASSANDRA_MAX_HEAP_SIZE:-512M}
+      - HEAP_NEWSIZE=${CASSANDRA_HEAP_NEWSIZE:-128M}
+      - JVM_EXTRA_OPTS=${CASSANDRA_JVM_EXTRA_OPTS:--XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+ParallelRefProcEnabled}
     ulimits:
       nofile:
         soft: 100000
@@ -214,10 +214,10 @@ services:
       - cassandra_data:/var/lib/cassandra
     healthcheck:
       test: ["CMD-SHELL", "cqlsh localhost 9042 -e 'SELECT now() FROM system.local;'"]
-      interval: 30s
-      timeout: 10s
-      retries: 30
-      start_period: 180s
+      interval: 20s
+      timeout: 20s
+      retries: 40
+      start_period: 240s
     restart: unless-stopped
 
   # -------------------------
