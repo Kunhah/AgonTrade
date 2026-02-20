@@ -205,7 +205,8 @@ services:
       - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
       - MAX_HEAP_SIZE=${CASSANDRA_MAX_HEAP_SIZE:-512M}
       - HEAP_NEWSIZE=${CASSANDRA_HEAP_NEWSIZE:-128M}
-      - JVM_EXTRA_OPTS=${CASSANDRA_JVM_EXTRA_OPTS:--XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+ParallelRefProcEnabled}
+      # Avoid selecting a GC here; Cassandra ships JVM-version-specific GC defaults.
+      - JVM_EXTRA_OPTS=${CASSANDRA_JVM_EXTRA_OPTS:-}
     ulimits:
       nofile:
         soft: 100000
