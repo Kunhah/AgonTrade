@@ -1,0 +1,8 @@
+services:
+  frontend:
+    image: ${FAST_FRONTEND_IMAGE:-epochalquant-frontend:test}
+    pull_policy: never
+
+  backend:
+    image: ${FAST_BACKEND_IMAGE:-epochalquant-backend:test}
+    pull_policy: never

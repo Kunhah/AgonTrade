@@ -1,0 +1,569 @@
+Build target: all
+WARN: docker buildx is unavailable; falling back to classic docker build.
+----
+Building epochalquant-backend:test
+Context: /home/kunhah/Code/EpochalQuant/EpochalQuant_Bot
+Sending build context to Docker daemon  64.67MB
+Step 1/30 : FROM rust:1.88 as chef
+ ---> af306cfa71d9
+Step 2/30 : RUN apt-get update && apt-get install -y     libpq-dev     pkg-config     protobuf-compiler     ca-certificates     && rm -rf /var/lib/apt/lists/*
+ ---> Using cache
+ ---> 17e7c58df6cd
+Step 3/30 : RUN update-ca-certificates
+ ---> Using cache
+ ---> dcdf3ebfc1b1
+Step 4/30 : WORKDIR /app
+ ---> Using cache
+ ---> ca5d852c0c16
+Step 5/30 : RUN cargo install cargo-chef --locked
+ ---> Using cache
+ ---> 62a52f588ccc
+Step 6/30 : FROM chef as planner
+ ---> 62a52f588ccc
+Step 7/30 : COPY . .
+ ---> Using cache
+ ---> 30bdb8dcb913
+Step 8/30 : RUN cargo chef prepare --recipe-path recipe.json
+ ---> Using cache
+ ---> c85796248030
+Step 9/30 : FROM chef as cacher
+ ---> 62a52f588ccc
+Step 10/30 : COPY --from=planner /app/recipe.json recipe.json
+ ---> Using cache
+ ---> 6c08e34dce0a
+Step 11/30 : RUN cargo chef cook --release --recipe-path recipe.json --bin main
+ ---> Using cache
+ ---> 48c18b5fd48d
+Step 12/30 : FROM chef as builder
+ ---> 62a52f588ccc
+Step 13/30 : COPY . .
+ ---> Using cache
+ ---> 30bdb8dcb913
+Step 14/30 : COPY --from=cacher /app/target /app/target
+ ---> Using cache
+ ---> f75ed072e7ca
+Step 15/30 : COPY --from=cacher /usr/local/cargo /usr/local/cargo
+ ---> Using cache
+ ---> 59bd04aafa4a
+Step 16/30 : RUN cargo build --release --bin main     && cp /app/target/release/main /app/epochalquant
+ ---> Using cache
+ ---> a04ee0faf7fb
+Step 17/30 : FROM ubuntu:24.04
+ ---> c35e29c94501
+Step 18/30 : RUN apt-get update && apt-get install -y     ca-certificates     libpq5     curl     && rm -rf /var/lib/apt/lists/*
+ ---> Using cache
+ ---> 4ceff9c1c7c3
+Step 19/30 : RUN useradd -r -s /bin/false epochalquant
+ ---> Using cache
+ ---> 928caa73bbbf
+Step 20/30 : WORKDIR /app
+ ---> Using cache
+ ---> 7cca9ac4063c
+Step 21/30 : COPY --from=builder /app/epochalquant /app/epochalquant
+ ---> Using cache
+ ---> 0ecf2df2141f
+Step 22/30 : COPY migrations /app/migrations
+ ---> Using cache
+ ---> 6859d7b91887
+Step 23/30 : RUN chown -R epochalquant:epochalquant /app
+ ---> Using cache
+ ---> 0e60a6ea9285
+Step 24/30 : USER epochalquant
+ ---> Using cache
+ ---> 82b4b4e7dcec
+Step 25/30 : EXPOSE 5000 5001
+ ---> Using cache
+ ---> f7d63ed6dd26
+Step 26/30 : HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3     CMD curl -f http://localhost:5000/health || exit 1
+ ---> Using cache
+ ---> 320d95978d0a
+Step 27/30 : ENV RUST_LOG=info
+ ---> Using cache
+ ---> eb280bb0e7d0
+Step 28/30 : ENV PORT=5000
+ ---> Using cache
+ ---> f98ac042ae77
+Step 29/30 : ENV GRPC_PORT=5001
+ ---> Using cache
+ ---> 1b048ea30c98
+Step 30/30 : CMD ["./epochalquant"]
+ ---> Using cache
+ ---> 9700e3fca55d
+Successfully built 9700e3fca55d
+Successfully tagged epochalquant-backend:test
+----
+Building epochalquant-frontend:test
+Context: /home/kunhah/Code/EpochalQuant/EpochalQuant_Frontend
+Sending build context to Docker daemon  124.9MB
+Step 1/47 : ARG RUST_VERSION=1.88
+Step 2/47 : FROM rust:${RUST_VERSION}-slim AS builder
+ ---> 38bc5a86d998
+Step 3/47 : WORKDIR /usr/src/app
+ ---> Using cache
+ ---> e059e5b186ca
+Step 4/47 : RUN apt-get update  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends     build-essential     pkg-config     libssl-dev     ca-certificates     git     libc6-dev     curl     python3     protobuf-compiler  && rm -rf /var/lib/apt/lists/*
+ ---> Using cache
+ ---> fd6ba5b225eb
+Step 5/47 : RUN rustup target add wasm32-unknown-unknown  && curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+ ---> Using cache
+ ---> e64d80ec4ff6
+Step 6/47 : COPY Cargo.toml Cargo.lock ./
+ ---> Using cache
+ ---> cf5f798580df
+Step 7/47 : COPY backend/Cargo.toml backend/Cargo.toml
+ ---> Using cache
+ ---> 531ebf5b5de9
+Step 8/47 : COPY frontend/Cargo.toml frontend/Cargo.toml
+ ---> Using cache
+ ---> f5e153ddcd48
+Step 9/47 : COPY vendor ./vendor
+ ---> Using cache
+ ---> fa93d8830933
+Step 10/47 : COPY proto ./proto
+ ---> Using cache
+ ---> b2d96b478586
+Step 11/47 : RUN mkdir -p src backend/src frontend/src  && echo 'fn main() { println!("placeholder"); }' > src/main.rs  && echo 'fn main() { println!("placeholder"); }' > backend/src/main.rs  && echo 'pub fn placeholder() {}' > frontend/src/lib.rs
+ ---> Using cache
+ ---> 20f03e7a2aa8
+Step 12/47 : RUN cargo fetch
+ ---> Using cache
+ ---> 04e4bb995699
+Step 13/47 : COPY .cargo .cargo
+ ---> Using cache
+ ---> 2a353f54be60
+Step 14/47 : COPY backend backend
+ ---> Using cache
+ ---> 9c1de53ae5ee
+Step 15/47 : COPY proto proto
+ ---> Using cache
+ ---> f9d8bf1821ac
+Step 16/47 : COPY vendor vendor
+ ---> Using cache
+ ---> 491243217725
+Step 17/47 : RUN cargo build --release -p epochalquant_backend  && cargo build --release -p epochalquant_backend --bin admin_user_upsert
+ ---> Using cache
+ ---> 8f76e44cf524
+Step 18/47 : COPY frontend frontend
+ ---> 397d0066ae8c
+Step 19/47 : WORKDIR /usr/src/app/frontend
+ ---> Running in a4777b69921c
+ ---> Removed intermediate container a4777b69921c
+ ---> b995a77f1a6f
+Step 20/47 : RUN wasm-pack build --target web --out-dir /usr/src/app/web-dist --release -- --no-default-features --features web
+ ---> Running in aff6576b903e
+[91m[INFO]: Checking for the Wasm target...
+[0m[91m[INFO]: Compiling to Wasm...
+[0m[91m   Compiling proc-macro2 v1.0.101
+[0m[91m   Compiling serde_core v1.0.228
+[0m[91m   Compiling cfg-if v1.0.3
+[0m[91m   Compiling once_cell v1.21.3
+[0m[91m   Compiling itoa v1.0.15
+[0m[91m   Compiling memchr v2.7.5
+[0m[91m   Compiling serde v1.0.228
+[0m[91m   Compiling wasm-bindgen-shared v0.2.106
+[0m[91m   Compiling serde_json v1.0.145
+[0m[91m   Compiling unicode-ident v1.0.19
+[0m[91m   Compiling wasm-bindgen v0.2.106
+[0m[91m   Compiling ryu v1.0.20
+[0m[91m   Compiling pin-project-lite v0.2.16
+[0m[91m   Compiling[0m[91m smallvec v1.15.1
+[0m[91m   Compiling futures-core v0.3.31
+[0m[91m   Compiling parking_lot_core v0.9.11
+[0m[91m   Compiling lock_api v0.4.13
+[0m[91m   Compiling tracing-core v0.1.35
+[0m[91m   Compiling scopeguard v1.2.0
+   Compiling futures-sink v0.3.31
+[0m[91m   Compiling futures-io v0.3.31
+[0m[91m   Compiling futures-channel v0.3.31
+[0m[91m   Compiling[0m[91m pin-utils v0.1.0
+[0m[91m   Compiling slab v0.4.11
+[0m[91m   Compiling futures-task v0.3.31
+[0m[91m   Compiling[0m[91m generic-array v0.14.7
+[0m[91m   Compiling[0m[91m stable_deref_trait v1.2.0
+[0m[91m   Compiling thiserror v2.0.17
+[0m[91m   Compiling[0m[91m parking_lot v0.12.4
+[0m[91m   Compiling[0m[91m slotmap v1.0.7
+[0m[91m   Compiling[0m[91m dioxus-core-types v0.7.2
+[0m[91m   Compiling anyhow v1.0.100
+[0m[91m   Compiling rustc-hash v2.1.1
+[0m[91m   Compiling longest-increasing-subsequence v0.1.0
+   Compiling bytes v1.10.1
+[0m[91m   Compiling litemap v0.8.0
+[0m[91m   Compiling unicode-segmentation v1.12.0
+[0m[91m   Compiling lazy-js-bundle v0.7.2
+[0m[91m   Compiling writeable v0.6.1
+   Compiling proc-macro2-diagnostics v0.10.1
+[0m[91m   Compiling icu_properties_data v2.0.1
+[0m[91m   Compiling icu_normalizer_data v2.0.0
+[0m[91m   Compiling num-traits v0.2.19
+[0m[91m   Compiling siphasher v0.3.11
+[0m[91m   Compiling[0m[91m quote v1.0.40
+[0m[91m   Compiling convert_case v0.8.0
+[0m[91m   Compiling[0m[91m phf_shared v0.10.0
+[0m[91m   Compiling syn v2.0.106
+[0m[91m   Compiling typenum v1.18.0
+[0m[91m   Compiling percent-encoding v2.3.2
+[0m[91m   Compiling const_format_proc_macros v0.2.34
+[0m[91m   Compiling[0m[91m phf_generator v0.10.0
+[0m[91m   Compiling syn v1.0.109
+[0m[91m   Compiling prettyplease v0.2.37
+[0m[91m   Compiling bitflags v2.9.4
+[0m[91m   Compiling new_debug_unreachable v1.0.6
+[0m[91m   Compiling[0m[91m regex-syntax v0.8.8
+[0m[91m   Compiling keyboard-types v0.7.0
+[0m[91m   Compiling block-buffer v0.10.4
+[0m[91m   Compiling[0m[91m crypto-common v0.1.6
+[0m[91m   Compiling[0m[91m phf_codegen v0.10.0
+[0m[91m   Compiling[0m[91m string_cache_codegen v0.5.4
+[0m[91m   Compiling euclid v0.22.11
+[0m[91m   Compiling const_format v0.2.35
+[0m[91m   Compiling utf8_iter v1.0.4
+[0m[91m   Compiling fnv v1.0.7
+[0m[91m   Compiling mac v0.1.1
+   Compiling siphasher v1.0.1
+[0m[91m   Compiling lazy_static v1.5.0
+[0m[91m   Compiling[0m[91m sharded-slab v0.1.7
+[0m[91m   Compiling[0m[91m futf v0.1.5
+[0m[91m   Compiling[0m[91m markup5ever v0.11.0
+[0m[91m   Compiling[0m[91m http v1.3.1
+[0m[91m   Compiling[0m[91m regex-automata v0.4.13
+[0m[91m   Compiling[0m[91m phf_shared v0.11.3
+[0m[91m   Compiling digest v0.10.7
+[0m[91m   Compiling form_urlencoded v1.2.2
+[0m[91m   Compiling[0m[91m dioxus-document v0.7.2
+[0m[91m   Compiling[0m[91m thread_local v1.1.9
+[0m[91m   Compiling[0m[91m precomputed-hash v0.1.1
+[0m[91m   Compiling[0m[91m utf-8 v0.7.6
+[0m[91m   Compiling[0m[91m sha2 v0.10.9
+[0m[91m   Compiling tendril v0.4.3
+[0m[91m   Compiling http-body v1.0.1
+[0m[91m   Compiling phf v0.10.1
+[0m[91m   Compiling dioxus-interpreter-js v0.7.1
+[0m[91m   Compiling[0m[91m tokio v1.48.0
+[0m[91m   Compiling[0m[91m crunchy v0.2.4
+[0m[91m   Compiling subtle v2.6.1
+[0m[91m   Compiling[0m[91m log v0.4.28
+[0m[91m   Compiling base16 v0.2.1
+[0m[91m   Compiling rustc-hash v1.1.0
+[0m[91m   Compiling[0m[91m httparse v1.10.1
+[0m[91m   Compiling[0m[91m sledgehammer_utils v0.3.1
+[0m[91m   Compiling thiserror v1.0.69
+[0m[91m   Compiling[0m[91m http-body-util v0.1.3
+[0m[91m   Compiling dioxus-web v0.7.1
+[0m[91m   Compiling[0m[91m getrandom v0.3.3
+[0m[91m   Compiling regex v1.12.2
+[0m[91m   Compiling[0m[91m tower-layer v0.3.3
+[0m[91m   Compiling[0m[91m base64 v0.22.1
+[0m[91m   Compiling wasm-bindgen-macro-support v0.2.106
+   Compiling synstructure v0.13.2
+[0m[91m   Compiling[0m[91m darling_core v0.21.3
+[0m[91m   Compiling[0m[91m dioxus-rsx v0.7.2
+[0m[91m   Compiling[0m[91m matchers v0.2.0
+[0m[91m   Compiling macro-string v0.1.4
+[0m[91m   Compiling tokio-stream v0.1.18
+[0m[91m   Compiling tower-service v0.3.3
+[0m[91m   Compiling tiny-keccak v2.0.2
+[0m[91m   Compiling[0m[91m dioxus-config-macro v0.7.1
+[0m[91m   Compiling send_wrapper v0.6.0
+[0m[91m   Compiling dioxus-config-macros v0.7.1
+[0m[91m   Compiling maplit v1.0.2
+[0m[91m   Compiling byteorder v1.5.0
+[0m[91m   Compiling hmac v0.12.1
+[0m[91m   Compiling hex v0.4.3
+[0m[91m   Compiling[0m[91m serde_derive v1.0.228
+[0m[91m   Compiling[0m[91m tracing-attributes v0.1.31
+[0m[91m   Compiling[0m[91m zerofrom-derive v0.1.6
+[0m[91m   Compiling futures-macro v0.3.31
+[0m[91m   Compiling[0m[91m yoke-derive v0.8.0
+[0m[91m   Compiling[0m[91m thiserror-impl v2.0.17
+[0m[91m   Compiling[0m[91m zerovec-derive v0.11.1
+[0m[91m   Compiling futures-util v0.3.31
+[0m[91m   Compiling[0m[91m displaydoc v0.2.5
+[0m[91m   Compiling[0m[91m wasm-bindgen-macro v0.2.106
+[0m[91m   Compiling tracing v0.1.43
+[0m[91m   Compiling zerofrom v0.1.6
+[0m[91m   Compiling pin-project-internal v1.1.10
+[0m[91m   Compiling warnings-macro v0.2.0
+[0m[91m   Compiling generational-box v0.7.2
+[0m[91m   Compiling yoke v0.8.0
+[0m[91m   Compiling prost-derive v0.13.5
+[0m[91m   Compiling darling_macro v0.21.3
+[0m[91m   Compiling zerotrie v0.2.2
+[0m[91m   Compiling const-serialize-macro v0.7.1
+[0m[91m   Compiling zerovec v0.11.4
+[0m[91m   Compiling async-trait v0.1.89
+[0m[91m   Compiling dioxus-core-macro v0.7.2
+[0m[91m   Compiling dioxus-html-internal-macro v0.7.2
+[0m[91m   Compiling darling v0.21.3
+[0m[91m   Compiling[0m[91m enumset_derive v0.14.0
+[0m[91m   Compiling[0m[91m tracing-subscriber v0.3.22
+[0m[91m   Compiling pin-project v1.1.10
+[0m[91m   Compiling html5ever v0.26.0
+[0m[91m   Compiling warnings v0.2.1
+[0m[91m   Compiling sledgehammer_bindgen_macro v0.6.1
+[0m[91m   Compiling dioxus-router-macro v0.7.1
+[0m[91m   Compiling dioxus-stores-macro v0.7.1
+[0m[91m   Compiling tinystr v0.8.1
+[0m[91m   Compiling potential_utf v0.1.3
+[0m[91m   Compiling subsecond-types v0.7.2
+[0m[91m   Compiling icu_locale_core v2.0.0
+[0m[91m   Compiling[0m[91m icu_collections v2.0.0
+[0m[91m   Compiling prost v0.13.5
+[0m[91m   Compiling enumset v1.1.10
+[0m[91m   Compiling prost-types v0.13.5
+[0m[91m   Compiling icu_provider v2.0.0
+[0m[91m   Compiling string_cache v0.8.9
+[0m[91m   Compiling js-sys v0.3.83
+[0m[91m   Compiling dioxus-cli-config v0.7.1
+[0m[91m   Compiling[0m[91m icu_normalizer v2.0.0
+[0m[91m   Compiling icu_properties v2.0.1
+[0m[91m   Compiling const-serialize v0.7.1
+[0m[91m   Compiling[0m[91m sledgehammer_bindgen v0.6.0
+[0m[91m   Compiling manganis-core v0.7.1
+[0m[91m   Compiling[0m[91m prost-build v0.13.5
+[0m[91m   Compiling[0m[91m thiserror-impl v1.0.69
+[0m[91m   Compiling tonic v0.12.3
+[0m[91m   Compiling futures-executor v0.3.31
+[0m[91m   Compiling manganis-macro v0.7.1
+[0m[91m   Compiling tonic-build v0.12.3
+[0m[91m   Compiling idna_adapter v1.2.1
+[0m[91m   Compiling idna v1.1.0
+[0m[91m   Compiling dioxus-asset-resolver v0.7.1
+[0m[91m   Compiling futures v0.3.31
+[0m[91m   Compiling[0m[91m url v2.5.7
+[0m[91m   Compiling[0m[91m manganis v0.7.1
+[0m[91m   Compiling tracing-wasm v0.2.1
+[0m[91m   Compiling[0m[91m epochalquant_frontend v0.1.0 (/usr/src/app/frontend)
+[0m[91m   Compiling[0m[91m ammonia v3.3.1
+[0m[91m   Compiling dioxus-logger v0.7.1
+[0m[91m   Compiling web-sys v0.3.83
+[0m[91m   Compiling wasm-bindgen-futures v0.4.56
+[0m[91m   Compiling gloo-timers v0.3.0
+[0m[91m   Compiling serde-wasm-bindgen v0.6.5
+[0m[91m   Compiling subsecond v0.7.2
+[0m[91m   Compiling dioxus-core v0.7.2
+[0m[91m   Compiling wasm-streams v0.4.2
+[0m[91m   Compiling tonic-web-wasm-client v0.6.2
+[0m[91m   Compiling dioxus-signals v0.7.2
+   Compiling dioxus-devtools-types v0.7.1
+[0m[91m   Compiling dioxus-history v0.7.2
+[0m[91m   Compiling dioxus-hooks v0.7.2
+[0m[91m   Compiling dioxus-devtools v0.7.1
+   Compiling dioxus-stores v0.7.1
+[0m[91m   Compiling dioxus-html v0.7.2
+[0m[91m   Compiling dioxus-router v0.7.1
+[0m[91m   Compiling dioxus v0.7.1
+[0m[91merror: couldn't read `frontend/src/../../css/bootstrap.css`: No such file or directory (os error 2)
+  --> frontend/src/app.rs:47:33
+   |
+47 | pub const BOOTSTRAP_CSS: &str = include_str!("../../css/bootstrap.css");
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+[0m[91merror: couldn't read `frontend/src/../../css/style.css`: No such file or directory (os error 2)
+  --> frontend/src/app.rs:48:29
+   |
+48 | pub const STYLE_CSS: &str = include_str!("../../css/style.css");
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: couldn't read `frontend/src/../../css/responsive.css`: No such file or directory (os error 2)
+  --> frontend/src/app.rs:49:34
+[0m[91m   |
+49 | pub const RESPONSIVE_CSS: &str = include_str!("../../css/responsive.css");
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: couldn't read `frontend/src/../../css/font-awesome.min.css`: No such file or directory (os error 2)
+  --> frontend/src/app.rs:50:36
+   |
+50 | [0m[91mpub const FONT_AWESOME_CSS: &str = include_str!("../../css/font-awesome.min.css");
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: couldn't read `frontend/src/../../css/landing.css`: No such file or directory (os error 2)
+  --> frontend/src/app.rs:51:31
+   |[0m[91m
+51 | pub const LANDING_CSS: &str = include_str!("../../css/landing.css");
+   |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+[0m[91mwarning: unused import: `wasm_bindgen::JsValue`
+   --> frontend/src/pages/crypto_checkout.rs:178:9
+    |
+178 |     use wasm_bindgen::JsValue;
+    |         ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` on by default
+
+[0m[91mwarning: use of deprecated method `wasm_bindgen::JsValue::into_serde`: causes dependency cycles, use `serde-wasm-bindgen` or `gloo_utils::format::JsValueSerdeExt` instead
+   --> frontend/src/components/live_candle_graph.rs:519:29
+    |
+519 |     let value: Value = json.into_serde().map_err(|e| format!("{e:?}"))?;
+    |                             ^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+[0m[91mwarning: use of deprecated method `wasm_bindgen::JsValue::into_serde`: causes dependency cycles, use `serde-wasm-bindgen` or `gloo_utils::format::JsValueSerdeExt` instead
+   --> frontend/src/components/allowance_approval.rs:216:14
+    |
+216 |             .into_serde()
+    |              ^^^^^^^^^^
+
+[0m[91mwarning: use of deprecated associated function `wasm_bindgen::JsValue::from_serde`: causes dependency cycles, use `serde-wasm-bindgen` or `gloo_utils::format::JsValueSerdeExt` instead
+   --> frontend/src/components/allowance_approval.rs:252:24
+    |
+252 |     let arg = JsValue::from_serde(&payload).map_err(|e| format!("{e:?}"))?;
+    |                        ^^^^^^^^^^
+
+[0m[91mwarning: variable does not need to be mutable
+  --> frontend/src/grpc/mod.rs:66:9
+   |
+66 |     let mut request = tonic::Request::new(epochalquant_bot::ListBotsRequest {
+   |         ----^^^^^^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` on by default
+
+[0m[91mwarning: variable does not need to be mutable
+  --> frontend/src/grpc/mod.rs:81:9
+   |
+81 |     let mut request = tonic::Request::new(epochalquant_bot::ListBrokersRequest {});
+   |         ----^^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+[0m[91mwarning: variable does not need to be mutable
+  --> frontend/src/grpc/mod.rs:92:9
+   |
+92 |     let mut request = tonic::Request::new(epochalquant_bot::BotActionRequest {
+   |         ----^^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+[0m[91mwarning: variable does not need to be mutable
+   --> frontend/src/grpc/mod.rs:110:9
+    |
+110 |     let mut request = tonic::Request::new(epochalquant_bot::BotActionRequest {
+    |         ----^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+[0m[91mwarning: variable does not need to be mutable
+   --> frontend/src/grpc/mod.rs:165:13
+    |
+165 |         let mut init = web_sys::RequestInit::new();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+
+[0m[91mwarning: use of deprecated method `web_sys::IntersectionObserverInit::threshold`: Use `set_threshold()` instead.
+   --> frontend/src/app.rs:626:13
+    |
+626 |     options.threshold(&JsValue::from_f64(0.22));
+    |             ^^^^^^^^^
+
+[0m[91mwarning: use of deprecated method `web_sys::IntersectionObserverInit::root_margin`: Use `set_root_margin()` instead.
+   --> frontend/src/app.rs:627:13
+    |
+627 |     options.root_margin("0px 0px -8% 0px");
+    |             ^^^^^^^^^^^
+
+[0m[91mwarning: variable does not need to be mutable
+  --> frontend/src/components/bot_form.rs:32:9
+   |
+32 |     let mut status = use_signal(|| Option::<String>::None);
+   |         ----^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+[0m[91mwarning: variable does not need to be mutable
+   --> frontend/src/components/live_candle_graph.rs:850:5
+    |
+850 |     mut candles: Signal<Vec<Candle>>,
+    |     ----^^^^^^^
+    |     |
+    |     help: remove this `mut`
+
+[0m[91mwarning: variable does not need to be mutable
+   --> frontend/src/components/live_candle_graph.rs:927:5
+    |
+927 |     mut candles: Signal<Vec<Candle>>,
+    |     ----^^^^^^^
+    |     |
+    |     help: remove this `mut`
+
+[0m[91mwarning: variable does not need to be mutable
+  --> frontend/src/components/allowance_approval.rs:35:9
+   |
+35 |     let mut error_message = use_signal(|| Option::<String>::None);
+   |         ----^^^^^^^^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+[0m[91mwarning: variable does not need to be mutable
+   --> frontend/src/pages/dashboard.rs:846:5
+    |
+846 |     mut candle_series: Signal<HashMap<String, Vec<Candle>>>,
+    |     ----^^^^^^^^^^^^^
+    |     |
+    |     help: remove this `mut`
+
+[0m[91mwarning: variable does not need to be mutable
+   --> frontend/src/pages/vault.rs:616:9
+    |
+616 |     let mut auth_checked = use_signal(|| false);
+    |         ----^^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+[0m[91mwarning: variable does not need to be mutable
+  --> frontend/src/pages/freebies.rs:72:13
+   |
+72 |         let mut show_upsell = show_upsell.clone();
+   |             ----^^^^^^^^^^^
+   |             |
+   |             help: remove this `mut`
+
+[0m[91mwarning: unused variable: `reseller_credits`
+   --> frontend/src/pages/reseller.rs:192:13
+    |
+192 |             reseller_credits,
+    |             ^^^^^^^^^^^^^^^^
+    |
+help: `reseller_credits` is captured in macro and introduced a unused variable
+   --> frontend/src/pages/reseller.rs:189:9
+    |
+189 | /         to_owned![
+190 | |             purchase_quantity_input,
+191 | |             purchase_quote,
+192 | |             reseller_credits,
+...   |
+196 | |             purchase_loading
+197 | |         ];
+    | |_________^
+    = note: `#[warn(unused_variables)]` on by default
+    = note: this warning originates in the macro `to_owned` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `reseller_stats`
+   --> frontend/src/pages/reseller.rs:193:13
+    |
+193 |             reseller_stats,
+    |             ^^^^^^^^^^^^^^
+    |
+help: `reseller_stats` is captured in macro and introduced a unused variable
+   --> frontend/src/pages/reseller.rs:189:9
+    |
+189 | /         to_owned![
+190 | |             purchase_quantity_input,
+191 | |             purchase_quote,
+192 | |             reseller_credits,
+...   |
+196 | |             purchase_loading
+197 | |         ];
+    | |_________^
+    = note: this warning originates in the macro `to_owned` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+[0m[91mwarning: `epochalquant_frontend` (lib) generated 20 warnings
+error: could not compile `epochalquant_frontend` (lib) due to 5 previous errors; 20 warnings emitted
+[0m[91mError: Compiling your crate to WebAssembly failed
+Caused by: Compiling your crate to WebAssembly failed
+Caused by: failed to execute `cargo build`: exited with exit status: 101
+  full command: cd "/usr/src/app/frontend" && "cargo" "build" "--lib" "--release" "--target" "wasm32-unknown-unknown" "--no-default-features" "--features" "web"
+[0m

@@ -3,24 +3,27 @@ services:
   # Frontend (public)
   # -------------------------
   frontend:
-    image: ${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
-    pull_policy: always
+    image: ${EPOCHALQUANT_FRONTEND_IMAGE:-epochalquant-frontend:dokploy}
+    build:
+      context: ./EpochalQuant_Frontend
+      dockerfile: Dockerfile
+    pull_policy: if_not_present
     environment:
       - EPOCHALQUANT_BACKEND_URL=http://backend:5000
       - EPOCHALQUANT_BACKEND_WS_URL=ws://backend:5000
-      - CASSANDRA_CONTACT_POINTS=cassandra:9042
+      - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
       - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
-      - APP_BASE_URL=${APP_BASE_URL:-http://localhost}
+      - APP_BASE_URL=${APP_BASE_URL:-https://epochalquant.trading}
       - COOKIE_SECURE=${COOKIE_SECURE:-true}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:5000,http://127.0.0.1:5000,http://72.62.107.127:8080,http://72.62.107.127:5000}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://epochalquant.trading,https://www.epochalquant.trading,http://localhost:8080,http://127.0.0.1:8080,http://localhost:5000,http://127.0.0.1:5000,http://72.62.107.127:8080,http://72.62.107.127:5000}
       - RUST_LOG=info
     ports:
-      # Host port 8080 forwards to container port 5000; adjust if Dokploy allocates its own entrypoint.
-      - "8080:5000"
+      # Host port defaults to 8080 and forwards to container port 5000.
+      - "${FRONTEND_PORT:-8080}:5000"
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
       cassandra:
         condition: service_healthy
     restart: unless-stopped
@@ -29,8 +32,11 @@ services:
   # Backend API (internal/public)
   # -------------------------
   backend:
-    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
-    pull_policy: always
+    image: ${EPOCHALQUANT_BACKEND_IMAGE:-epochalquant-backend:dokploy}
+    build:
+      context: ./EpochalQuant_Bot
+      dockerfile: Dockerfile
+    pull_policy: if_not_present
     environment:
       # Server
       - RUST_LOG=info
@@ -80,7 +86,7 @@ services:
       # Feature flags
       - USE_PREDEFINED_BROKER=${USE_PREDEFINED_BROKER:-false}
       - DISABLE_POSTGRES=${DISABLE_POSTGRES:-0}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://epochalquant.trading,https://www.epochalquant.trading,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
 
     ports:
       - "5000:5000"
