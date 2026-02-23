@@ -3,11 +3,8 @@ services:
   # Frontend (public)
   # -------------------------
   frontend:
-    image: ${EPOCHALQUANT_FRONTEND_IMAGE:-epochalquant-frontend:dokploy}
-    build:
-      context: .
-      dockerfile: ./EpochalQuant_Frontend/Dockerfile
-    pull_policy: if_not_present
+    image: ${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
+    pull_policy: always
     environment:
       - EPOCHALQUANT_BACKEND_URL=http://backend:5000
       - EPOCHALQUANT_BACKEND_WS_URL=ws://backend:5000
@@ -32,11 +29,8 @@ services:
   # Backend API (internal/public)
   # -------------------------
   backend:
-    image: ${EPOCHALQUANT_BACKEND_IMAGE:-epochalquant-backend:dokploy}
-    build:
-      context: .
-      dockerfile: ./EpochalQuant_Bot/Dockerfile
-    pull_policy: if_not_present
+    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    pull_policy: always
     environment:
       # Server
       - RUST_LOG=info
