@@ -4,9 +4,7 @@ services:
   # -------------------------
   frontend:
     image: ${EPOCHALQUANT_FRONTEND_IMAGE:-epochalquant-frontend:dokploy}
-    build:
-      context: ./EpochalQuant_Frontend
-      dockerfile: Dockerfile
+    build: ./EpochalQuant_Frontend
     pull_policy: if_not_present
     environment:
       - EPOCHALQUANT_BACKEND_URL=http://backend:5000
@@ -33,9 +31,7 @@ services:
   # -------------------------
   backend:
     image: ${EPOCHALQUANT_BACKEND_IMAGE:-epochalquant-backend:dokploy}
-    build:
-      context: ./EpochalQuant_Bot
-      dockerfile: Dockerfile
+    build: ./EpochalQuant_Bot
     pull_policy: if_not_present
     environment:
       # Server
