@@ -40,11 +40,11 @@ services:
       - GRPC_PORT=5001
 
       # Auth / Secrets (override in Dokploy)
-      - JWT_SECRET=${JWT_SECRET:-change_me}
-      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:-change_me_access}
-      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-change_me_refresh}
-      - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:-public_jwt_secret}
-      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:-change_me}
+      - JWT_SECRET=${JWT_SECRET:-change_me_legacy_only}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
+      - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
+      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
 
       # Cassandra
       - CASSANDRA_NODES=cassandra:9042
@@ -53,7 +53,7 @@ services:
       - CASSANDRA_REPLICATION_FACTOR=1
 
       # PostgreSQL (auth/admin/business/payment domains)
-      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/epochalquant}
+      - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/epochalquant}
       - PGHOST=postgres
       - PGPORT=${POSTGRES_PORT:-5432}
       - PGDATABASE=${POSTGRES_DB:-epochalquant}
