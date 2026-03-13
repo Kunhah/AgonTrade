@@ -13,7 +13,24 @@ services:
       - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
       - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://epochalquant.trading}
       - COOKIE_SECURE=${COOKIE_SECURE:-true}
+      - JWT_SECRET=${JWT_SECRET:-change_me_legacy_only}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
+      - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
+      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
+      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
+      - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <onboarding@resend.dev>}
+      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
+      - VAULT_55521_AUTO_SEED=${VAULT_55521_AUTO_SEED:-false}
+      - VAULT_73194_EMAIL=${VAULT_73194_EMAIL:-}
+      - VAULT_73194_PASSWORD=${VAULT_73194_PASSWORD:-}
+      - VAULT_73194_USERNAME=${VAULT_73194_USERNAME:-}
+      - VAULT_84217_EMAIL=${VAULT_84217_EMAIL:-}
+      - VAULT_84217_PASSWORD=${VAULT_84217_PASSWORD:-}
+      - VAULT_84217_USERNAME=${VAULT_84217_USERNAME:-}
       - ALLOWED_ORIGINS=${FRONTEND_ALLOWED_ORIGINS:-https://epochalquant.trading,https://www.epochalquant.trading,http://localhost:8080,http://127.0.0.1:8080,http://localhost:5000,http://127.0.0.1:5000,http://72.62.107.127:8080,http://72.62.107.127:5000}
       - RUST_LOG=info
     ports:
@@ -45,6 +62,7 @@ services:
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
       - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
+      - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
 
       # Cassandra
       - CASSANDRA_NODES=cassandra:9042
@@ -83,6 +101,8 @@ services:
       - USE_PREDEFINED_BROKER=${USE_PREDEFINED_BROKER:-false}
       - DISABLE_POSTGRES=${DISABLE_POSTGRES:-0}
       - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.trading,https://www.epochalquant.trading,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <onboarding@resend.dev>}
+      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
 
     ports:
       - "5000:5000"

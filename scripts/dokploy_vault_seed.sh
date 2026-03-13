@@ -25,16 +25,15 @@ require_cmd() {
   }
 }
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HASHER_MANIFEST="${SCRIPT_DIR}/../EpochalQuant_Frontend/backend/Cargo.toml"
+
 require_cmd docker
-require_cmd python3
+require_cmd cargo
 require_cmd uuidgen
 
-python3 - <<'PY' >/dev/null 2>&1
-import bcrypt
-print("ok")
-PY
-
 : "${CASSANDRA_CONTAINER_NAME:?CASSANDRA_CONTAINER_NAME is required}"
+: "${PASSWORD_PEPPER:?PASSWORD_PEPPER must be exported before running this script}"
 KEYSPACE="${CASSANDRA_KEYSPACE:-epochalquant}"
 
 normalize_username() {
@@ -43,13 +42,9 @@ normalize_username() {
   echo "${local_part}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9._-'
 }
 
-bcrypt_hash() {
+argon2_hash() {
   local plain="$1"
-  python3 - "$plain" <<'PY'
-import sys, bcrypt
-pw = sys.argv[1].encode("utf-8")
-print(bcrypt.hashpw(pw, bcrypt.gensalt(rounds=12)).decode("utf-8"))
-PY
+  cargo run --quiet --manifest-path "${HASHER_MANIFEST}" --bin password_hash -- "${plain}"
 }
 
 cql() {
@@ -72,7 +67,7 @@ upsert_one() {
   fi
 
   local password_hash
-  password_hash="$(bcrypt_hash "${password_plain}")"
+  password_hash="$(argon2_hash "${password_plain}")"
 
   local existing_user_id
   existing_user_id="$(

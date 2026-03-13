@@ -1,8 +1,13 @@
 services:
   frontend:
+    build:
+      context: ./EpochalQuant_Frontend
     image: ${FAST_FRONTEND_IMAGE:-epochalquant-frontend:test}
     pull_policy: never
 
   backend:
+    build:
+      context: ./EpochalQuant_Bot
+      dockerfile: Dockerfile
     image: ${FAST_BACKEND_IMAGE:-epochalquant-backend:test}
     pull_policy: never

@@ -30,6 +30,49 @@ compose() {
   docker compose -f "$COMPOSE_MAIN" -f "$COMPOSE_FAST" "$@"
 }
 
+expected_image_id() {
+  local image="$1"
+  docker image inspect "$image" --format '{{.Id}}' 2>/dev/null || true
+}
+
+service_container_id() {
+  local service="$1"
+  compose ps -q "$service" 2>/dev/null || true
+}
+
+container_image_id() {
+  local container_id="$1"
+  docker inspect -f '{{.Image}}' "$container_id" 2>/dev/null || true
+}
+
+verify_service_image() {
+  local service="$1"
+  local image="$2"
+  local expected_id container_id actual_id
+
+  expected_id="$(expected_image_id "$image")"
+  [[ -n "$expected_id" ]] || die "expected image '$image' is missing locally."
+
+  container_id="$(service_container_id "$service")"
+  [[ -n "$container_id" ]] || die "service '$service' is not running."
+
+  actual_id="$(container_image_id "$container_id")"
+  [[ -n "$actual_id" ]] || die "could not inspect container image for service '$service'."
+
+  if [[ "$expected_id" != "$actual_id" ]]; then
+    echo "Service '$service' is stale."
+    echo "  expected image: $image"
+    echo "  expected id   : $expected_id"
+    echo "  running id    : $actual_id"
+    die "service '$service' is not using the latest test image"
+  fi
+}
+
+verify_runtime_images() {
+  verify_service_image frontend "$FAST_FRONTEND_IMAGE"
+  verify_service_image backend "$FAST_BACKEND_IMAGE"
+}
+
 wait_for_frontend_health() {
   local timeout="$HEALTH_TIMEOUT"
   local interval="$HEALTH_INTERVAL"
@@ -151,8 +194,9 @@ case "$ACTION" in
       echo "Build target: $TARGET"
       "$ROOT_DIR/scripts/build_docker_test.sh" "$TARGET"
     fi
-    compose up -d $SERVICES
+    compose up -d --force-recreate $SERVICES
     compose ps
+    verify_runtime_images
     wait_for_frontend_health || die "frontend failed health probe."
     echo
     echo "Frontend: http://localhost:${FRONTEND_PORT}"
@@ -161,16 +205,18 @@ case "$ACTION" in
     TARGET="$(normalize_target "$(resolve_build_target)")"
     echo "Build target: $TARGET"
     "$ROOT_DIR/scripts/build_docker_test.sh" "$TARGET"
-    compose up -d $SERVICES
+    compose up -d --force-recreate $SERVICES
     compose ps
+    verify_runtime_images
     wait_for_frontend_health || die "frontend failed health probe."
     ;;
   down)
     compose down
     ;;
   restart)
-    compose restart $SERVICES
+    compose up -d --force-recreate $SERVICES
     compose ps
+    verify_runtime_images
     ;;
   logs)
     compose logs -f --tail "${TAIL:-200}" ${LOG_SERVICES:-backend frontend}

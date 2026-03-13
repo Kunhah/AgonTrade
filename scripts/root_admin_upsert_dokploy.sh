@@ -5,8 +5,12 @@ set -euo pipefail
 # Requires:
 # - root shell
 # - docker CLI
-# - python3 with bcrypt module on host (pip install bcrypt)
+# - cargo on host
+# - PASSWORD_PEPPER exported in the environment
 # - cqlsh available inside Cassandra container
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HASHER_MANIFEST="${SCRIPT_DIR}/../EpochalQuant_Frontend/backend/Cargo.toml"
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "This script must be run as root."
@@ -56,25 +60,18 @@ require_cmd() {
 }
 
 require_cmd docker
-require_cmd python3
+require_cmd cargo
 
-python3 - <<'PY' >/dev/null 2>&1
-import bcrypt
-print("ok")
-PY
+: "${PASSWORD_PEPPER:?PASSWORD_PEPPER must be exported before running this script}"
 
 container_exec_cql() {
   local query="$1"
   docker exec -i "${CASS_CONTAINER}" cqlsh -e "${query}"
 }
 
-bcrypt_hash() {
+argon2_hash() {
   local plain="$1"
-  python3 - "$plain" <<'PY'
-import sys, bcrypt
-pw = sys.argv[1].encode("utf-8")
-print(bcrypt.hashpw(pw, bcrypt.gensalt(rounds=12)).decode("utf-8"))
-PY
+  cargo run --quiet --manifest-path "${HASHER_MANIFEST}" --bin password_hash -- "${plain}"
 }
 
 extract_uuid() {
@@ -95,7 +92,7 @@ for idx in 0 1; do
     exit 1
   fi
 
-  password_hash="$(bcrypt_hash "${plain_password}")"
+  password_hash="$(argon2_hash "${plain_password}")"
 
   existing_user_id="$(
     container_exec_cql "SELECT user_id FROM ${KEYSPACE}.users_by_email WHERE email='${email}';" | extract_uuid

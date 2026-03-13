@@ -45,6 +45,12 @@ build_image() {
   echo "Building $image"
   echo "Context: $context"
   docker build "${build_args[@]}" "$context"
+  local image_id
+  image_id="$(docker image inspect "$image" --format '{{.Id}}' 2>/dev/null || true)"
+  if [[ -z "$image_id" ]]; then
+    die "build completed but image '$image' is missing"
+  fi
+  echo "Built image id: $image_id"
 }
 
 case "$TARGET" in
