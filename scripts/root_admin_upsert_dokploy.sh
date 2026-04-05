@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Root-only admin upsert for Dokploy Cassandra container.
+# Root-only admin upsert for Dokploy Postgres container.
 # Requires:
 # - root shell
 # - docker CLI
 # - cargo on host
 # - PASSWORD_PEPPER exported in the environment
-# - cqlsh available inside Cassandra container
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HASHER_MANIFEST="${SCRIPT_DIR}/../EpochalQuant_Frontend/backend/Cargo.toml"
@@ -35,13 +34,14 @@ if [[ "${OP_PASS_INPUT}" != "${OP_PASS_EXPECTED}" ]]; then
 fi
 
 if [[ "${1:-}" == "" ]]; then
-  echo "Usage: $0 <cassandra_container_name> [keyspace]"
-  echo "Example: $0 dokploy-cassandra epochalquant"
+  echo "Usage: $0 <postgres_container_name> [database] [user]"
+  echo "Example: $0 dokploy-postgres epochalquant postgres"
   exit 2
 fi
 
-CASS_CONTAINER="$1"
-KEYSPACE="${2:-epochalquant}"
+POSTGRES_CONTAINER="$1"
+DATABASE_NAME="${2:-epochalquant}"
+DATABASE_USER="${3:-postgres}"
 
 EMAILS=(
   "cunhadeoliveirap@yahoo.com.br"
@@ -64,9 +64,9 @@ require_cmd cargo
 
 : "${PASSWORD_PEPPER:?PASSWORD_PEPPER must be exported before running this script}"
 
-container_exec_cql() {
-  local query="$1"
-  docker exec -i "${CASS_CONTAINER}" cqlsh -e "${query}"
+psql_exec() {
+  local sql="$1"
+  docker exec -i "${POSTGRES_CONTAINER}" psql -U "${DATABASE_USER}" -d "${DATABASE_NAME}" -v ON_ERROR_STOP=1 -c "${sql}"
 }
 
 argon2_hash() {
@@ -74,12 +74,15 @@ argon2_hash() {
   cargo run --quiet --manifest-path "${HASHER_MANIFEST}" --bin password_hash -- "${plain}"
 }
 
-extract_uuid() {
-  grep -Eo '[0-9a-fA-F-]{36}' | head -n1 || true
-}
+echo "Using Postgres container: ${POSTGRES_CONTAINER}"
+echo "Using database: ${DATABASE_NAME}"
 
-echo "Using Cassandra container: ${CASS_CONTAINER}"
-echo "Using keyspace: ${KEYSPACE}"
+psql_exec "CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS roles TEXT[] NOT NULL DEFAULT ARRAY['10001']::TEXT[];"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS confirmation_token TEXT;"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_enabled BOOLEAN NOT NULL DEFAULT FALSE;"
 
 for idx in 0 1; do
   email="${EMAILS[$idx]}"
@@ -94,32 +97,25 @@ for idx in 0 1; do
 
   password_hash="$(argon2_hash "${plain_password}")"
 
-  existing_user_id="$(
-    container_exec_cql "SELECT user_id FROM ${KEYSPACE}.users_by_email WHERE email='${email}';" | extract_uuid
-  )"
-  if [[ -z "${existing_user_id}" ]]; then
-    user_id="$(uuidgen | tr 'A-Z' 'a-z')"
-    echo "Creating admin user ${email} with user_id ${user_id}"
-  else
-    user_id="${existing_user_id}"
-    echo "Updating existing user ${email} (user_id ${user_id})"
-  fi
-
-  container_exec_cql "
-INSERT INTO ${KEYSPACE}.users_by_email (email, user_id) VALUES ('${email}', ${user_id});
-INSERT INTO ${KEYSPACE}.users_by_username (username, user_id) VALUES ('${username}', ${user_id});
-UPDATE ${KEYSPACE}.users
-SET username='${username}',
-    email='${email}',
-    password_hash='${password_hash}',
-    tier='Free',
-    roles={'10001','941732879'},
-    is_active=true,
-    email_verified=true,
-    confirmation_token=null,
-    two_factor_enabled=false,
-    updated_at=toTimestamp(now())
-WHERE user_id=${user_id};
+  psql_exec "
+INSERT INTO users (
+  id, username, email, password_hash, tier, roles, is_active, email_verified,
+  confirmation_token, two_factor_enabled, created_at, updated_at
+) VALUES (
+  gen_random_uuid(), '${username}', '${email}', '${password_hash}', 0,
+  ARRAY['10001','941732879']::TEXT[], TRUE, TRUE,
+  NULL, FALSE, NOW(), NOW()
+)
+ON CONFLICT (email) DO UPDATE
+SET username = EXCLUDED.username,
+    password_hash = EXCLUDED.password_hash,
+    tier = EXCLUDED.tier,
+    roles = EXCLUDED.roles,
+    is_active = EXCLUDED.is_active,
+    email_verified = EXCLUDED.email_verified,
+    confirmation_token = EXCLUDED.confirmation_token,
+    two_factor_enabled = EXCLUDED.two_factor_enabled,
+    updated_at = NOW();
 "
 done
 

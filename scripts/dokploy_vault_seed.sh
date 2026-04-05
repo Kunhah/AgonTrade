@@ -2,21 +2,17 @@
 set -euo pipefail
 
 # Dokploy startup-safe admin seeding script (idempotent).
-# Runs against Cassandra in Docker via cqlsh and create-or-update by email.
+# Runs against Postgres in Docker via psql and create-or-update by email.
 #
-# Required env vars (example mapping):
-#   VAULT_73194_EMAIL=cunhadeoliveirap@yahoo.com.br
-#   VAULT_73194_PASSWORD=...
-#   VAULT_73194_USERNAME=cunhadeoliveirap   # optional; defaults from email local-part
+# Required env vars:
+#   POSTGRES_CONTAINER_NAME=<dokploy postgres container name>
+#   PASSWORD_PEPPER=...
+#   VAULT_73194_EMAIL / VAULT_73194_PASSWORD
+#   VAULT_84217_EMAIL / VAULT_84217_PASSWORD
 #
-#   VAULT_84217_EMAIL=pedrocunhadeoliveirax@gmail.com
-#   VAULT_84217_PASSWORD=...
-#   VAULT_84217_USERNAME=pedrocunhadeoliveirax  # optional
-#
-# Also required:
-#   CASSANDRA_CONTAINER_NAME=<dokploy cassandra container name>
 # Optional:
-#   CASSANDRA_KEYSPACE=epochalquant
+#   POSTGRES_DB=epochalquant
+#   POSTGRES_USER=postgres
 
 require_cmd() {
   command -v "$1" >/dev/null 2>&1 || {
@@ -30,11 +26,11 @@ HASHER_MANIFEST="${SCRIPT_DIR}/../EpochalQuant_Frontend/backend/Cargo.toml"
 
 require_cmd docker
 require_cmd cargo
-require_cmd uuidgen
 
-: "${CASSANDRA_CONTAINER_NAME:?CASSANDRA_CONTAINER_NAME is required}"
+: "${POSTGRES_CONTAINER_NAME:?POSTGRES_CONTAINER_NAME is required}"
 : "${PASSWORD_PEPPER:?PASSWORD_PEPPER must be exported before running this script}"
-KEYSPACE="${CASSANDRA_KEYSPACE:-epochalquant}"
+POSTGRES_DB="${POSTGRES_DB:-epochalquant}"
+POSTGRES_USER="${POSTGRES_USER:-postgres}"
 
 normalize_username() {
   local email="$1"
@@ -47,13 +43,9 @@ argon2_hash() {
   cargo run --quiet --manifest-path "${HASHER_MANIFEST}" --bin password_hash -- "${plain}"
 }
 
-cql() {
-  local query="$1"
-  docker exec -i "${CASSANDRA_CONTAINER_NAME}" cqlsh -e "${query}"
-}
-
-extract_uuid() {
-  grep -Eo '[0-9a-fA-F-]{36}' | head -n1 || true
+psql_exec() {
+  local sql="$1"
+  docker exec -i "${POSTGRES_CONTAINER_NAME}" psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" -v ON_ERROR_STOP=1 -c "${sql}"
 }
 
 upsert_one() {
@@ -69,35 +61,26 @@ upsert_one() {
   local password_hash
   password_hash="$(argon2_hash "${password_plain}")"
 
-  local existing_user_id
-  existing_user_id="$(
-    cql "SELECT user_id FROM ${KEYSPACE}.users_by_email WHERE email='${email}';" | extract_uuid
-  )"
-
-  local user_id
-  if [[ -z "${existing_user_id}" ]]; then
-    user_id="$(uuidgen | tr 'A-Z' 'a-z')"
-    echo "Creating/updating seeded account ${email} (${user_id})"
-  else
-    user_id="${existing_user_id}"
-    echo "Updating seeded account ${email} (${user_id})"
-  fi
-
-  cql "
-INSERT INTO ${KEYSPACE}.users_by_email (email, user_id) VALUES ('${email}', ${user_id});
-INSERT INTO ${KEYSPACE}.users_by_username (username, user_id) VALUES ('${username}', ${user_id});
-UPDATE ${KEYSPACE}.users
-SET username='${username}',
-    email='${email}',
-    password_hash='${password_hash}',
-    tier='Free',
-    roles={'10001','941732879'},
-    is_active=true,
-    email_verified=true,
-    confirmation_token=null,
-    two_factor_enabled=false,
-    updated_at=toTimestamp(now())
-WHERE user_id=${user_id};
+  echo "Creating/updating seeded account ${email}"
+  psql_exec "
+INSERT INTO users (
+  id, username, email, password_hash, tier, roles, is_active, email_verified,
+  confirmation_token, two_factor_enabled, created_at, updated_at
+) VALUES (
+  gen_random_uuid(), '${username}', '${email}', '${password_hash}', 0,
+  ARRAY['10001','941732879']::TEXT[], TRUE, TRUE,
+  NULL, FALSE, NOW(), NOW()
+)
+ON CONFLICT (email) DO UPDATE
+SET username = EXCLUDED.username,
+    password_hash = EXCLUDED.password_hash,
+    tier = EXCLUDED.tier,
+    roles = EXCLUDED.roles,
+    is_active = EXCLUDED.is_active,
+    email_verified = EXCLUDED.email_verified,
+    confirmation_token = EXCLUDED.confirmation_token,
+    two_factor_enabled = EXCLUDED.two_factor_enabled,
+    updated_at = NOW();
 "
 }
 
@@ -122,6 +105,13 @@ if [[ -z "${EMAIL_1}" || -z "${PASSWORD_1}" || -z "${EMAIL_2}" || -z "${PASSWORD
   echo "  VAULT_84217_EMAIL / VAULT_84217_PASSWORD"
   exit 1
 fi
+
+psql_exec "CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS roles TEXT[] NOT NULL DEFAULT ARRAY['10001']::TEXT[];"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS confirmation_token TEXT;"
+psql_exec "ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_enabled BOOLEAN NOT NULL DEFAULT FALSE;"
 
 upsert_one "${EMAIL_1,,}" "${USERNAME_1}" "${PASSWORD_1}"
 upsert_one "${EMAIL_2,,}" "${USERNAME_2}" "${PASSWORD_2}"

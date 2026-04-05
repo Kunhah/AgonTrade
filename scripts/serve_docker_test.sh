@@ -30,6 +30,34 @@ compose() {
   docker compose -f "$COMPOSE_MAIN" -f "$COMPOSE_FAST" "$@"
 }
 
+compose_up_resilient() {
+  local log_file status
+  log_file="$(mktemp)"
+
+  set +e
+  compose up -d --force-recreate "$@" >"$log_file" 2>&1
+  status=$?
+  set -e
+
+  cat "$log_file"
+
+  if [[ $status -eq 0 ]]; then
+    rm -f "$log_file"
+    return 0
+  fi
+
+  if rg -q "No such container|already in use by container|Error when allocating new name|Conflict\. The container name" "$log_file"; then
+    echo "Detected stale/conflicting Docker Compose container state. Cleaning project containers and retrying once..."
+    compose down --remove-orphans || true
+    compose up -d --force-recreate "$@"
+    rm -f "$log_file"
+    return 0
+  fi
+
+  rm -f "$log_file"
+  return $status
+}
+
 expected_image_id() {
   local image="$1"
   docker image inspect "$image" --format '{{.Id}}' 2>/dev/null || true
@@ -194,7 +222,7 @@ case "$ACTION" in
       echo "Build target: $TARGET"
       "$ROOT_DIR/scripts/build_docker_test.sh" "$TARGET"
     fi
-    compose up -d --force-recreate $SERVICES
+    compose_up_resilient $SERVICES
     compose ps
     verify_runtime_images
     wait_for_frontend_health || die "frontend failed health probe."
@@ -205,7 +233,7 @@ case "$ACTION" in
     TARGET="$(normalize_target "$(resolve_build_target)")"
     echo "Build target: $TARGET"
     "$ROOT_DIR/scripts/build_docker_test.sh" "$TARGET"
-    compose up -d --force-recreate $SERVICES
+    compose_up_resilient $SERVICES
     compose ps
     verify_runtime_images
     wait_for_frontend_health || die "frontend failed health probe."
@@ -214,7 +242,7 @@ case "$ACTION" in
     compose down
     ;;
   restart)
-    compose up -d --force-recreate $SERVICES
+    compose_up_resilient $SERVICES
     compose ps
     verify_runtime_images
     ;;

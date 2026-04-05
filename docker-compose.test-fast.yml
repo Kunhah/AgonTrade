@@ -11,3 +11,5 @@ services:
       dockerfile: Dockerfile
     image: ${FAST_BACKEND_IMAGE:-epochalquant-backend:test}
     pull_policy: never
+    environment:
+      - ALLOW_EMAIL_DELIVERY_FALLBACK=true

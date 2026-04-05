@@ -1,0 +1,38 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const main: (a: number, b: number) => number;
+export const __wbg_jsowner_free: (a: number, b: number) => void;
+export const __wbg_intounderlyingsource_free: (a: number, b: number) => void;
+export const intounderlyingsource_cancel: (a: number) => void;
+export const intounderlyingsource_pull: (a: number, b: any) => any;
+export const __wbg_intounderlyingbytesource_free: (a: number, b: number) => void;
+export const __wbg_intounderlyingsink_free: (a: number, b: number) => void;
+export const intounderlyingbytesource_autoAllocateChunkSize: (a: number) => number;
+export const intounderlyingbytesource_cancel: (a: number) => void;
+export const intounderlyingbytesource_pull: (a: number, b: any) => any;
+export const intounderlyingbytesource_start: (a: number, b: any) => void;
+export const intounderlyingbytesource_type: (a: number) => number;
+export const intounderlyingsink_abort: (a: number, b: any) => any;
+export const intounderlyingsink_close: (a: number) => any;
+export const intounderlyingsink_write: (a: number, b: any) => any;
+export const wasm_bindgen_37a79c60694dbc8f___convert__closures________invoke___web_sys_dbb2dfe0c1c85b26___features__gen_Event__Event_____: (a: number, b: number, c: any) => void;
+export const wasm_bindgen_37a79c60694dbc8f___closure__destroy___dyn_for__a__core_360e5577283b395f___ops__function__Fn____a_web_sys_dbb2dfe0c1c85b26___features__gen_Event__Event____Output_______: (a: number, b: number) => void;
+export const wasm_bindgen_37a79c60694dbc8f___convert__closures_____invoke_______1_: (a: number, b: number) => void;
+export const wasm_bindgen_37a79c60694dbc8f___closure__destroy___dyn_core_360e5577283b395f___ops__function__FnMut_____Output_______: (a: number, b: number) => void;
+export const wasm_bindgen_37a79c60694dbc8f___convert__closures_____invoke___web_sys_dbb2dfe0c1c85b26___features__gen_Event__Event_____: (a: number, b: number, c: any) => void;
+export const wasm_bindgen_37a79c60694dbc8f___convert__closures_____invoke___js_sys_3a2979e2f1960295___Array__web_sys_dbb2dfe0c1c85b26___features__gen_IntersectionObserver__IntersectionObserver_____: (a: number, b: number, c: any, d: any) => void;
+export const wasm_bindgen_37a79c60694dbc8f___closure__destroy___dyn_core_360e5577283b395f___ops__function__FnMut__js_sys_3a2979e2f1960295___Array__web_sys_dbb2dfe0c1c85b26___features__gen_IntersectionObserver__IntersectionObserver___Output_______: (a: number, b: number) => void;
+export const wasm_bindgen_37a79c60694dbc8f___convert__closures_____invoke___wasm_bindgen_37a79c60694dbc8f___JsValue_____: (a: number, b: number, c: any) => void;
+export const wasm_bindgen_37a79c60694dbc8f___closure__destroy___dyn_core_360e5577283b395f___ops__function__FnMut__wasm_bindgen_37a79c60694dbc8f___JsValue____Output_______: (a: number, b: number) => void;
+export const wasm_bindgen_37a79c60694dbc8f___convert__closures_____invoke___web_sys_dbb2dfe0c1c85b26___features__gen_CloseEvent__CloseEvent_____: (a: number, b: number, c: any) => void;
+export const wasm_bindgen_37a79c60694dbc8f___convert__closures_____invoke______: (a: number, b: number) => void;
+export const wasm_bindgen_37a79c60694dbc8f___convert__closures_____invoke___wasm_bindgen_37a79c60694dbc8f___JsValue__wasm_bindgen_37a79c60694dbc8f___JsValue_____: (a: number, b: number, c: any, d: any) => void;
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_exn_store: (a: number) => void;
+export const __externref_table_alloc: () => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __externref_drop_slice: (a: number, b: number) => void;
+export const __wbindgen_start: () => void;

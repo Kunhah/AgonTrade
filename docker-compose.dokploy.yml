@@ -13,6 +13,7 @@ services:
       - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
       - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://epochalquant.trading}
       - COOKIE_SECURE=${COOKIE_SECURE:-true}
+      - EMAIL_DELIVERY_PROVIDER=${EMAIL_DELIVERY_PROVIDER:-resend}
       - JWT_SECRET=${JWT_SECRET:-change_me_legacy_only}
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
@@ -21,9 +22,16 @@ services:
       - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
       - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USERNAME=${SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_USE_STARTTLS=${SMTP_USE_STARTTLS:-true}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <onboarding@resend.dev>}
+      - ALLOW_EMAIL_DELIVERY_FALLBACK=${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
+      - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/epochalquant}
       - VAULT_55521_AUTO_SEED=${VAULT_55521_AUTO_SEED:-false}
       - VAULT_73194_EMAIL=${VAULT_73194_EMAIL:-}
       - VAULT_73194_PASSWORD=${VAULT_73194_PASSWORD:-}
@@ -61,6 +69,8 @@ services:
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
       - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
+      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
       - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
 
@@ -101,6 +111,7 @@ services:
       - USE_PREDEFINED_BROKER=${USE_PREDEFINED_BROKER:-false}
       - DISABLE_POSTGRES=${DISABLE_POSTGRES:-0}
       - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.trading,https://www.epochalquant.trading,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <onboarding@resend.dev>}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
 
