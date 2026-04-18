@@ -32,6 +32,10 @@ services:
       - ALLOW_EMAIL_DELIVERY_FALLBACK=${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
       - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/epochalquant}
+      - VALKEY_URL=${FRONTEND_VALKEY_URL:-redis://valkey:6379}
+      - VALKEY_POOL_MAX_SIZE=${FRONTEND_VALKEY_POOL_MAX_SIZE:-20}
+      - VALKEY_POOL_MIN_IDLE=${FRONTEND_VALKEY_POOL_MIN_IDLE:-2}
+      - VALKEY_POOL_CONN_TIMEOUT_SECS=${FRONTEND_VALKEY_POOL_CONN_TIMEOUT_SECS:-5}
       - VAULT_55521_AUTO_SEED=${VAULT_55521_AUTO_SEED:-false}
       - VAULT_73194_EMAIL=${VAULT_73194_EMAIL:-}
       - VAULT_73194_PASSWORD=${VAULT_73194_PASSWORD:-}
@@ -48,6 +52,8 @@ services:
       backend:
         condition: service_healthy
       cassandra:
+        condition: service_healthy
+      valkey:
         condition: service_healthy
     restart: unless-stopped
 
@@ -82,6 +88,8 @@ services:
 
       # PostgreSQL (auth/admin/business/payment domains)
       - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/epochalquant}
+      - POSTGRES_READ_REPLICA_URL=${POSTGRES_READ_REPLICA_URL:-}
+      - POSTGRES_STRICT_REPLICA_CONSISTENCY=${POSTGRES_STRICT_REPLICA_CONSISTENCY:-false}
       - PGHOST=postgres
       - PGPORT=${POSTGRES_PORT:-5432}
       - PGDATABASE=${POSTGRES_DB:-epochalquant}
@@ -147,6 +155,18 @@ services:
       - "postgres"
       - "-c"
       - "shared_preload_libraries=pg_stat_statements"
+      - "-c"
+      - "wal_level=replica"
+      - "-c"
+      - "max_wal_senders=10"
+      - "-c"
+      - "max_replication_slots=10"
+      - "-c"
+      - "wal_keep_size=1024MB"
+      - "-c"
+      - "hot_standby=on"
+      - "-c"
+      - "hot_standby_feedback=on"
       - "-c"
       - "max_connections=200"
       - "-c"
@@ -261,6 +281,8 @@ services:
     image: valkey/valkey:latest
     command:
       - "valkey-server"
+      - "--bind"
+      - "0.0.0.0"
       - "--appendonly"
       - "yes"
       - "--appendfsync"
