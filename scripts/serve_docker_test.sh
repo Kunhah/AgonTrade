@@ -175,7 +175,7 @@ detect_build_target() {
       EpochalQuant_Bot/*|proto/*)
         backend_changed=1
         ;;
-      EpochalQuant_Frontend/*|web-dist/*)
+      EpochalQuant_Frontend/*)
         frontend_changed=1
         ;;
       *)
