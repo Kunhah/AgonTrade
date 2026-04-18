@@ -9,6 +9,7 @@ set -euo pipefail
 # - PASSWORD_PEPPER exported in the environment
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/lib/docker_bootstrap.sh"
 HASHER_MANIFEST="${SCRIPT_DIR}/../EpochalQuant_Frontend/backend/Cargo.toml"
 
 if [[ "${EUID}" -ne 0 ]]; then
@@ -61,6 +62,7 @@ require_cmd() {
 
 require_cmd docker
 require_cmd cargo
+ensure_docker_running
 
 : "${PASSWORD_PEPPER:?PASSWORD_PEPPER must be exported before running this script}"
 

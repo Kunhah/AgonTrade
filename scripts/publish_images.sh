@@ -22,6 +22,7 @@ PUSH_LATEST=${PUSH_LATEST:-1}
 MIN_FREE_MB=${MIN_FREE_MB:-4096}
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT_DIR/scripts/lib/docker_bootstrap.sh"
 
 root_sha="$(git -C "$ROOT_DIR" rev-parse --short=8 HEAD 2>/dev/null || echo "nogit")"
 timestamp_utc="$(date -u +%Y%m%d-%H%M%S)"
@@ -40,8 +41,7 @@ die() {
   exit 1
 }
 
-command -v docker >/dev/null 2>&1 || die "docker not found in PATH."
-docker info >/dev/null 2>&1 || die "cannot access Docker daemon. Is Docker running and is your user in the docker group?"
+ensure_docker_running
 
 if [[ "$MIN_FREE_MB" =~ ^[0-9]+$ ]] && [[ "$MIN_FREE_MB" -gt 0 ]]; then
   free_kb="$(df -Pk / | awk 'NR==2 {print $4}')"

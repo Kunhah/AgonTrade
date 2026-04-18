@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT_DIR/scripts/lib/docker_bootstrap.sh"
 FRONTEND_IMAGE="${FAST_FRONTEND_IMAGE:-epochalquant-frontend:test}"
 BACKEND_IMAGE="${FAST_BACKEND_IMAGE:-epochalquant-backend:test}"
 TARGET="${1:-all}"
@@ -16,8 +17,7 @@ die() {
   exit 1
 }
 
-command -v docker >/dev/null 2>&1 || die "docker not found in PATH."
-docker info >/dev/null 2>&1 || die "cannot access Docker daemon."
+ensure_docker_running
 
 # Fast path uses BuildKit when available, but falls back to classic builder
 # for environments missing docker buildx.

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/lib/docker_bootstrap.sh"
+ensure_docker_running
+
 # Publishes all service images to GHCR.
 # Login first if needed: `docker login ghcr.io -u <user>` (required when pushing to GHCR).
 # Tag behavior:

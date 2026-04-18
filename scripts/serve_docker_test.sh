@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT_DIR/scripts/lib/docker_bootstrap.sh"
 COMPOSE_MAIN="$ROOT_DIR/docker-compose.dokploy.yml"
 COMPOSE_FAST="$ROOT_DIR/docker-compose.test-fast.yml"
 ACTION="${1:-up}"
@@ -20,8 +21,7 @@ die() {
   exit 1
 }
 
-command -v docker >/dev/null 2>&1 || die "docker not found in PATH."
-docker info >/dev/null 2>&1 || die "cannot access Docker daemon."
+ensure_docker_running
 
 compose() {
   FAST_FRONTEND_IMAGE="$FAST_FRONTEND_IMAGE" \
