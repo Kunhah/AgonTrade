@@ -33,6 +33,11 @@ services:
       - ALLOW_EMAIL_DELIVERY_FALLBACK=${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
       - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/epochalquant}
+      - PGHOST=${POSTGRES_HOST:-postgres}
+      - PGPORT=${POSTGRES_PORT:-5432}
+      - PGDATABASE=${POSTGRES_DB:-epochalquant}
+      - PGUSER=${POSTGRES_USER:-postgres}
+      - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
       - VALKEY_URL=${FRONTEND_VALKEY_URL:-redis://valkey:6379}
       - VALKEY_POOL_MAX_SIZE=${FRONTEND_VALKEY_POOL_MAX_SIZE:-20}
       - VALKEY_POOL_MIN_IDLE=${FRONTEND_VALKEY_POOL_MIN_IDLE:-2}
