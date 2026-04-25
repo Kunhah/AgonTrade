@@ -1,0 +1,19 @@
+[submodule "EpochalQuant_Bot"]
+	path = EpochalQuant_Bot
+	url = https://github.com/Kunhah/EpochalQuant_Bot.git
+
+[submodule "EpochalQuant_Discord"]
+	path = EpochalQuant_Discord
+	url = https://github.com/Kunhah/EpochalQuant_Discord.git
+
+[submodule "EpochalQuant_Frontend"]
+	path = EpochalQuant_Frontend
+	url = https://github.com/Kunhah/EpochalQuant_Frontend.git
+
+[submodule "EpochalQuant_Telegram"]
+	path = EpochalQuant_Telegram
+	url = https://github.com/Kunhah/EpochalQuant_Telegram.git
+
+[submodule "EpochalQuant_Agent"]
+	path = EpochalQuant_Agent
+	url = https://github.com/Kunhah/EpochalQuant_Agent.git
