@@ -356,3 +356,12 @@ volumes:
   postgres_data:
   cassandra_data:
   valkey_data:
+
+# Explicit shared network so every service has a guaranteed alias on the
+# same bridge. Dokploy can otherwise place services into separate per-app
+# networks, which is why `getent hosts postgres` was failing from the
+# frontend container even with depends_on set.
+networks:
+  default:
+    name: epochalquant
+    driver: bridge
