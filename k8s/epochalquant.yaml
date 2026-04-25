@@ -556,16 +556,45 @@ metadata:
   name: epochalquant-secrets
   namespace: epochalquant
 type: Opaque
+# =============================================================================
+# !!! DO NOT APPLY THIS MANIFEST AS-IS !!!
+#
+# The values below are INSECURE PLACEHOLDERS. Applying them will break auth,
+# ship a bot that cannot connect to Discord/Telegram, and leave JWT/encryption
+# keys with publicly-known values.
+#
+# Before `kubectl apply` to any environment:
+#   1. Replace every value below with a real, long, random secret generated
+#      for THIS environment (dev/staging/prod should NOT share secrets).
+#   2. Prefer one of:
+#        - Sealed Secrets (bitnami/sealed-secrets) so the encrypted manifest
+#          is safe to commit.
+#        - External Secrets Operator pulling from Vault / AWS Secrets Manager
+#          / GCP Secret Manager.
+#        - `kubectl create secret generic epochalquant-secrets ...` applied
+#          out-of-band, and then remove this block from the committed YAML.
+#   3. Never commit real secrets into this file. Base64 in `kind: Secret` is
+#      NOT encryption — anyone with read access to this manifest (or etcd if
+#      not encrypted-at-rest) can recover the values.
+#
+# Minimum acceptable length / format per key:
+#   JWT_SECRET / JWT_ACCESS_SECRET / JWT_REFRESH_SECRET: >= 64 random chars
+#   JWT_PUBLIC_SECRET: matching public component of the signing keypair
+#   MASTER_ENCRYPTION_KEY: 32-byte key, base64-encoded
+#   TELOXIDE_TOKEN: real Telegram bot token (format: <digits>:<35-char-str>)
+#   DISCORD_TOKEN:  real Discord bot token (3 dot-separated base64 segments)
+#   RESEND_API_KEY: real Resend API key (starts with `re_`)
+# =============================================================================
 stringData:
-  # Replace these before applying.
-  JWT_SECRET: "change_me"
-  JWT_ACCESS_SECRET: "change_me_access"
-  JWT_REFRESH_SECRET: "change_me_refresh"
-  JWT_PUBLIC_SECRET: "public_jwt_secret"
-  MASTER_ENCRYPTION_KEY: "change_me"
-  TELOXIDE_TOKEN: "set_your_telegram_bot_token"
-  DISCORD_TOKEN: "set_your_discord_bot_token"
-  RESEND_API_KEY: ""
+  # TODO: replace ALL values below before applying — see warning above.
+  JWT_SECRET: "REPLACE_ME__insecure_placeholder_do_not_deploy"
+  JWT_ACCESS_SECRET: "REPLACE_ME__insecure_placeholder_do_not_deploy"
+  JWT_REFRESH_SECRET: "REPLACE_ME__insecure_placeholder_do_not_deploy"
+  JWT_PUBLIC_SECRET: "REPLACE_ME__insecure_placeholder_do_not_deploy"
+  MASTER_ENCRYPTION_KEY: "REPLACE_ME__insecure_placeholder_do_not_deploy"
+  TELOXIDE_TOKEN: "REPLACE_ME__set_real_telegram_bot_token"
+  DISCORD_TOKEN: "REPLACE_ME__set_real_discord_bot_token"
+  RESEND_API_KEY: "REPLACE_ME__set_real_resend_api_key"
 ---
 apiVersion: v1
 kind: Service
@@ -659,7 +688,7 @@ spec:
       containers:
         - name: frontend
           image: docker.io/kunhah/epochalquant-frontend:2026-02-05
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
           env:
@@ -755,7 +784,7 @@ spec:
       containers:
         - name: backend
           image: docker.io/kunhah/epochalquant-backend:2026-02-05
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
             - containerPort: 5001
@@ -862,7 +891,7 @@ spec:
       containers:
         - name: telegram
           image: docker.io/kunhah/epochalquant-telegram:2026-02-05
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           env:
             - name: TELOXIDE_TOKEN
               valueFrom:
@@ -931,7 +960,7 @@ spec:
       containers:
         - name: discord
           image: docker.io/kunhah/epochalquant-discord:2026-02-05
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           env:
             - name: DISCORD_TOKEN
               valueFrom:
@@ -1072,7 +1101,16 @@ spec:
       containers:
         - name: valkey
           image: valkey/valkey:7.2
-          args: ["--appendonly", "yes"]
+          # maxmemory below the pod limit (256Mi) so Valkey evicts per policy
+          # instead of getting OOM-killed. allkeys-lru is appropriate for
+          # cache-like workloads where any key may be evicted.
+          args:
+            - "--appendonly"
+            - "yes"
+            - "--maxmemory"
+            - "200mb"
+            - "--maxmemory-policy"
+            - "allkeys-lru"
           ports:
             - containerPort: 6379
               name: redis

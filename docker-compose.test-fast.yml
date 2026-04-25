@@ -2,6 +2,8 @@ services:
   frontend:
     build:
       context: ./EpochalQuant_Frontend
+      args:
+        CARGO_INCREMENTAL: ${CARGO_INCREMENTAL:-1}
     image: ${FAST_FRONTEND_IMAGE:-epochalquant-frontend:test}
     pull_policy: never
 
@@ -9,7 +11,18 @@ services:
     build:
       context: ./EpochalQuant_Bot
       dockerfile: Dockerfile
+      args:
+        CARGO_INCREMENTAL: ${CARGO_INCREMENTAL:-1}
     image: ${FAST_BACKEND_IMAGE:-epochalquant-backend:test}
     pull_policy: never
     environment:
       - ALLOW_EMAIL_DELIVERY_FALLBACK=true
+
+  agent:
+    build:
+      context: ./EpochalQuant_Agent
+      dockerfile: Dockerfile
+      args:
+        CARGO_INCREMENTAL: ${CARGO_INCREMENTAL:-1}
+    image: ${FAST_AGENT_IMAGE:-epochalquant-agent:test}
+    pull_policy: never

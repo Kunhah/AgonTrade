@@ -9,6 +9,7 @@ services:
       - APP_ENV=${FRONTEND_APP_ENV:-production}
       - EPOCHALQUANT_BACKEND_URL=http://backend:5000
       - EPOCHALQUANT_BACKEND_WS_URL=ws://backend:5000
+      - EPOCHALQUANT_AGENT_URL=http://agent:3000
       - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
       - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
       - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://epochalquant.trading}
@@ -51,9 +52,13 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      agent:
+        condition: service_healthy
       cassandra:
         condition: service_healthy
       valkey:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     restart: unless-stopped
 
@@ -134,11 +139,47 @@ services:
       valkey:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:5000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 180s
+    restart: unless-stopped
+
+  # -------------------------
+  # AI Chatbot Agent (internal)
+  # -------------------------
+  agent:
+    image: ${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
+    pull_policy: always
+    environment:
+      - RUST_LOG=info
+      - PORT=3000
+      - BACKEND_URL=http://backend:5000
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_MODEL=${GROQ_MODEL:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
+      - LLAMA_ENDPOINT=${LLAMA_ENDPOINT:-}
+      - CASSANDRA_CONTACT_POINTS=cassandra:9042
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
+      - VALKEY_URL=redis://valkey:6379
+      - VALKEY_POOL_MAX_SIZE=${VALKEY_POOL_MAX_SIZE:-20}
+      - VALKEY_POOL_MIN_IDLE=${VALKEY_POOL_MIN_IDLE:-2}
+      - VALKEY_POOL_CONN_TIMEOUT_SECS=${VALKEY_POOL_CONN_TIMEOUT_SECS:-5}
+    depends_on:
+      backend:
+        condition: service_healthy
+      cassandra:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
       interval: 30s
       timeout: 5s
       retries: 10
-      start_period: 90s
+      start_period: 30s
     restart: unless-stopped
 
   # -------------------------

@@ -3,13 +3,16 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker_bootstrap.sh"
+
 FRONTEND_IMAGE="${FAST_FRONTEND_IMAGE:-epochalquant-frontend:test}"
 BACKEND_IMAGE="${FAST_BACKEND_IMAGE:-epochalquant-backend:test}"
+AGENT_IMAGE="${FAST_AGENT_IMAGE:-epochalquant-agent:test}"
+
 TARGET="${1:-all}"
 NO_CACHE="${NO_CACHE:-0}"
 PROGRESS="${DOCKER_PROGRESS:-auto}"
+CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-1}"
 
-# Normalize accidental whitespace/CRLF from env/shell wrappers.
 TARGET="$(printf '%s' "$TARGET" | tr -d '\r' | xargs)"
 
 die() {
@@ -19,24 +22,21 @@ die() {
 
 ensure_docker_running
 
-# Fast path uses BuildKit when available, but falls back to classic builder
-# for environments missing docker buildx.
 DOCKER_BUILDKIT="${DOCKER_BUILDKIT:-1}"
-if [[ "$DOCKER_BUILDKIT" == "1" ]]; then
-  if ! docker buildx version >/dev/null 2>&1; then
-    echo "WARN: docker buildx is unavailable; falling back to classic docker build."
-    DOCKER_BUILDKIT=0
-  fi
-fi
+[[ "$DOCKER_BUILDKIT" == "1" ]] || die "BuildKit is required by the optimized Dockerfiles. Set DOCKER_BUILDKIT=1."
+docker buildx version >/dev/null 2>&1 || die "Docker Buildx is required for BuildKit cache mounts. Install the docker buildx plugin before building these images."
 export DOCKER_BUILDKIT
 
 build_image() {
   local image="$1"
   local context="$2"
-  local build_args=(-t "$image")
-  if [[ "$DOCKER_BUILDKIT" == "1" ]]; then
-    build_args+=(--progress "$PROGRESS")
-  fi
+
+  [[ -d "$context" ]] || die "build context not found: $context"
+
+  local build_args=(-t "$image" --build-arg "CARGO_INCREMENTAL=$CARGO_INCREMENTAL")
+
+  build_args+=(--progress "$PROGRESS")
+
   if [[ "$NO_CACHE" == "1" ]]; then
     build_args+=(--no-cache)
   fi
@@ -44,12 +44,19 @@ build_image() {
   echo "----"
   echo "Building $image"
   echo "Context: $context"
+
+  # Pull existing image for cache (speed boost)
+  docker pull "$image" >/dev/null 2>&1 || true
+
   docker build "${build_args[@]}" "$context"
+
   local image_id
   image_id="$(docker image inspect "$image" --format '{{.Id}}' 2>/dev/null || true)"
+
   if [[ -z "$image_id" ]]; then
     die "build completed but image '$image' is missing"
   fi
+
   echo "Built image id: $image_id"
 }
 
@@ -59,8 +66,17 @@ case "$TARGET" in
     exit 0
     ;;
   all)
-    build_image "$BACKEND_IMAGE" "$ROOT_DIR/EpochalQuant_Bot"
-    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/EpochalQuant_Frontend"
+    # Build in parallel for speed
+    build_image "$BACKEND_IMAGE" "$ROOT_DIR/EpochalQuant_Bot" &
+    pid1=$!
+
+    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/EpochalQuant_Frontend" &
+    pid2=$!
+
+    build_image "$AGENT_IMAGE" "$ROOT_DIR/EpochalQuant_Agent" &
+    pid3=$!
+
+    wait $pid1 $pid2 $pid3
     ;;
   backend)
     build_image "$BACKEND_IMAGE" "$ROOT_DIR/EpochalQuant_Bot"
@@ -68,8 +84,11 @@ case "$TARGET" in
   frontend)
     build_image "$FRONTEND_IMAGE" "$ROOT_DIR/EpochalQuant_Frontend"
     ;;
+  agent)
+    build_image "$AGENT_IMAGE" "$ROOT_DIR/EpochalQuant_Agent"
+    ;;
   *)
-    die "unknown target '$TARGET'. Use: all | backend | frontend | none"
+    die "unknown target '$TARGET'. Use: all | backend | frontend | agent | none"
     ;;
 esac
 
@@ -77,3 +96,4 @@ echo
 echo "Fast test images ready:"
 echo "  backend : $BACKEND_IMAGE"
 echo "  frontend: $FRONTEND_IMAGE"
+echo "  agent   : $AGENT_IMAGE"
