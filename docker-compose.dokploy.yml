@@ -65,6 +65,9 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+    networks:
+      - default
+      - dokploy-network
     restart: unless-stopped
 
   # -------------------------
@@ -143,6 +146,9 @@ services:
         condition: service_healthy
       valkey:
         condition: service_healthy
+    networks:
+      - default
+      - dokploy-network
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:5000/health"]
       interval: 15s
@@ -185,6 +191,9 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+    networks:
+      - default
+      - dokploy-network
     restart: unless-stopped
 
   # -------------------------
@@ -255,6 +264,10 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+    networks:
+      # Data layer is intentionally NOT on dokploy-network. Other Dokploy
+      # apps on the host must not be able to dial Postgres directly.
+      - default
     restart: unless-stopped
 
   # -------------------------
@@ -272,6 +285,9 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    networks:
+      - default
+      - dokploy-network
     restart: unless-stopped
 
   # -------------------------
@@ -318,6 +334,9 @@ services:
       timeout: 20s
       retries: 40
       start_period: 240s
+    networks:
+      # Data layer — default network only.
+      - default
     restart: unless-stopped
 
   # -------------------------
@@ -350,6 +369,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      # Data layer — default network only.
+      - default
     restart: unless-stopped
 
 volumes:
@@ -357,11 +379,11 @@ volumes:
   cassandra_data:
   valkey_data:
 
-# Explicit shared network so every service has a guaranteed alias on the
-# same bridge. Dokploy can otherwise place services into separate per-app
-# networks, which is why `getent hosts postgres` was failing from the
-# frontend container even with depends_on set.
+# Dokploy creates `dokploy-network` automatically for cross-app routing
+# (Traefik ↔ services, services ↔ services). We declare it `external` so
+# Compose attaches our services to the existing one instead of creating
+# a new isolated network. Each service below has `networks: [default,
+# dokploy-network]` so DNS aliases resolve in both directions.
 networks:
-  default:
-    name: epochalquant
-    driver: bridge
+  dokploy-network:
+    external: true
