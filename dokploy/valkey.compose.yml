@@ -1,0 +1,45 @@
+# Valkey — single instance, shared across blue/green stacks.
+# Deploy as ONE Dokploy "Compose" application named e.g. `eq-valkey`.
+# Other stacks reach it on the dokploy-network alias `valkey`.
+#
+# Optional env on the Dokploy app:
+#   VALKEY_MAXMEMORY          default 512mb
+#   VALKEY_MAXMEMORY_POLICY   default allkeys-lru
+services:
+  valkey:
+    image: valkey/valkey:latest
+    command:
+      - "valkey-server"
+      - "--bind"
+      - "0.0.0.0"
+      - "--appendonly"
+      - "yes"
+      - "--appendfsync"
+      - "everysec"
+      - "--save"
+      - ""
+      - "--maxmemory"
+      - "${VALKEY_MAXMEMORY:-512mb}"
+      - "--maxmemory-policy"
+      - "${VALKEY_MAXMEMORY_POLICY:-allkeys-lru}"
+      - "--lazyfree-lazy-eviction"
+      - "yes"
+      - "--tcp-keepalive"
+      - "60"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dokploy-network
+    restart: unless-stopped
+
+volumes:
+  valkey_data:
+
+networks:
+  dokploy-network:
+    external: true

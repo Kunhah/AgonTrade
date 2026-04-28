@@ -1,0 +1,44 @@
+# Cassandra — single instance, shared across blue/green stacks.
+# Deploy as ONE Dokploy "Compose" application named e.g. `eq-cassandra`.
+# Other stacks reach it on the dokploy-network alias `cassandra`.
+#
+# Required env on the Dokploy app:
+#   (none — defaults below are fine for production single-node)
+# Optional env:
+#   CASSANDRA_MAX_HEAP_SIZE   default 512M
+#   CASSANDRA_HEAP_NEWSIZE    default 128M
+#   CASSANDRA_JVM_EXTRA_OPTS  passthrough JVM flags
+services:
+  cassandra:
+    image: cassandra:4.1
+    environment:
+      - CASSANDRA_CLUSTER_NAME=EpochalQuantCluster
+      - CASSANDRA_DC=dc1
+      - CASSANDRA_RACK=rack1
+      - CASSANDRA_NUM_TOKENS=16
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - MAX_HEAP_SIZE=${CASSANDRA_MAX_HEAP_SIZE:-512M}
+      - HEAP_NEWSIZE=${CASSANDRA_HEAP_NEWSIZE:-128M}
+      - JVM_EXTRA_OPTS=${CASSANDRA_JVM_EXTRA_OPTS:-}
+    ulimits:
+      nofile:
+        soft: 100000
+        hard: 100000
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh localhost 9042 -e 'SELECT now() FROM system.local;'"]
+      interval: 20s
+      timeout: 20s
+      retries: 40
+      start_period: 240s
+    networks:
+      - dokploy-network
+    restart: unless-stopped
+
+volumes:
+  cassandra_data:
+
+networks:
+  dokploy-network:
+    external: true

@@ -1,0 +1,156 @@
+# Frontend (web app + auth/billing backend) — color-parameterized for blue/green.
+# Deploy as TWO Dokploy "Compose" applications:
+#   - eq-frontend-blue   (env: STACK_COLOR=blue,  TRAEFIK_ENABLE=true)
+#   - eq-frontend-green  (env: STACK_COLOR=green, TRAEFIK_ENABLE=false)
+#
+# Both apps point at THIS SAME compose file. Only the env vars differ.
+#
+# Cutover (manual, paired with backend cutover):
+#   1. Scale up the idle color (e.g. green): set
+#      FRONTEND_CPU_LIMIT, FRONTEND_MEM_LIMIT to production values, redeploy.
+#   2. Wait for health check to pass.
+#   3. Flip TRAEFIK_ENABLE on both frontend apps AND the matching backend
+#      apps (color-pair routing — see decision in BLUE_GREEN.md):
+#        green-frontend → TRAEFIK_ENABLE=true
+#        blue-frontend  → TRAEFIK_ENABLE=false
+#        green-backend  → TRAEFIK_ENABLE=true,  COMPOSE_PROFILES=telegram
+#        blue-backend   → TRAEFIK_ENABLE=false, COMPOSE_PROFILES=
+#      and redeploy each. Traefik picks up the new label set within seconds.
+#   4. Optionally scale the now-idle blue stack back to minimal limits.
+#
+# Required env on EACH Dokploy app:
+#   STACK_COLOR                   "blue" | "green"
+#   TRAEFIK_ENABLE                "true" | "false"
+#   FRONTEND_APP_DOMAIN           epochalquant.cloud (the public host you serve)
+#   JWT_ACCESS_SECRET             Ed25519 private PEM (must match backend)
+#   JWT_PUBLIC_SECRET             Ed25519 public PEM
+#   MASTER_ENCRYPTION_KEY
+#   PASSWORD_PEPPER
+#   POSTGRES_DATABASE_URL         shared with backend
+#
+# Optional env:
+#   FRONTEND_WWW_DOMAIN           www.epochalquant.cloud (extra Host rule)
+#   FRONTEND_CPU_LIMIT, FRONTEND_MEM_LIMIT  (scale-on-switch)
+#   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRODUCT_*
+#   RESEND_API_KEY, etc
+
+services:
+  # Compose forbids $VAR interpolation in the service KEY itself, so the
+  # color is injected via container_name + network alias instead. Other
+  # stacks reach this container as `frontend-blue` / `frontend-green`
+  # (per the alias below) on dokploy-network.
+  frontend:
+    container_name: frontend-${STACK_COLOR:-blue}
+    image: ${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
+    pull_policy: always
+    environment:
+      - APP_ENV=${FRONTEND_APP_ENV:-production}
+      - STACK_COLOR=${STACK_COLOR:-blue}
+
+      # Color-pair routing: frontend-blue talks to backend-blue,
+      # frontend-green talks to backend-green. Cutover swaps both at once.
+      - EPOCHALQUANT_BACKEND_URL=http://backend-${STACK_COLOR:-blue}:5000
+      - EPOCHALQUANT_BACKEND_WS_URL=ws://backend-${STACK_COLOR:-blue}:5000
+      - EPOCHALQUANT_AGENT_URL=http://agent:3000
+
+      - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
+      - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
+      - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://epochalquant.cloud}
+      - COOKIE_SECURE=${COOKIE_SECURE:-true}
+
+      # Email
+      - EMAIL_DELIVERY_PROVIDER=${EMAIL_DELIVERY_PROVIDER:-resend}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USERNAME=${SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_USE_STARTTLS=${SMTP_USE_STARTTLS:-true}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <onboarding@resend.dev>}
+      - ALLOW_EMAIL_DELIVERY_FALLBACK=${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}
+
+      # Auth / Secrets
+      - JWT_SECRET=${JWT_SECRET:-change_me_legacy_only}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
+      - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
+      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
+      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
+      - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
+
+      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
+
+      # PostgreSQL
+      - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set}
+      - POSTGRES_CONNECT_RETRIES=${POSTGRES_CONNECT_RETRIES:-40}
+      - POSTGRES_CONNECT_RETRY_BASE_MS=${POSTGRES_CONNECT_RETRY_BASE_MS:-1500}
+
+      # Valkey
+      - VALKEY_URL=${FRONTEND_VALKEY_URL:-redis://valkey:6379}
+      - VALKEY_POOL_MAX_SIZE=${FRONTEND_VALKEY_POOL_MAX_SIZE:-20}
+      - VALKEY_POOL_MIN_IDLE=${FRONTEND_VALKEY_POOL_MIN_IDLE:-2}
+      - VALKEY_POOL_CONN_TIMEOUT_SECS=${FRONTEND_VALKEY_POOL_CONN_TIMEOUT_SECS:-5}
+
+      # VAULT seeding (idempotent admin bootstrap; safe to leave on)
+      - VAULT_55521_AUTO_SEED=${VAULT_55521_AUTO_SEED:-false}
+      - VAULT_73194_EMAIL=${VAULT_73194_EMAIL:-}
+      - VAULT_73194_PASSWORD=${VAULT_73194_PASSWORD:-}
+      - VAULT_73194_USERNAME=${VAULT_73194_USERNAME:-}
+      - VAULT_84217_EMAIL=${VAULT_84217_EMAIL:-}
+      - VAULT_84217_PASSWORD=${VAULT_84217_PASSWORD:-}
+      - VAULT_84217_USERNAME=${VAULT_84217_USERNAME:-}
+
+      - ALLOWED_ORIGINS=${FRONTEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud}
+      - RUST_LOG=${FRONTEND_RUST_LOG:-info,epochalquant_backend::postgres=debug}
+
+      # Stripe (set on each color independently or share via Dokploy
+      # shared env). Without these set, /api/payment/* returns 503.
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_PRICE_BASIC_MONTHLY=${STRIPE_PRICE_BASIC_MONTHLY:-}
+      - STRIPE_PRICE_BASIC_YEARLY=${STRIPE_PRICE_BASIC_YEARLY:-}
+      - STRIPE_PRICE_PRO_MONTHLY=${STRIPE_PRICE_PRO_MONTHLY:-}
+      - STRIPE_PRICE_PRO_YEARLY=${STRIPE_PRICE_PRO_YEARLY:-}
+      - STRIPE_PRICE_ADVANCED_MONTHLY=${STRIPE_PRICE_ADVANCED_MONTHLY:-}
+      - STRIPE_PRICE_ADVANCED_YEARLY=${STRIPE_PRICE_ADVANCED_YEARLY:-}
+      - STRIPE_PRICE_VIP_MONTHLY=${STRIPE_PRICE_VIP_MONTHLY:-}
+      - STRIPE_PRICE_VIP_YEARLY=${STRIPE_PRICE_VIP_YEARLY:-}
+      - STRIPE_PRICE_FUND_MONTHLY=${STRIPE_PRICE_FUND_MONTHLY:-}
+      - STRIPE_PRICE_FUND_YEARLY=${STRIPE_PRICE_FUND_YEARLY:-}
+      # Used by `applies_to[products][]` when admin creates a coupon
+      # restricted to specific tiers.
+      - STRIPE_PRODUCT_BASIC=${STRIPE_PRODUCT_BASIC:-}
+      - STRIPE_PRODUCT_PRO=${STRIPE_PRODUCT_PRO:-}
+      - STRIPE_PRODUCT_ADVANCED=${STRIPE_PRODUCT_ADVANCED:-}
+      - STRIPE_PRODUCT_VIP=${STRIPE_PRODUCT_VIP:-}
+      - STRIPE_PRODUCT_FUND=${STRIPE_PRODUCT_FUND:-}
+
+    cpus: ${FRONTEND_CPU_LIMIT:-0.5}
+    mem_limit: ${FRONTEND_MEM_LIMIT:-512m}
+    labels:
+      - "traefik.enable=${TRAEFIK_ENABLE:-false}"
+      - "traefik.docker.network=dokploy-network"
+      # Apex domain. The router name is suffixed with the color so blue
+      # and green don't collide; only the one with TRAEFIK_ENABLE=true
+      # is actually picked up by Traefik.
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.rule=Host(`${FRONTEND_APP_DOMAIN:-epochalquant.cloud}`) || Host(`${FRONTEND_WWW_DOMAIN:-www.epochalquant.cloud}`)"
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.entrypoints=websecure"
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.tls=true"
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
+      - "traefik.http.services.eq-frontend-${STACK_COLOR:-blue}.loadbalancer.server.port=5000"
+      # HTTP → HTTPS redirect router (per color, same enable flag)
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}-http.rule=Host(`${FRONTEND_APP_DOMAIN:-epochalquant.cloud}`) || Host(`${FRONTEND_WWW_DOMAIN:-www.epochalquant.cloud}`)"
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}-http.entrypoints=web"
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}-http.middlewares=eq-frontend-${STACK_COLOR:-blue}-redirect"
+      - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-redirect.redirectscheme.permanent=true"
+    networks:
+      dokploy-network:
+        aliases:
+          - frontend-${STACK_COLOR:-blue}
+    restart: unless-stopped
+
+networks:
+  dokploy-network:
+    external: true

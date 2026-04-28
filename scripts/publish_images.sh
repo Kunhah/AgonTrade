@@ -53,6 +53,115 @@ DOCKER_BUILDKIT="${DOCKER_BUILDKIT:-1}"
 docker buildx version >/dev/null 2>&1 || die "Docker Buildx is required for BuildKit cache mounts. Install the docker buildx plugin before publishing these images."
 export DOCKER_BUILDKIT
 
+# Quick post-build sanity check that catches the "binary built fine but
+# is silently corrupted" class of bug (e.g. double-stripped Rust binaries
+# that produce empty `docker logs` and a restart loop). For each Rust
+# service we know the entrypoint binary and the first line it prints
+# unconditionally on boot. Run it with a short timeout, capture output,
+# and fail the publish if the binary produces nothing or is suspiciously
+# small.
+#
+# Tunables per call (passed via env to avoid sprawling positional args):
+#   SMOKE_BIN          path inside the image of the binary to invoke
+#   SMOKE_MIN_BYTES    minimum acceptable size; corrupted Rust bins are <1MB
+#   SMOKE_TIMEOUT_SECS how long to wait for output before treating as silent
+## Returns 0 on pass, non-zero on fail. Does NOT call `die` so callers
+## can decide to retry (e.g. invalidate the cache and rebuild). Final
+## fatal exit, if any, is the caller's job.
+smoke_test_image() {
+  local image="$1"
+  local bin_path="$2"
+  local min_bytes="${3:-1048576}" # 1 MiB
+  local timeout_secs="${4:-5}"
+
+  echo "  Smoke test: $image (entry=$bin_path, min=${min_bytes}B, timeout=${timeout_secs}s)"
+
+  # 1. Verify the binary exists and is not absurdly small.
+  local size
+  size="$(docker run --rm --entrypoint /usr/bin/stat "$image" -c '%s' "$bin_path" 2>/dev/null || true)"
+  if [[ -z "$size" ]] || ! [[ "$size" =~ ^[0-9]+$ ]]; then
+    echo "  smoke test FAIL: cannot stat $bin_path inside $image" >&2
+    return 1
+  fi
+  if (( size < min_bytes )); then
+    echo "  smoke test FAIL: $bin_path is ${size}B (< ${min_bytes}B). \
+Almost certainly a corrupted/over-stripped binary." >&2
+    return 1
+  fi
+
+  # 2. Verify the binary actually runs and produces SOME output. We don't
+  # care about exit code (it'll usually fail without env vars), only that
+  # it isn't completely silent — silent + exit 0 is the corruption signature.
+  # Need /bin/sh inside the image for `timeout`; all our runtime images have it.
+  local out
+  out="$(docker run --rm \
+           --entrypoint /bin/sh "$image" \
+           -c "timeout ${timeout_secs}s ${bin_path} 2>&1 || true" \
+           < /dev/null || true)"
+  if [[ -z "${out//[[:space:]]/}" ]]; then
+    echo "  smoke test FAIL: $bin_path produced zero output within ${timeout_secs}s. \
+This is the silent-corruption signature (often a double-strip in the Dockerfile)." >&2
+    return 1
+  fi
+  echo "  Smoke test passed (size=${size}B, first-line: $(printf '%s' "$out" | head -n1 | head -c 120))"
+  return 0
+}
+
+smoke_test_for_service() {
+  local service="$1"
+  local versioned="$2"
+  case "$service" in
+    frontend) smoke_test_image "$versioned" "/usr/local/bin/backend" ;;
+    backend)  smoke_test_image "$versioned" "/app/epochalquant" ;;
+    agent)    smoke_test_image "$versioned" "/usr/local/bin/epochalquant-agent" ;;
+    telegram) smoke_test_image "$versioned" "/app/epochalquant-telegram-bot" ;;
+    discord)  smoke_test_image "$versioned" "/app/epochalquant-discord-bot" ;;
+    *)        echo "  (no smoke test defined for $service)" ;;
+  esac
+}
+
+# Runs the actual `docker [buildx] build` step. Caller controls whether
+# cache is allowed via $1 ("cache" | "no-cache"). Kept as its own function
+# so the auto-recovery path can rerun the same build with cache disabled
+# without duplicating the build flag wiring.
+do_build_image() {
+  local cache_mode="$1"   # "cache" | "no-cache"
+  local versioned="$2"
+  local stable="$3"
+  local context_dir="$4"
+
+  local extra_args=()
+  [[ "$cache_mode" == "no-cache" ]] && extra_args+=(--no-cache)
+
+  if [[ "$USE_BUILDX" == "1" ]] || \
+     ([[ "$USE_BUILDX" == "auto" ]] && docker buildx version >/dev/null 2>&1); then
+
+    local cache_from_args=()
+    if [[ "$cache_mode" != "no-cache" ]]; then
+      cache_from_args+=(--cache-from "type=registry,ref=${stable}")
+      cache_from_args+=(--cache-from "type=registry,ref=${versioned}")
+    fi
+
+    docker buildx build \
+      --load \
+      --pull \
+      "${cache_from_args[@]}" \
+      --build-arg BUILDKIT_INLINE_CACHE=1 \
+      --build-arg "CARGO_INCREMENTAL=$CARGO_INCREMENTAL" \
+      "${extra_args[@]}" \
+      -t "$versioned" \
+      "$context_dir"
+  else
+    docker build \
+      --pull \
+      --build-arg BUILDKIT_INLINE_CACHE=1 \
+      --build-arg "CARGO_INCREMENTAL=$CARGO_INCREMENTAL" \
+      "${extra_args[@]}" \
+      -t "$versioned" \
+      "$context_dir"
+  fi
+}
+
 build_and_push() {
   local service="$1"
   local image="$2"
@@ -79,28 +188,10 @@ build_and_push() {
     docker push "${base_image}:${ROLLBACK_TAG}"
   fi
 
-  local build_args=(-t "$versioned" --build-arg "CARGO_INCREMENTAL=$CARGO_INCREMENTAL")
+  local initial_cache_mode="cache"
+  [[ "$NO_CACHE" == "1" ]] && initial_cache_mode="no-cache"
 
-  [[ "$NO_CACHE" == "1" ]] && build_args+=(--no-cache)
-
-  if [[ "$USE_BUILDX" == "1" ]] || \
-     ([[ "$USE_BUILDX" == "auto" ]] && docker buildx version >/dev/null 2>&1); then
-
-    docker buildx build \
-      --load \
-      --pull \
-      --cache-from "type=registry,ref=${stable}" \
-      --cache-from "type=registry,ref=${versioned}" \
-      --build-arg BUILDKIT_INLINE_CACHE=1 \
-      "${build_args[@]}" \
-      "$context_dir"
-  else
-    docker build \
-      --pull \
-      --build-arg BUILDKIT_INLINE_CACHE=1 \
-      "${build_args[@]}" \
-      "$context_dir"
-  fi
+  do_build_image "$initial_cache_mode" "$versioned" "$stable" "$context_dir"
 
   # ✅ Keep your frontend safety checks intact
   if [[ "$service" == "frontend" && "$VERIFY_FRONTEND" == "1" ]]; then
@@ -111,6 +202,27 @@ build_and_push() {
     docker run --rm --entrypoint /bin/sh "$versioned" -lc \
       "! grep -R 'Register &#38; Credit Affiliate' /web-dist/en-us/register/index.html >/dev/null" \
       || die "old UI detected"
+  fi
+
+  # Per-service binary smoke test — refuses to publish a silently
+  # corrupted image. If the first attempt fails AND we built with cache,
+  # auto-recover once: prune cache mounts, drop the local image, rebuild
+  # with --no-cache, and retest. This catches the "Dockerfile fix is in
+  # but cached layers still serve the broken artifact" case automatically.
+  if ! smoke_test_for_service "$service" "$versioned"; then
+    if [[ "$initial_cache_mode" == "no-cache" ]]; then
+      die "smoke test failed even with --no-cache; not retrying. Investigate the Dockerfile / source."
+    fi
+    echo "  ⚠️  Smoke test failed on cached build. Pruning BuildKit cache mounts and rebuilding clean..." >&2
+    if docker buildx version >/dev/null 2>&1; then
+      docker buildx prune --force --filter "type=exec.cachemount" 2>/dev/null \
+        || docker buildx prune --force 2>/dev/null \
+        || true
+    fi
+    docker image rm -f "$versioned" >/dev/null 2>&1 || true
+    do_build_image "no-cache" "$versioned" "$stable" "$context_dir"
+    smoke_test_for_service "$service" "$versioned" \
+      || die "smoke test failed after no-cache rebuild; the Dockerfile or source is producing a broken binary. Refusing to publish $versioned."
   fi
 
   docker push "$versioned"

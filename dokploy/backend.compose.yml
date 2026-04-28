@@ -1,0 +1,150 @@
+# Backend (trading bot platform) — color-parameterized for blue/green.
+# Deploy as TWO Dokploy "Compose" applications:
+#   - eq-backend-blue   (env: STACK_COLOR=blue,  TRAEFIK_ENABLE=true,  COMPOSE_PROFILES=telegram)
+#   - eq-backend-green  (env: STACK_COLOR=green, TRAEFIK_ENABLE=false, COMPOSE_PROFILES=)
+#
+# Both apps point at THIS SAME compose file. Only the env vars differ.
+#
+# Cutover (manual):
+#   1. Scale up the idle color (e.g. green): set
+#      BACKEND_CPU_LIMIT, BACKEND_MEM_LIMIT to production values, redeploy.
+#   2. Wait for health check to pass.
+#   3. Flip TRAEFIK_ENABLE on both apps and redeploy:
+#        green → TRAEFIK_ENABLE=true,  COMPOSE_PROFILES=telegram
+#        blue  → TRAEFIK_ENABLE=false, COMPOSE_PROFILES=
+#      (telegram only runs on the live color — long-poll allows one process per token.)
+#   4. Optionally scale the now-idle color (blue) back to minimal limits.
+#
+# Required env on EACH Dokploy app:
+#   STACK_COLOR                   "blue" | "green"
+#   TRAEFIK_ENABLE                "true" | "false"
+#   JWT_ACCESS_SECRET             Ed25519 private PEM
+#   JWT_PUBLIC_SECRET             Ed25519 public PEM
+#   MASTER_ENCRYPTION_KEY
+#   PASSWORD_PEPPER
+#   POSTGRES_DATABASE_URL         e.g. postgresql://user:pass@<dokploy-pg-host>:5432/db
+#   TELOXIDE_TOKEN                only required on the live color
+#   COMPOSE_PROFILES              "telegram" on live color, empty on idle color
+#
+# Optional env:
+#   BACKEND_APP_DOMAIN            api.epochalquant.cloud (or whatever you use for backend HTTPS)
+#   BACKEND_GRPC_DOMAIN           grpc.epochalquant.cloud
+#   BACKEND_CPU_LIMIT, BACKEND_MEM_LIMIT  (scale-on-switch)
+
+services:
+  # Compose forbids $VAR interpolation in the service KEY itself, so the
+  # color is injected via container_name + network alias instead. Other
+  # stacks reach this container as `backend-blue` / `backend-green`
+  # (per the alias below) on dokploy-network.
+  backend:
+    container_name: backend-${STACK_COLOR:-blue}
+    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    pull_policy: always
+    environment:
+      # Server
+      - APP_ENV=${BACKEND_APP_ENV:-production}
+      - RUST_LOG=${BACKEND_RUST_LOG:-info,epochalquant_backend::postgres=debug}
+      - PORT=5000
+      - GRPC_PORT=5001
+      - STACK_COLOR=${STACK_COLOR:-blue}
+
+      # Auth / Secrets
+      - JWT_SECRET=${JWT_SECRET:-change_me_legacy_only}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
+      - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
+      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
+      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
+      - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
+
+      # Cassandra (single shared instance on dokploy-network)
+      - CASSANDRA_NODES=cassandra:9042
+      - CASSANDRA_CONTACT_POINTS=cassandra:9042
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
+      - CASSANDRA_REPLICATION_FACTOR=${CASSANDRA_REPLICATION_FACTOR:-1}
+
+      # PostgreSQL — Dokploy-managed database service. Set
+      # POSTGRES_DATABASE_URL on each Dokploy app to the URL Dokploy
+      # provides for the shared postgres instance.
+      - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set}
+      - POSTGRES_READ_REPLICA_URL=${POSTGRES_READ_REPLICA_URL:-}
+      - POSTGRES_STRICT_REPLICA_CONSISTENCY=${POSTGRES_STRICT_REPLICA_CONSISTENCY:-false}
+
+      # Valkey
+      - VALKEY_URL=redis://valkey:6379
+      - VALKEY_POOL_MAX_SIZE=${VALKEY_POOL_MAX_SIZE:-40}
+      - VALKEY_POOL_MIN_IDLE=${VALKEY_POOL_MIN_IDLE:-10}
+      - VALKEY_POOL_CONN_TIMEOUT_SECS=${VALKEY_POOL_CONN_TIMEOUT_SECS:-5}
+      - VALKEY_BOT_ACTIVE_TTL_SECS=${VALKEY_BOT_ACTIVE_TTL_SECS:-1800}
+      - VALKEY_BOT_INACTIVE_TTL_SECS=${VALKEY_BOT_INACTIVE_TTL_SECS:-21600}
+      - VALKEY_SIGNAL_TTL_SECS=${VALKEY_SIGNAL_TTL_SECS:-180}
+      - VALKEY_INSTANCE_BOTS_TTL_SECS=${VALKEY_INSTANCE_BOTS_TTL_SECS:-1800}
+
+      # Feature flags
+      - USE_PREDEFINED_BROKER=${USE_PREDEFINED_BROKER:-false}
+      - DISABLE_POSTGRES=${DISABLE_POSTGRES:-0}
+      - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <onboarding@resend.dev>}
+      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
+
+      # Postgres connect retry budget (matches the resilient connect helper)
+      - POSTGRES_CONNECT_RETRIES=${POSTGRES_CONNECT_RETRIES:-40}
+      - POSTGRES_CONNECT_RETRY_BASE_MS=${POSTGRES_CONNECT_RETRY_BASE_MS:-1500}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:5000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 180s
+    # Scale-on-switch knobs. Live color uses production limits; idle
+    # color uses the small defaults below until you scale it up before
+    # cutover. Override via env on each Dokploy app.
+    cpus: ${BACKEND_CPU_LIMIT:-0.5}
+    mem_limit: ${BACKEND_MEM_LIMIT:-512m}
+    labels:
+      # Two routers, one per color. Only the active color has
+      # TRAEFIK_ENABLE=true so Traefik ignores the idle color entirely.
+      - "traefik.enable=${TRAEFIK_ENABLE:-false}"
+      - "traefik.docker.network=dokploy-network"
+      # HTTPS ingress for the backend HTTP API (api.* domain or wherever
+      # your frontend's EPOCHALQUANT_BACKEND_URL points). Dokploy's
+      # Traefik already terminates TLS on the websecure entrypoint.
+      - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.rule=Host(`${BACKEND_APP_DOMAIN:-api.epochalquant.cloud}`)"
+      - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.entrypoints=websecure"
+      - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.tls=true"
+      - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
+      - "traefik.http.services.eq-backend-${STACK_COLOR:-blue}.loadbalancer.server.port=5000"
+    networks:
+      dokploy-network:
+        aliases:
+          - backend-${STACK_COLOR:-blue}
+    restart: unless-stopped
+
+  # Telegram bot. Long-poll allows ONE process per token, so this only
+  # runs on the live color. Enable by setting `COMPOSE_PROFILES=telegram`
+  # on the live color's Dokploy app; leave it empty on the idle color.
+  telegram:
+    container_name: telegram-${STACK_COLOR:-blue}
+    image: ${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
+    pull_policy: always
+    profiles:
+      - telegram
+    environment:
+      - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?TELOXIDE_TOKEN required when telegram profile is active}
+      - CASSANDRA_CONTACT_POINTS=cassandra:9042
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
+      - EPOCHALQUANT_API_URL=http://backend-${STACK_COLOR:-blue}:5000
+      - RUST_LOG=info
+    cpus: ${TELEGRAM_CPU_LIMIT:-0.25}
+    mem_limit: ${TELEGRAM_MEM_LIMIT:-256m}
+    networks:
+      dokploy-network:
+        aliases:
+          - telegram-${STACK_COLOR:-blue}
+    restart: unless-stopped
+
+networks:
+  dokploy-network:
+    external: true
