@@ -136,6 +136,7 @@ services:
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
       - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
       - EPOCHALQUANT_API_URL=http://backend-${STACK_COLOR:-blue}:5000
+      - EPOCHALQUANT_AGENT_URL=http://agent:3000
       - RUST_LOG=info
     cpus: ${TELEGRAM_CPU_LIMIT:-0.25}
     mem_limit: ${TELEGRAM_MEM_LIMIT:-256m}
