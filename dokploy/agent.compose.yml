@@ -12,6 +12,8 @@
 # Optional env:
 #   GROQ_MODEL, OPENROUTER_MODEL, CASSANDRA_KEYSPACE, VALKEY_POOL_*,
 #   AGENT_BACKEND_TARGET   default backend-blue (active backend color)
+#   AGENT_CPU_LIMIT        default 0.5
+#   AGENT_MEM_LIMIT        default 384m
 services:
   agent:
     image: ${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
@@ -36,6 +38,8 @@ services:
       - VALKEY_POOL_MAX_SIZE=${VALKEY_POOL_MAX_SIZE:-20}
       - VALKEY_POOL_MIN_IDLE=${VALKEY_POOL_MIN_IDLE:-2}
       - VALKEY_POOL_CONN_TIMEOUT_SECS=${VALKEY_POOL_CONN_TIMEOUT_SECS:-5}
+    cpus: ${AGENT_CPU_LIMIT:-0.5}
+    mem_limit: ${AGENT_MEM_LIMIT:-384m}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
       interval: 30s

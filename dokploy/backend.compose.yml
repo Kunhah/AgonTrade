@@ -86,7 +86,7 @@ services:
       - DISABLE_POSTGRES=${DISABLE_POSTGRES:-0}
       - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <onboarding@resend.dev>}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
 
       # Postgres connect retry budget (matches the resilient connect helper)
@@ -116,6 +116,19 @@ services:
       - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.tls=true"
       - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
       - "traefik.http.services.eq-backend-${STACK_COLOR:-blue}.loadbalancer.server.port=5000"
+      # Defense-in-depth at the edge. The backend's own rate limiting is
+      # per-route and per-user; this is per-source-IP and protects the
+      # process from runaway bots before any handler runs.
+      #   ratelimit: 50 req/s sustained, burst 100
+      #   inflightreq: cap concurrent in-flight requests to 200/IP
+      # Tune via env on the Dokploy app: BACKEND_TRAEFIK_RPS,
+      # BACKEND_TRAEFIK_BURST, BACKEND_TRAEFIK_INFLIGHT.
+      - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.middlewares=eq-backend-${STACK_COLOR:-blue}-ratelimit,eq-backend-${STACK_COLOR:-blue}-inflight"
+      - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-ratelimit.ratelimit.average=${BACKEND_TRAEFIK_RPS:-50}"
+      - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-ratelimit.ratelimit.burst=${BACKEND_TRAEFIK_BURST:-100}"
+      - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-ratelimit.ratelimit.sourcecriterion.ipstrategy.depth=1"
+      - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-inflight.inflightreq.amount=${BACKEND_TRAEFIK_INFLIGHT:-200}"
+      - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-inflight.inflightreq.sourcecriterion.ipstrategy.depth=1"
     networks:
       dokploy-network:
         aliases:

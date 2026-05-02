@@ -66,7 +66,7 @@ services:
       - SMTP_PASSWORD=${SMTP_PASSWORD:-}
       - SMTP_USE_STARTTLS=${SMTP_USE_STARTTLS:-true}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <onboarding@resend.dev>}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
       - ALLOW_EMAIL_DELIVERY_FALLBACK=${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}
 
       # Auth / Secrets
@@ -128,6 +128,12 @@ services:
 
     cpus: ${FRONTEND_CPU_LIMIT:-0.5}
     mem_limit: ${FRONTEND_MEM_LIMIT:-512m}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:5000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
     labels:
       - "traefik.enable=${TRAEFIK_ENABLE:-false}"
       - "traefik.docker.network=dokploy-network"
@@ -139,6 +145,17 @@ services:
       - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.tls=true"
       - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
       - "traefik.http.services.eq-frontend-${STACK_COLOR:-blue}.loadbalancer.server.port=5000"
+      # Edge defense. The frontend already runs Governor for /api/auth/*
+      # at the application layer; this is a coarser per-IP cap that
+      # protects the whole router (static assets included) from a runaway
+      # client. Frontend serves WASM + JS so the budget is generous.
+      # Tune via FRONTEND_TRAEFIK_RPS / _BURST / _INFLIGHT on the Dokploy app.
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.middlewares=eq-frontend-${STACK_COLOR:-blue}-ratelimit,eq-frontend-${STACK_COLOR:-blue}-inflight"
+      - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-ratelimit.ratelimit.average=${FRONTEND_TRAEFIK_RPS:-100}"
+      - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-ratelimit.ratelimit.burst=${FRONTEND_TRAEFIK_BURST:-200}"
+      - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-ratelimit.ratelimit.sourcecriterion.ipstrategy.depth=1"
+      - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-inflight.inflightreq.amount=${FRONTEND_TRAEFIK_INFLIGHT:-300}"
+      - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-inflight.inflightreq.sourcecriterion.ipstrategy.depth=1"
       # HTTP → HTTPS redirect router (per color, same enable flag)
       - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}-http.rule=Host(`${FRONTEND_APP_DOMAIN:-epochalquant.cloud}`) || Host(`${FRONTEND_WWW_DOMAIN:-www.epochalquant.cloud}`)"
       - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}-http.entrypoints=web"

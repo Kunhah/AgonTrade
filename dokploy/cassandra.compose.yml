@@ -8,6 +8,8 @@
 #   CASSANDRA_MAX_HEAP_SIZE   default 512M
 #   CASSANDRA_HEAP_NEWSIZE    default 128M
 #   CASSANDRA_JVM_EXTRA_OPTS  passthrough JVM flags
+#   CASSANDRA_CPU_LIMIT       default 1.0   (cap so compactions don't starve apps)
+#   CASSANDRA_MEM_LIMIT       default 1536m (heap + off-heap + page cache headroom)
 services:
   cassandra:
     image: cassandra:4.1
@@ -24,6 +26,12 @@ services:
       nofile:
         soft: 100000
         hard: 100000
+    # Hard cap so a Cassandra compaction storm can't starve the
+    # backend/frontend/agent containers on the same VPS. mem_limit
+    # must stay comfortably above MAX_HEAP_SIZE — Cassandra also uses
+    # off-heap for memtables, bloom filters, and OS page cache.
+    cpus: ${CASSANDRA_CPU_LIMIT:-1.0}
+    mem_limit: ${CASSANDRA_MEM_LIMIT:-1536m}
     volumes:
       - cassandra_data:/var/lib/cassandra
     healthcheck:

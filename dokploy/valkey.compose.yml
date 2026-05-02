@@ -5,6 +5,8 @@
 # Optional env on the Dokploy app:
 #   VALKEY_MAXMEMORY          default 512mb
 #   VALKEY_MAXMEMORY_POLICY   default allkeys-lru
+#   VALKEY_CPU_LIMIT          default 0.5
+#   VALKEY_MEM_LIMIT          default 768m  (>= maxmemory + AOF/RDB buffers)
 services:
   valkey:
     image: valkey/valkey:latest
@@ -28,6 +30,10 @@ services:
       - "60"
     volumes:
       - valkey_data:/data
+    # Container mem_limit must exceed --maxmemory; Valkey also needs
+    # room for AOF rewrite, RDB fork copy-on-write, and TCP buffers.
+    cpus: ${VALKEY_CPU_LIMIT:-0.5}
+    mem_limit: ${VALKEY_MEM_LIMIT:-768m}
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
       interval: 10s
