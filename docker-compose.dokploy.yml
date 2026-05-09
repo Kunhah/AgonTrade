@@ -9,6 +9,11 @@ services:
       - APP_ENV=${FRONTEND_APP_ENV:-production}
       - EPOCHALQUANT_BACKEND_URL=http://backend:5000
       - EPOCHALQUANT_BACKEND_WS_URL=ws://backend:5000
+      # gRPC port matches backend's GRPC_PORT=5001. Without this the
+      # frontend's ApiClient falls back to localhost:5001 inside its own
+      # container and every gRPC call (credentials, bots, etc.) fails with
+      # "transport error" surfacing as 500.
+      - EPOCHALQUANT_BACKEND_GRPC_URL=http://backend:5001
       - EPOCHALQUANT_AGENT_URL=http://agent:3000
       - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
       - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
