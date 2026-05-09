@@ -51,6 +51,11 @@ services:
       # frontend-green talks to backend-green. Cutover swaps both at once.
       - EPOCHALQUANT_BACKEND_URL=http://backend-${STACK_COLOR:-blue}:5000
       - EPOCHALQUANT_BACKEND_WS_URL=ws://backend-${STACK_COLOR:-blue}:5000
+      # gRPC port matches backend's GRPC_PORT=5001. Without this, the
+      # frontend's ApiClient falls back to http://127.0.0.1:5001 inside
+      # its own container and every gRPC call fails with "transport error",
+      # which surfaces as a 500 on /api/credentials, /api/bots, etc.
+      - EPOCHALQUANT_BACKEND_GRPC_URL=http://backend-${STACK_COLOR:-blue}:5001
       - EPOCHALQUANT_AGENT_URL=http://agent:3000
 
       - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
