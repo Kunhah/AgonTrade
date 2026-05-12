@@ -60,6 +60,10 @@ services:
 
       - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
       - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
+      # featured_leaders dashboard data is written by the bot worker into
+      # the BOT's keyspace (epochalquant), not the auth-scoped keyspace
+      # above. Override here so the Frontend reads where the bot writes.
+      - FEATURED_LEADERS_KEYSPACE=${FEATURED_LEADERS_KEYSPACE:-epochalquant}
       - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://epochalquant.cloud}
       - COOKIE_SECURE=${COOKIE_SECURE:-true}
 
