@@ -129,6 +129,30 @@ services:
       - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-ratelimit.ratelimit.sourcecriterion.ipstrategy.depth=1"
       - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-inflight.inflightreq.amount=${BACKEND_TRAEFIK_INFLIGHT:-200}"
       - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-inflight.inflightreq.sourcecriterion.ipstrategy.depth=1"
+
+      # ── gRPC-Web router ─────────────────────────────────────────────
+      # The bot service speaks gRPC-Web on port 5001 (tonic_web::GrpcWebLayer).
+      # We expose it under the FRONTEND apex (`epochalquant.cloud`) so the
+      # WASM client is same-origin (no CORS preflight) and reuses the cookie.
+      # Traefik routes by Host + PathPrefix, so this lives next to the REST
+      # router (which is on `api.epochalquant.cloud`) without conflict.
+      #
+      # Browser flow: page at https://epochalquant.cloud → WASM POSTs to
+      # https://epochalquant.cloud/epochalquant.bot.BotService/ListBots →
+      # Traefik matches PathPrefix `/epochalquant.bot.` → forwards to this
+      # backend container's port 5001 (which is tonic-web).
+      #
+      # This is a SEPARATE router (and a separate Traefik service pinned to
+      # port 5001) from the REST router above (port 5000). The dual-router
+      # setup is necessary because Traefik load-balancer pins to ONE port.
+      - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.rule=Host(`${FRONTEND_APP_DOMAIN:-epochalquant.cloud}`) && PathPrefix(`/epochalquant.bot.`)"
+      - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.entrypoints=websecure"
+      - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.tls=true"
+      - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.service=eq-backend-grpc-${STACK_COLOR:-blue}"
+      # Reuse the rate-limit + inflight middlewares already defined above.
+      - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.middlewares=eq-backend-${STACK_COLOR:-blue}-ratelimit,eq-backend-${STACK_COLOR:-blue}-inflight"
+      - "traefik.http.services.eq-backend-grpc-${STACK_COLOR:-blue}.loadbalancer.server.port=5001"
     networks:
       dokploy-network:
         aliases:

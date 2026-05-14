@@ -202,6 +202,21 @@ build_and_push() {
     docker run --rm --entrypoint /bin/sh "$versioned" -lc \
       "! grep -R 'Register &#38; Credit Affiliate' /web-dist/en-us/register/index.html >/dev/null" \
       || die "old UI detected"
+
+    # JS/WASM bindgen alignment: the JS shims and the .wasm must be produced
+    # by the same wasm-bindgen version, or the browser will throw
+    # `wasm.__wasm_bindgen_func_elem_NNN is not a function` on hydration and
+    # the entire app fails to start. Cross-check the highest funcref index
+    # referenced in the JS actually exists in the WASM module.
+    docker run --rm --entrypoint /bin/sh "$versioned" -lc '
+      js=/web-dist/epochalquant_frontend.js
+      wasm=/web-dist/epochalquant_frontend_bg.wasm
+      [ -f "$js" ] && [ -f "$wasm" ] || { echo "missing js or wasm in /web-dist" >&2; exit 1; }
+      js_max=$(grep -oE "__wasm_bindgen_func_elem_[0-9]+" "$js" | sort -u | tail -1)
+      [ -z "$js_max" ] && exit 0
+      grep -aq "$js_max" "$wasm" || {
+        echo "JS references $js_max but WASM does not export it" >&2; exit 1; }
+    ' || die "frontend JS/WASM bindgen mismatch — wasm-pack and wasm-bindgen crate versions diverged in this build"
   fi
 
   # Per-service binary smoke test — refuses to publish a silently

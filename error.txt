@@ -1,107 +1,37 @@
 ----
 Service : frontend
-Tag     : docker.io/kunhah/epochalquant-frontend:20260423-034116-d7abbb68
+Tag     : docker.io/kunhah/epochalquant-frontend:20260502-174055-d5d1d5f3
 The push refers to repository [docker.io/kunhah/epochalquant-frontend]
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-f62097956e58: Waiting
 9fd65a347425: Waiting
+29905060e62e: Waiting
+3f060cb7b482: Waiting
+b953a71fbf72: Waiting
+5b529b69242f: Waiting
+9f1985ba112e: Waiting
+8d8b8cc8f2f9: Waiting
+e5aee10ed4a3: Waiting
 8d95bd11f3f2: Waiting
+70055d8c9b84: Waiting
 ff86ea2e5edc: Waiting
-688cd167941b: Waiting
-d4160bab31d6: Waiting
-b98a88ac55b3: Waiting
-6a8636b1392a: Waiting
-6a8636b1392a: Waiting
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-f62097956e58: Waiting
-9fd65a347425: Waiting
 8d95bd11f3f2: Waiting
+70055d8c9b84: Waiting
 ff86ea2e5edc: Waiting
-688cd167941b: Waiting
-d4160bab31d6: Waiting
-b98a88ac55b3: Waiting
+9fd65a347425: Waiting
+29905060e62e: Waiting
+3f060cb7b482: Waiting
+b953a71fbf72: Waiting
+5b529b69242f: Waiting
+9f1985ba112e: Waiting
+8d8b8cc8f2f9: Waiting
+e5aee10ed4a3: Waiting
+9f1985ba112e: Waiting
+8d8b8cc8f2f9: Waiting
+e5aee10ed4a3: Waiting
 8d95bd11f3f2: Waiting
+70055d8c9b84: Waiting
 ff86ea2e5edc: Waiting
-688cd167941b: Waiting
-d4160bab31d6: Waiting
-b98a88ac55b3: Waiting
-6a8636b1392a: Waiting
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-f62097956e58: Waiting
 9fd65a347425: Waiting
-f62097956e58: Waiting
-9fd65a347425: Waiting
-8d95bd11f3f2: Waiting
-ff86ea2e5edc: Waiting
-688cd167941b: Waiting
-d4160bab31d6: Waiting
-b98a88ac55b3: Waiting
-6a8636b1392a: Waiting
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-b98a88ac55b3: Waiting
-6a8636b1392a: Waiting
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-f62097956e58: Waiting
-9fd65a347425: Waiting
-8d95bd11f3f2: Waiting
-ff86ea2e5edc: Waiting
-688cd167941b: Waiting
-d4160bab31d6: Waiting
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-f62097956e58: Waiting
-9fd65a347425: Waiting
-8d95bd11f3f2: Waiting
-ff86ea2e5edc: Waiting
-688cd167941b: Waiting
-d4160bab31d6: Waiting
-b98a88ac55b3: Waiting
-6a8636b1392a: Waiting
-d4160bab31d6: Waiting
-b98a88ac55b3: Waiting
-6a8636b1392a: Waiting
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-f62097956e58: Waiting
-9fd65a347425: Waiting
-8d95bd11f3f2: Waiting
-ff86ea2e5edc: Waiting
-688cd167941b: Waiting
-f62097956e58: Waiting
-9fd65a347425: Waiting
-8d95bd11f3f2: Waiting
-ff86ea2e5edc: Layer already exists
-688cd167941b: Waiting
-d4160bab31d6: Layer already exists
-b98a88ac55b3: Waiting
-6a8636b1392a: Waiting
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-6a8636b1392a: Waiting
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-f62097956e58: Waiting
-9fd65a347425: Waiting
-8d95bd11f3f2: Layer already exists
-688cd167941b: Waiting
-b98a88ac55b3: Waiting
-9fd65a347425: Waiting
-688cd167941b: Waiting
-b98a88ac55b3: Waiting
-6a8636b1392a: Waiting
-d35e8fa13a93: Waiting
-d60449ec3eea: Waiting
-f62097956e58: Waiting
-d35e8fa13a93: Already exists
-d60449ec3eea: Layer already exists
-f62097956e58: Layer already exists
-9fd65a347425: Layer already exists
-688cd167941b: Layer already exists
-b98a88ac55b3: Layer already exists
-6a8636b1392a: Layer already exists
-previous: digest: sha256:64876f57b97f8c7b0d1f722db4cede69e2fcbfe0ea60e3faf72143a7366f5f2f size: 856
+29905060e62e: Waiting
+3f060cb7b482: Waiting
+b953a71fbf72: Waiting
+5b529b69242f: Waiting

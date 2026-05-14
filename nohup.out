@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/kunhah/Code/EpochalQuant/EpochalQuant_Bot/scripts/optimize.py", line 433, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/kunhah/Code/EpochalQuant/EpochalQuant_Bot/scripts/optimize.py", line 327, in main
+    spec = load_spec(args.spec)
+  File "/home/kunhah/Code/EpochalQuant/EpochalQuant_Bot/scripts/optimize.py", line 86, in load_spec
+    with path.open() as fh:
+         ~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/eq_backtest_configs/optimize_spec.json'
+usage: optimize.py [-h] [--iterations ITERATIONS] [--seed SEED] spec
+optimize.py: error: the following arguments are required: spec
