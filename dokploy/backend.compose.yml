@@ -153,6 +153,15 @@ services:
       # Reuse the rate-limit + inflight middlewares already defined above.
       - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.middlewares=eq-backend-${STACK_COLOR:-blue}-ratelimit,eq-backend-${STACK_COLOR:-blue}-inflight"
       - "traefik.http.services.eq-backend-grpc-${STACK_COLOR:-blue}.loadbalancer.server.port=5001"
+    volumes:
+      # past_data CSVs (Binance public klines) used by the featured
+      # leaders recompute worker. Used to be baked into the image
+      # (~742 MB); now lives in a named docker volume so it persists
+      # across deploys. First boot of a fresh volume triggers
+      # download_past_data.py via the bot's entrypoint; subsequent
+      # boots see a populated volume and skip the download — which is
+      # what keeps Dokploy redeploys fast.
+      - past_data:/app/past_data
     networks:
       dokploy-network:
         aliases:
@@ -182,6 +191,9 @@ services:
         aliases:
           - telegram-${STACK_COLOR:-blue}
     restart: unless-stopped
+
+volumes:
+  past_data:
 
 networks:
   dokploy-network:

@@ -144,6 +144,13 @@ services:
     ports:
       - "5000:5000"
       - "5001:5001"
+    volumes:
+      # past_data CSVs (Binance public klines) used by the featured
+      # leaders recompute worker. Used to be baked into the image
+      # (~742 MB); now in a named docker volume that persists across
+      # deploys. The bot's entrypoint seeds the volume on first boot
+      # and skips the download on subsequent boots.
+      - past_data:/app/past_data
     depends_on:
       postgres:
         condition: service_healthy
@@ -385,6 +392,7 @@ volumes:
   postgres_data:
   cassandra_data:
   valkey_data:
+  past_data:
 
 # Dokploy creates `dokploy-network` automatically for cross-app routing
 # (Traefik ↔ services, services ↔ services). We declare it `external` so
