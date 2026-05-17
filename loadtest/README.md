@@ -117,3 +117,142 @@ Ask yourself the five questions:
 5. Did the stack recover after the spike, or stay degraded?
 
 That gives you the bottleneck. Fix it, repeat.
+
+---
+
+## Active-bot capacity test (different ceiling, different test)
+
+The k6 scripts above measure **HTTP throughput** — they tell you how
+many requests/second the stack can serve. That is *not* the same as
+asking how many **active trading bots** the backend can run.
+
+### Why it's different
+
+Each active bot in EpochalQuant is a HashMap entry inside the trading
+engine, not a tokio task. On every market kline tick, a single
+`websocket_signal_loop` walks the entire HashMap and runs
+`strategy.analyze()` per bot. The first wall is therefore:
+
+  **CPU per `strategy.analyze()` × N active bots, per kline**
+
+backed up by a `broadcast::channel(1000)` that *silently drops kline
+signals* if the consumer falls behind. That dropped-signal warning is
+the actual ceiling indicator — not HTTP latency, not Cassandra latency.
+
+### How to run it
+
+Prereqs (one-time, manual):
+
+1. Pick or create a test user. Upgrade them to Enterprise tier so the
+   `active_bots` cap is effectively unlimited — the `start_bot`
+   handler re-checks the tier at activation time, so the admin
+   override doesn't bypass it.
+2. Grab `INTERNAL_SYNC_SECRET` from the Dokploy backend env (that's
+   the value the `x-internal-admin-secret` header carries).
+3. Any login credentials for the JWT (does not need to be the target
+   user — admin override + `target_user_id` does the rest).
+
+Run the sweep from your laptop:
+
+```bash
+RUN_ID=$(date +%s)
+
+python3 loadtest/bot_capacity.py \
+  --base-url https://api.epochalquant.cloud \
+  --admin-email admin@yourdomain.com \
+  --admin-password '...' \
+  --admin-secret "$INTERNAL_SYNC_SECRET" \
+  --target-user-id <enterprise-user-uuid> \
+  --run-id "$RUN_ID" \
+  --count 100 \
+  --mode sweep
+```
+
+While that's running, **on the VPS**:
+
+```bash
+bash /opt/EpochalQuant/loadtest/observe_backend.sh
+```
+
+That tails the live backend container and shows the only thing that
+actually matters: `docker stats` CPU% + log lines matching
+`lagged on broadcast`. First time you see that string under load, you
+have your ceiling for this strategy config.
+
+Repeat at higher counts (`--count 500`, `--count 1000`) reusing the
+same `--run-id` — the state file accumulates bot IDs across runs so
+teardown gets everything. When done:
+
+```bash
+python3 loadtest/bot_capacity.py \
+  --base-url ... --admin-email ... --admin-password '...' \
+  --admin-secret "$INTERNAL_SYNC_SECRET" \
+  --target-user-id <uuid> --run-id "$RUN_ID" \
+  --mode teardown
+```
+
+### Auto-cleanup options
+
+By default `--mode sweep` leaves bots running so you can observe. You
+have two ways to make cleanup automatic:
+
+1. **Per-run timer (`--auto-teardown-after`).** After the reconcile
+   wait, hold for N seconds and then delete every bot the run created.
+   `Ctrl-C` during the hold runs teardown immediately, so you can stop
+   early once you've seen what you need:
+
+   ```bash
+   python3 loadtest/bot_capacity.py ... \
+     --count 1000 \
+     --auto-teardown-after 600     # observe for 10 minutes, then nuke
+   ```
+
+   State is persisted incrementally during creation, so even SIGKILL
+   leaves the run-id file intact for a later manual `--mode teardown`.
+
+2. **Nightly safety-net cron.** [`scripts/cleanup_loadtest_bots.sh`](../scripts/cleanup_loadtest_bots.sh)
+   runs on the VPS, scans Cassandra for any bot whose name starts with
+   `loadtest_bot_` and is older than 24 h (configurable via
+   `AGE_THRESHOLD_HOURS`), and deletes them directly. Catches orphans
+   from crashed scripts, lost state files, or partial runs.
+
+   Install once:
+
+   ```bash
+   # First time — confirm it would do the right thing
+   DRY_RUN=1 sudo /opt/EpochalQuant/scripts/cleanup_loadtest_bots.sh
+
+   # Then add to root crontab
+   sudo crontab -e
+   # 15 3 * * * /opt/EpochalQuant/scripts/cleanup_loadtest_bots.sh \
+   #     >>/var/log/cleanup_loadtest_bots.log 2>&1
+   ```
+
+   The 24 h threshold means it won't touch bots from a currently-running
+   test. Tune with `AGE_THRESHOLD_HOURS` if you do longer-running
+   sweeps.
+
+### What "the ceiling" looks like
+
+| Signal | Where | Meaning |
+| --- | --- | --- |
+| Backend CPU pins at cgroup limit | `docker stats backend-blue` | `strategy.analyze()` is CPU-bound. Bump `BACKEND_CPU_LIMIT`. |
+| `lagged on broadcast` in logs | `docker logs backend-blue` | Consumer too slow — bots are missing kline ticks **silently**. Hard wall. |
+| Reconcile latency climbs | backend logs `reconcile_loop` | The `is_active=true` count query is taking real time. |
+| Valkey memory climbs | `docker exec valkey valkey-cli info memory` | Per-bot state caching nearing `--maxmemory`. |
+
+The strategy config matters a lot — a bot running EMA+RSI hits a
+much higher ceiling than one with an ML model. Test the strategy
+mix you actually expect to run, not the cheapest one.
+
+### What this test does NOT exercise
+
+- **Market data ingestion.** The WebSocket feed is shared; this test
+  doesn't strain it.
+- **Real trade execution.** `simulation_mode: true` is set by default
+  so no broker calls fire. Real-trade capacity is bounded by broker
+  rate limits, not by anything inside the backend.
+- **Horizontal scaling.** Right now there's one backend instance per
+  color; bots get distributed via HRW to that one instance. With
+  multiple instances, the ceiling multiplies roughly linearly until
+  Cassandra reconcile or shared Valkey becomes the bottleneck.

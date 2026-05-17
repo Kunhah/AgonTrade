@@ -21,8 +21,14 @@ data:
   FRONTEND_CASSANDRA_KEYSPACE: "epochalquant_auth"
   CASSANDRA_REPLICATION_FACTOR: "1"
 
-  # Valkey
+  # Valkey — cache (allkeys-lru, single instance, evictable):
+  # sessions, hot lookups, is_active, rate-limit windows.
   VALKEY_URL: "redis://valkey:6379"
+  # Valkey — stream cluster (noeviction, Sentinel-managed primary):
+  # event_bus streams, idempotency keys, anything whose silent loss
+  # would corrupt the trade path. See k8s/valkey-stream.yaml.
+  VALKEY_STREAM_SENTINELS: "valkey-sentinel:26379"
+  VALKEY_STREAM_MASTER_NAME: "eq-stream"
 
   # Feature flags
   USE_PREDEFINED_BROKER: "false"
@@ -843,6 +849,16 @@ spec:
                 configMapKeyRef:
                   name: epochalquant-config
                   key: VALKEY_URL
+            - name: VALKEY_STREAM_SENTINELS
+              valueFrom:
+                configMapKeyRef:
+                  name: epochalquant-config
+                  key: VALKEY_STREAM_SENTINELS
+            - name: VALKEY_STREAM_MASTER_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: epochalquant-config
+                  key: VALKEY_STREAM_MASTER_NAME
             - name: USE_PREDEFINED_BROKER
               valueFrom:
                 configMapKeyRef:

@@ -1,0 +1,273 @@
+# Valkey "stream" cluster: 1 primary + 2 replicas + 3 sentinels.
+# Holds event-bus streams and idempotency keys — anything whose loss
+# would cause duplicate trades or dropped order intents.
+#
+# Eviction is OFF (noeviction), AOF is fsync'd on every write. The
+# existing `valkey` Service stays as the cache instance (allkeys-lru,
+# appendfsync everysec) — see k8s/epochalquant.yaml.
+#
+# Clients connect via Sentinel; on failover Sentinel rewrites
+# `replicaof` in /data/valkey.conf (writable PVC), then promotes a
+# replica. Worst-case unavailability ~5s (down-after) + ~5s (promotion).
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: valkey-stream-scripts
+  namespace: epochalquant
+data:
+  valkey.conf: |
+    bind 0.0.0.0
+    port 6379
+    protected-mode no
+    dir /data
+    appendonly yes
+    # Every write is fsync'd. At trade rates <100/s the cost is
+    # imperceptible; the gain is zero acknowledged-write loss on
+    # power-cut. Switch to `everysec` if write throughput becomes
+    # the bottleneck.
+    appendfsync always
+    save ""
+    maxmemory 800mb
+    # CRITICAL: noeviction means OOM-ing pushes loud errors back
+    # to producers instead of silently dropping stream entries
+    # or idempotency keys. Pair with a Prometheus alert on
+    # `redis_memory_used_bytes / redis_memory_max_bytes > 0.8`.
+    maxmemory-policy noeviction
+    repl-diskless-sync yes
+    repl-diskless-sync-delay 5
+    slowlog-log-slower-than 10000
+    slowlog-max-len 1024
+
+  start-valkey.sh: |
+    #!/bin/sh
+    set -e
+    ORDINAL="${HOSTNAME##*-}"
+    PRIMARY_HOST="valkey-stream-0.valkey-stream-headless.epochalquant.svc.cluster.local"
+    # Copy conf to writable location so Sentinel can CONFIG REWRITE
+    # the replicaof line during failover.
+    cp /etc/valkey/valkey.conf /data/valkey.conf
+    if [ "$ORDINAL" != "0" ]; then
+      echo "replicaof $PRIMARY_HOST 6379" >> /data/valkey.conf
+    fi
+    exec valkey-server /data/valkey.conf
+
+  start-sentinel.sh: |
+    #!/bin/sh
+    set -e
+    PRIMARY_HOST="valkey-stream-0.valkey-stream-headless.epochalquant.svc.cluster.local"
+    # Sentinel needs an IP at bootstrap; once running it tracks the
+    # primary by name and survives DNS / pod churn.
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      PRIMARY_IP=$(getent hosts "$PRIMARY_HOST" | awk '{print $1}' | head -n1)
+      [ -n "$PRIMARY_IP" ] && break
+      echo "[sentinel] waiting for $PRIMARY_HOST..." >&2
+      sleep 2
+    done
+    if [ -z "$PRIMARY_IP" ]; then
+      echo "[sentinel] could not resolve $PRIMARY_HOST after 20s" >&2
+      exit 1
+    fi
+    cat >/tmp/sentinel.conf <<EOF
+    port 26379
+    dir /tmp
+    sentinel resolve-hostnames yes
+    sentinel announce-hostnames yes
+    sentinel monitor eq-stream $PRIMARY_IP 6379 2
+    sentinel down-after-milliseconds eq-stream 5000
+    sentinel failover-timeout eq-stream 30000
+    sentinel parallel-syncs eq-stream 1
+    EOF
+    exec valkey-server /tmp/sentinel.conf --sentinel
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey-stream-headless
+  namespace: epochalquant
+spec:
+  clusterIP: None
+  selector:
+    app: valkey-stream
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+---
+# Convenience Service. Note: in a Sentinel setup the *client*
+# resolves the primary via Sentinel, not via this Service. This
+# Service is useful for `kubectl port-forward` / debugging only —
+# during failover it may briefly route to a replica.
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey-stream
+  namespace: epochalquant
+spec:
+  selector:
+    app: valkey-stream
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey-sentinel
+  namespace: epochalquant
+spec:
+  clusterIP: None
+  selector:
+    app: valkey-sentinel
+  ports:
+    - name: sentinel
+      port: 26379
+      targetPort: 26379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: valkey-stream
+  namespace: epochalquant
+spec:
+  serviceName: valkey-stream-headless
+  replicas: 3
+  podManagementPolicy: OrderedReady
+  selector:
+    matchLabels:
+      app: valkey-stream
+  template:
+    metadata:
+      labels:
+        app: valkey-stream
+    spec:
+      # Spread replicas across nodes if the cluster has them.
+      # Switch `preferred` → `required` for production multi-node
+      # clusters so HA actually survives a node loss.
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: valkey-stream
+                topologyKey: kubernetes.io/hostname
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: valkey
+          image: valkey/valkey:7.2
+          command: ["/bin/sh", "/scripts/start-valkey.sh"]
+          ports:
+            - containerPort: 6379
+              name: redis
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: conf
+              mountPath: /etc/valkey
+            - name: scripts
+              mountPath: /scripts
+          readinessProbe:
+            exec:
+              command: ["valkey-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["valkey-cli", "ping"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+      volumes:
+        - name: conf
+          configMap:
+            name: valkey-stream-scripts
+            items:
+              - key: valkey.conf
+                path: valkey.conf
+        - name: scripts
+          configMap:
+            name: valkey-stream-scripts
+            defaultMode: 0755
+            items:
+              - key: start-valkey.sh
+                path: start-valkey.sh
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
+        # storageClassName: standard
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: valkey-sentinel
+  namespace: epochalquant
+spec:
+  serviceName: valkey-sentinel
+  replicas: 3
+  selector:
+    matchLabels:
+      app: valkey-sentinel
+  template:
+    metadata:
+      labels:
+        app: valkey-sentinel
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: valkey-sentinel
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: sentinel
+          image: valkey/valkey:7.2
+          command: ["/bin/sh", "/scripts/start-sentinel.sh"]
+          ports:
+            - containerPort: 26379
+              name: sentinel
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+          readinessProbe:
+            exec:
+              command: ["valkey-cli", "-p", "26379", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["valkey-cli", "-p", "26379", "ping"]
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+      volumes:
+        - name: scripts
+          configMap:
+            name: valkey-stream-scripts
+            defaultMode: 0755
+            items:
+              - key: start-sentinel.sh
+                path: start-sentinel.sh

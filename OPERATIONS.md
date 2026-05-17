@@ -42,9 +42,10 @@ sudo apt update && sudo apt install -y k6
 # 5. Schedule backups in cron
 sudo crontab -e
 # Add:
-#   0 3 * * * /opt/EpochalQuant/scripts/cassandra_snapshot.sh >>/var/log/cassandra_snapshot.log 2>&1
-#   30 3 * * * /opt/EpochalQuant/scripts/valkey_backup.sh    >>/var/log/valkey_backup.log    2>&1
-#   0 4 * * * /opt/EpochalQuant/scripts/postgres_backup.sh   >>/var/log/postgres_backup.log  2>&1
+#   0 3 * * * /opt/EpochalQuant/scripts/cassandra_snapshot.sh    >>/var/log/cassandra_snapshot.log    2>&1
+#   30 3 * * * /opt/EpochalQuant/scripts/valkey_backup.sh        >>/var/log/valkey_backup.log        2>&1
+#   0 4 * * * /opt/EpochalQuant/scripts/postgres_backup.sh       >>/var/log/postgres_backup.log      2>&1
+#   15 3 * * * /opt/EpochalQuant/scripts/cleanup_loadtest_bots.sh >>/var/log/cleanup_loadtest_bots.log 2>&1
 
 # 6. Set up UptimeRobot (5 min)
 #    See monitoring/uptime_robot.md
