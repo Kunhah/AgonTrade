@@ -136,6 +136,10 @@ services:
       # Feature flags
       - USE_PREDEFINED_BROKER=${USE_PREDEFINED_BROKER:-false}
       - DISABLE_POSTGRES=${DISABLE_POSTGRES:-0}
+      # Timeframe aggregation: when true, the engine opens one WS per
+      # (broker, symbol) at the finest active timeframe and synthesizes
+      # higher timeframes locally. See docs/TIMEFRAME_AGGREGATION.md.
+      - TIMEFRAME_AGGREGATION_ENABLED=${TIMEFRAME_AGGREGATION_ENABLED:-false}
       - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.trading,https://www.epochalquant.trading,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
