@@ -35,7 +35,7 @@ code no longer logs its length. Restrict who/what can read the runtime env.
 | Crypto payment → tier grant | **FIXED + runtime-verified** — confirmed crypto invoice grants the tier (was: money collected, never granted) | done |
 | Stripe path (signature verify, idempotency, grant, revoke on cancel) | **OK — runtime-verified** (grant Basic/Advanced, revoke on cancel) | — |
 | Refund → downgrade | **FIXED** — full refund (`charge.refunded`) downgrades to tier 0; partial refunds keep access; warns if no email | done |
-| Dispute → downgrade | **PARTIAL** — `ChargeDisputeCreated` adjusts metrics only (Dispute carries no reliable account email) | Resolve email via charge→customer lookup, then downgrade |
+| Dispute → downgrade | **FIXED** — `ChargeDisputeCreated` downgrades to tier 0; resolves email from dispute metadata, else fetches the disputed charge from Stripe and reads its email | done |
 | Crypto tier expiry/renewal | **MISSING** — one-time crypto payment has no recurring/expiry mechanism | Decide policy + implement expiry |
 | Stripe revoke depends on subscription `user_email` metadata | Legacy/dashboard-created subs skip downgrade | Add fallback to Stripe customer-email lookup |
 
