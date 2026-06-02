@@ -45,6 +45,12 @@ message BotSummary {
   int32 winning_trades = 10;
   double win_rate = 11;
   int64 created_at = 12;
+  // UUID of the credential_vault row this bot is bound to.
+  // Empty for legacy bots that stored encrypted keys inline.
+  string credential_id = 13;
+  // User-chosen label for the credential (e.g. "real binance", "test binance").
+  // Empty when credential_id is unknown or the vault row was removed.
+  string credential_label = 14;
 }
 
 message BotActionRequest {
