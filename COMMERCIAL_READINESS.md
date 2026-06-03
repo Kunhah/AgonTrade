@@ -18,7 +18,7 @@ platform's largest liability.
 | `/api/credentials/{id}/reveal` cross-tenant IDOR | **FIXED** — now requires `require_org_role(Admin)` on the org path | done |
 | Withdrawal-scope enforcement on exchange keys | **PARTIAL** — Binance verified (`apiRestrictions`), keys with withdrawals enabled rejected; `WITHDRAWAL_SCOPE_STRICT=true` rejects any unverifiable key | Add per-exchange checks where the API supports it (Bybit `query-api`, …); others stay `Unknown` |
 | Master key custody | **WEAK** — single global `MASTER_ENCRYPTION_KEY` env var, no KMS, no per-tenant keys, no rotation path. Key-length log **removed** | Move to KMS-backed envelope encryption + per-tenant data keys + `key_version` column (pre-scale milestone) |
-| DB transit TLS | **CONFIGURABLE (FIXED)** — `DATABASE_SSLMODE` env honored in both pools; warns when unset. Set `verify-full` + `DATABASE_SSL_ROOT_CERT` in prod | Set `DATABASE_SSLMODE=verify-full` in production env |
+| DB transit TLS | **FIXED + verified** — `DATABASE_SSLMODE` honored in both pools; verified locally with `verify-full` (wrong CA correctly rejected). Setup recipe in `docs/POSTGRES_TLS.md` | Replicate the recipe in dokploy (gen certs, enable PG `ssl=on`, set the 2 env vars) |
 | Reveal-secret pattern | Returns decrypted secrets to the client to pre-fill an edit form | Make credentials write-only; never return plaintext |
 | Argon2id on the encrypt/decrypt hot path | Works, but a self-inflicted DoS vector | Switch data-key derivation to HKDF-SHA256 (master key is high-entropy) |
 
