@@ -1,0 +1,97 @@
+{{- if .Values.cassandra.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: cassandra
+  namespace: {{ include "eq.namespace" . }}
+  labels:
+    {{- include "eq.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: cassandra
+  ports:
+    - { name: cql, port: 9042, targetPort: 9042 }
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cassandra-headless
+  namespace: {{ include "eq.namespace" . }}
+spec:
+  clusterIP: None
+  selector:
+    app: cassandra
+  ports:
+    - { name: cql, port: 9042, targetPort: 9042 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cassandra
+  namespace: {{ include "eq.namespace" . }}
+  labels:
+    {{- include "eq.labels" . | nindent 4 }}
+spec:
+  serviceName: cassandra-headless
+  replicas: {{ .Values.cassandra.replicas }}
+  selector:
+    matchLabels:
+      app: cassandra
+  template:
+    metadata:
+      labels:
+        app: cassandra
+        {{- include "eq.labels" . | nindent 8 }}
+    spec:
+      {{- if gt (int .Values.cassandra.replicas) 1 }}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels: { app: cassandra }
+                topologyKey: topology.kubernetes.io/zone
+      {{- end }}
+      containers:
+        - name: cassandra
+          image: cassandra:4.1
+          ports:
+            - { containerPort: 9042, name: cql }
+            - { containerPort: 7000, name: intra-node }
+          env:
+            - { name: CASSANDRA_CLUSTER_NAME, value: "EpochalQuant-{{ .Values.tenant.id }}" }
+            - { name: CASSANDRA_DC, value: "dc1" }
+            - { name: CASSANDRA_RACK, value: "rack1" }
+            - { name: CASSANDRA_ENDPOINT_SNITCH, value: "GossipingPropertyFileSnitch" }
+            - { name: MAX_HEAP_SIZE, value: {{ .Values.cassandra.maxHeapSize | quote }} }
+            - { name: HEAP_NEWSIZE, value: {{ .Values.cassandra.heapNewSize | quote }} }
+            {{- if gt (int .Values.cassandra.replicas) 1 }}
+            - name: CASSANDRA_SEEDS
+              value: "cassandra-0.cassandra-headless.{{ include "eq.namespace" . }}.svc.cluster.local"
+            {{- end }}
+          volumeMounts:
+            - { name: cassandra-data, mountPath: /var/lib/cassandra }
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "cqlsh localhost 9042 -e 'SELECT now() FROM system.local;'"]
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          livenessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "cqlsh localhost 9042 -e 'SELECT now() FROM system.local;'"]
+            initialDelaySeconds: 120
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.cassandra.resources | nindent 12 }}
+  volumeClaimTemplates:
+    - metadata:
+        name: cassandra-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: {{ .Values.cassandra.storageClassName }}
+        resources:
+          requests:
+            storage: {{ .Values.cassandra.storage }}
+{{- end }}

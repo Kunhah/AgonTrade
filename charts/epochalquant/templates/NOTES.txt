@@ -1,0 +1,30 @@
+
+EpochalQuant tenant "{{ .Values.tenant.id }}" deployed to namespace {{ include "eq.namespace" . }}.
+
+  Domain:      https://{{ .Values.tenant.domain }}
+  Isolation:   {{ .Values.tenant.isolation }}
+  Postgres:    {{ .Values.data.postgres }}
+  Cache:       {{ .Values.data.cache }}
+  Stream:      {{ .Values.data.stream }}
+  Cassandra:   {{ if .Values.cassandra.enabled }}in-cluster ({{ .Values.cassandra.replicas }} node, RF={{ .Values.cassandra.replicationFactor }}){{ else }}external{{ end }}
+  Bots:        telegram={{ .Values.features.telegram }} discord={{ .Values.features.discord }}
+
+Next steps / smoke checks (see BUSINESS_TIER_INFRA.md §7):
+
+  kubectl -n {{ include "eq.namespace" . }} get pods
+  kubectl -n {{ include "eq.namespace" . }} rollout status deploy/epochalquant-backend
+
+  # Backend + frontend health
+  curl -fsS https://{{ .Values.tenant.domain }}/health
+
+  # WebSocket origin check (catches ALLOWED_ORIGINS misconfig -> 1006)
+  #   ALLOWED_ORIGINS is set to https://{{ .Values.tenant.domain }}
+
+{{- if not .Values.serviceAccount.roleArn }}
+
+WARNING: serviceAccount.roleArn is empty — IRSA is disabled, so ExternalSecrets
+and KMS access will fail in a real EKS cluster. Set it from the Terraform output
+(tenant-cloud module) before treating this tenant as live.
+{{- end }}
+{{- if and .Values.externalSecrets.enabled (not .Values.serviceAccount.roleArn) }}
+{{- end }}

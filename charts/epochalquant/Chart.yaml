@@ -1,0 +1,17 @@
+apiVersion: v2
+name: epochalquant
+description: >-
+  Dedicated single-tenant EpochalQuant stack (backend, frontend, agent, optional
+  Telegram/Discord bots, and data layer) for the business tier on AWS EKS.
+  One Helm release == one isolated tenant namespace. See BUSINESS_TIER_INFRA.md.
+type: application
+# Chart version is independent of the app images; bump on chart template changes.
+version: 0.1.0
+# Informational only — the actual image tag is set per-tenant via image.tag.
+appVersion: "latest"
+keywords:
+  - epochalquant
+  - trading
+  - single-tenant
+maintainers:
+  - name: EpochalQuant

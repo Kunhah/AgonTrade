@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: epochalquant-agent
+  namespace: {{ include "eq.namespace" . }}
+  labels:
+    {{- include "eq.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.agent.replicas }}
+  selector:
+    matchLabels:
+      {{- include "eq.selectorLabels" (dict "component" "agent") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "eq.labels" . | nindent 8 }}
+        {{- include "eq.selectorLabels" (dict "component" "agent") | nindent 8 }}
+    spec:
+      serviceAccountName: {{ .Values.tenant.id }}-app
+      containers:
+        - name: agent
+          image: {{ include "eq.image" (dict "root" . "service" "agent") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef: { name: epochalquant-config }
+          resources:
+            {{- toYaml .Values.agent.resources | nindent 12 }}

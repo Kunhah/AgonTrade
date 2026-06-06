@@ -1,0 +1,64 @@
+{{- if eq .Values.data.cache "incluster" }}
+# Evictable cache (allkeys-lru). Only rendered when data.cache == incluster;
+# otherwise the tenant uses ElastiCache (endpoints.cacheHost).
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey
+  namespace: {{ include "eq.namespace" . }}
+  labels:
+    {{- include "eq.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: valkey
+  ports:
+    - { name: redis, port: 6379, targetPort: 6379 }
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: valkey
+  namespace: {{ include "eq.namespace" . }}
+spec:
+  serviceName: valkey
+  replicas: 1
+  selector:
+    matchLabels:
+      app: valkey
+  template:
+    metadata:
+      labels:
+        app: valkey
+        {{- include "eq.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: valkey
+          image: valkey/valkey:7.2
+          args:
+            - "--appendonly"
+            - "yes"
+            - "--maxmemory"
+            - {{ .Values.valkeyCache.maxmemory | quote }}
+            - "--maxmemory-policy"
+            - "allkeys-lru"
+          ports:
+            - { containerPort: 6379, name: redis }
+          volumeMounts:
+            - { name: valkey-data, mountPath: /data }
+          readinessProbe:
+            exec: { command: ["valkey-cli", "ping"] }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.valkeyCache.resources | nindent 12 }}
+  volumeClaimTemplates:
+    - metadata:
+        name: valkey-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: {{ .Values.valkeyCache.storageClassName }}
+        resources:
+          requests:
+            storage: {{ .Values.valkeyCache.storage }}
+{{- end }}

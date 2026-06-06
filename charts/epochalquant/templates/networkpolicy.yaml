@@ -1,0 +1,61 @@
+{{- if .Values.networkPolicy.enabled }}
+# Default-deny: nothing in or out of the tenant namespace unless explicitly
+# allowed below. See BUSINESS_TIER_INFRA.md §3/§6.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.tenant.id }}-default-deny
+  namespace: {{ include "eq.namespace" . }}
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+# Allow all intra-namespace pod-to-pod traffic (backend<->cassandra<->valkey).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.tenant.id }}-allow-internal
+  namespace: {{ include "eq.namespace" . }}
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+---
+# Allow ingress from the ALB / ingress controller and DNS + external egress
+# (Binance, chain RPCs, Stripe, Resend, KMS, Secrets Manager) on 80/443.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.tenant.id }}-allow-edge-and-egress
+  namespace: {{ include "eq.namespace" . }}
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    # ALB targets pods directly (target-type: ip); allow from anywhere on the
+    # app ports. Tighten to the ingress controller namespace if using NodePort.
+    - ports:
+        - { protocol: TCP, port: 5000 }
+        - { protocol: TCP, port: 5001 }
+  egress:
+    # DNS
+    - to: []
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    # Outbound HTTPS/HTTP to external APIs + AWS endpoints.
+    - to: []
+      ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 80 }
+    # Managed data layer (RDS/ElastiCache) reachable over these ports.
+    - to: []
+      ports:
+        - { protocol: TCP, port: {{ .Values.endpoints.postgresPort | default "5432" }} }
+        - { protocol: TCP, port: {{ .Values.endpoints.cachePort | default "6379" }} }
+{{- end }}

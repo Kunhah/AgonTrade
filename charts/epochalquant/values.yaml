@@ -1,0 +1,168 @@
+# Default values for the EpochalQuant single-tenant chart.
+#
+# A tenant is defined by tenants/<id>/tenant.yaml, which is passed as the Helm
+# values override file. Anything not set there falls back to these defaults.
+# See BUSINESS_TIER_INFRA.md §7 for the provisioning flow.
+
+tenant:
+  # Short, DNS-safe identifier. Drives the namespace name, secret paths, and
+  # resource names. REQUIRED (validated by values.schema.json).
+  id: ""
+  # Public hostname for this tenant's frontend/API. REQUIRED.
+  domain: ""
+  # namespace | nodegroup | cluster. Only "namespace" is implemented by this
+  # chart today; nodegroup adds nodeSelector/tolerations, cluster is handled at
+  # the Terraform layer. See BUSINESS_TIER_INFRA.md §3.
+  isolation: namespace
+  region: us-east-1
+
+image:
+  registry: docker.io/kunhah
+  # Pinned per release to the CI-produced ${timestamp}-${sha} tag. "latest" is a
+  # placeholder — provisioning should always pass an explicit tag.
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Per-namespace hard caps (ResourceQuota + LimitRange). Sized as a safety net
+# above the sum of requests below; tune per tenant.
+quota:
+  enabled: true
+  cpu: "16"
+  memory: 32Gi
+  storage: 200Gi
+  pods: "50"
+
+# Default-deny NetworkPolicy + explicit egress allowlist (CIDRs/ports). Egress
+# to the wider internet (Binance, chain RPCs, Stripe, Resend) is allowed on
+# 443/80; tighten to specific CIDRs per tenant if required.
+networkPolicy:
+  enabled: true
+
+backend:
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 60
+  resources:
+    requests: { cpu: "500m", memory: 1Gi }
+    limits: { cpu: "2", memory: 2Gi }
+
+frontend:
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 60
+  resources:
+    requests: { cpu: "100m", memory: 128Mi }
+    limits: { cpu: "500m", memory: 512Mi }
+
+agent:
+  replicas: 1
+  resources:
+    requests: { cpu: "100m", memory: 128Mi }
+    limits: { cpu: "500m", memory: 384Mi }
+
+# Public chat bots — OFF by default. Most business tenants don't use them.
+features:
+  telegram: false
+  discord: false
+
+telegram:
+  resources:
+    requests: { cpu: "50m", memory: 128Mi }
+    limits: { cpu: "300m", memory: 256Mi }
+
+discord:
+  resources:
+    requests: { cpu: "50m", memory: 128Mi }
+    limits: { cpu: "300m", memory: 256Mi }
+
+# Data layer selectors. See BUSINESS_TIER_INFRA.md §5.
+data:
+  # rds | incluster — Postgres. rds is recommended for paying tenants.
+  postgres: rds
+  # elasticache | incluster — evictable Valkey cache.
+  cache: elasticache
+  # incluster-sentinel | elasticache — trade-critical Valkey stream.
+  stream: incluster-sentinel
+
+# Managed-service endpoints, injected from Terraform outputs at provision time.
+# Leave blank for incluster modes (the chart wires the in-cluster Service name).
+endpoints:
+  postgresHost: ""
+  postgresPort: "5432"
+  postgresDatabase: epochalquant
+  cacheHost: ""
+  cachePort: "6379"
+
+cassandra:
+  enabled: true # always in-cluster for now (Keyspaces audit is a fast-follow)
+  replicas: 3
+  storage: 50Gi
+  storageClassName: gp3
+  maxHeapSize: 2G
+  heapNewSize: 512M
+  resources:
+    requests: { cpu: "1", memory: 4Gi }
+    limits: { cpu: "2", memory: 8Gi }
+  keyspace: epochalquant
+  authKeyspace: epochalquant_auth
+  replicationFactor: 3
+
+# In-cluster evictable cache (used only when data.cache == incluster).
+valkeyCache:
+  storage: 5Gi
+  storageClassName: gp3
+  maxmemory: 200mb
+  resources:
+    requests: { cpu: "50m", memory: 128Mi }
+    limits: { cpu: "250m", memory: 256Mi }
+
+# Trade-critical stream cluster (used only when data.stream == incluster-sentinel).
+valkeyStream:
+  replicas: 3
+  sentinelReplicas: 3
+  storage: 5Gi
+  storageClassName: gp3
+  maxmemory: 800mb
+  masterName: eq-stream
+  resources:
+    requests: { cpu: "100m", memory: 256Mi }
+    limits: { cpu: "500m", memory: 1Gi }
+
+ingress:
+  enabled: true
+  className: alb
+  # ACM cert ARN for tenant.domain, from Terraform output.
+  certificateArn: ""
+  # Extra annotations merged onto the Ingress (e.g. WAF, healthcheck path).
+  annotations: {}
+
+externalSecrets:
+  enabled: true
+  # Name of a ClusterSecretStore (or SecretStore) backed by AWS Secrets Manager.
+  secretStore: aws-secrets-manager
+  secretStoreKind: ClusterSecretStore
+  refreshInterval: 1h
+  # Remote secrets live at <remotePrefix>/<tenant.id>/<key>.
+  remotePrefix: epochalquant
+
+# IRSA: IAM role (from Terraform) the backend/frontend service account assumes
+# to reach this tenant's KMS key + Secrets Manager path. Empty disables the
+# annotation (e.g. for local/kind testing).
+serviceAccount:
+  roleArn: ""
+
+billing:
+  stripe: true
+  crypto: false
+
+config:
+  rustLog: info
+  usePredefinedBroker: "false"
+  withdrawalScopeStrict: "true"
+  databaseSslMode: verify-full
+  # The backend applies SQLx/Cassandra schema on boot, so a separate migration
+  # Job is OFF by default. Turn on + set migrateCommand only if you have an
+  # explicit, idempotent migrate entrypoint you want to run as a pre-upgrade
+  # hook (e.g. a dedicated CLI subcommand). See BUSINESS_TIER_INFRA.md §7.
+  runMigrations: false
+  migrateCommand: []

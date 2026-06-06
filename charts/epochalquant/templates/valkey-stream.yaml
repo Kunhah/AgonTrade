@@ -1,0 +1,194 @@
+{{- if eq .Values.data.stream "incluster-sentinel" }}
+# Trade-critical Valkey stream: 1 primary + replicas + sentinels, noeviction,
+# appendfsync always. Adapted from k8s/valkey-stream.yaml, parameterized for the
+# tenant namespace. See BUSINESS_TIER_INFRA.md §5.
+{{- $ns := include "eq.namespace" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: valkey-stream-scripts
+  namespace: {{ $ns }}
+data:
+  valkey.conf: |
+    bind 0.0.0.0
+    port 6379
+    protected-mode no
+    dir /data
+    appendonly yes
+    appendfsync always
+    save ""
+    maxmemory {{ .Values.valkeyStream.maxmemory }}
+    maxmemory-policy noeviction
+    repl-diskless-sync yes
+    repl-diskless-sync-delay 5
+    slowlog-log-slower-than 10000
+    slowlog-max-len 1024
+  start-valkey.sh: |
+    #!/bin/sh
+    set -e
+    ORDINAL="${HOSTNAME##*-}"
+    PRIMARY_HOST="valkey-stream-0.valkey-stream-headless.{{ $ns }}.svc.cluster.local"
+    cp /etc/valkey/valkey.conf /data/valkey.conf
+    if [ "$ORDINAL" != "0" ]; then
+      echo "replicaof $PRIMARY_HOST 6379" >> /data/valkey.conf
+    fi
+    exec valkey-server /data/valkey.conf
+  start-sentinel.sh: |
+    #!/bin/sh
+    set -e
+    PRIMARY_HOST="valkey-stream-0.valkey-stream-headless.{{ $ns }}.svc.cluster.local"
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      PRIMARY_IP=$(getent hosts "$PRIMARY_HOST" | awk '{print $1}' | head -n1)
+      [ -n "$PRIMARY_IP" ] && break
+      echo "[sentinel] waiting for $PRIMARY_HOST..." >&2
+      sleep 2
+    done
+    if [ -z "$PRIMARY_IP" ]; then
+      echo "[sentinel] could not resolve $PRIMARY_HOST after 20s" >&2
+      exit 1
+    fi
+    cat >/tmp/sentinel.conf <<EOF
+    port 26379
+    dir /tmp
+    sentinel resolve-hostnames yes
+    sentinel announce-hostnames yes
+    sentinel monitor {{ .Values.valkeyStream.masterName }} $PRIMARY_IP 6379 2
+    sentinel down-after-milliseconds {{ .Values.valkeyStream.masterName }} 5000
+    sentinel failover-timeout {{ .Values.valkeyStream.masterName }} 30000
+    sentinel parallel-syncs {{ .Values.valkeyStream.masterName }} 1
+    EOF
+    exec valkey-server /tmp/sentinel.conf --sentinel
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey-stream-headless
+  namespace: {{ $ns }}
+spec:
+  clusterIP: None
+  selector: { app: valkey-stream }
+  ports:
+    - { name: redis, port: 6379, targetPort: 6379 }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey-sentinel
+  namespace: {{ $ns }}
+spec:
+  clusterIP: None
+  selector: { app: valkey-sentinel }
+  ports:
+    - { name: sentinel, port: 26379, targetPort: 26379 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: valkey-stream
+  namespace: {{ $ns }}
+spec:
+  serviceName: valkey-stream-headless
+  replicas: {{ .Values.valkeyStream.replicas }}
+  podManagementPolicy: OrderedReady
+  selector:
+    matchLabels: { app: valkey-stream }
+  template:
+    metadata:
+      labels:
+        app: valkey-stream
+        {{- include "eq.labels" . | nindent 8 }}
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels: { app: valkey-stream }
+                topologyKey: kubernetes.io/hostname
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: valkey
+          image: valkey/valkey:7.2
+          command: ["/bin/sh", "/scripts/start-valkey.sh"]
+          ports:
+            - { containerPort: 6379, name: redis }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: conf, mountPath: /etc/valkey }
+            - { name: scripts, mountPath: /scripts }
+          readinessProbe:
+            exec: { command: ["valkey-cli", "ping"] }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.valkeyStream.resources | nindent 12 }}
+      volumes:
+        - name: conf
+          configMap:
+            name: valkey-stream-scripts
+            items:
+              - { key: valkey.conf, path: valkey.conf }
+        - name: scripts
+          configMap:
+            name: valkey-stream-scripts
+            defaultMode: 0755
+            items:
+              - { key: start-valkey.sh, path: start-valkey.sh }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: {{ .Values.valkeyStream.storageClassName }}
+        resources:
+          requests:
+            storage: {{ .Values.valkeyStream.storage }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: valkey-sentinel
+  namespace: {{ $ns }}
+spec:
+  serviceName: valkey-sentinel
+  replicas: {{ .Values.valkeyStream.sentinelReplicas }}
+  selector:
+    matchLabels: { app: valkey-sentinel }
+  template:
+    metadata:
+      labels:
+        app: valkey-sentinel
+        {{- include "eq.labels" . | nindent 8 }}
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels: { app: valkey-sentinel }
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: sentinel
+          image: valkey/valkey:7.2
+          command: ["/bin/sh", "/scripts/start-sentinel.sh"]
+          ports:
+            - { containerPort: 26379, name: sentinel }
+          volumeMounts:
+            - { name: scripts, mountPath: /scripts }
+          readinessProbe:
+            exec: { command: ["valkey-cli", "-p", "26379", "ping"] }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "50m", memory: 64Mi }
+            limits: { cpu: "200m", memory: 128Mi }
+      volumes:
+        - name: scripts
+          configMap:
+            name: valkey-stream-scripts
+            defaultMode: 0755
+            items:
+              - { key: start-sentinel.sh, path: start-sentinel.sh }
+{{- end }}

@@ -1,0 +1,67 @@
+# Example business-tier tenant definition.
+#
+# Copy this directory to tenants/<your-id>/ and edit. This file is BOTH the
+# human-readable tenant spec and the Helm values override:
+#
+#   helm upgrade --install <id> charts/epochalquant \
+#     -n <id> --create-namespace -f tenants/<id>/tenant.yaml
+#
+# Endpoints / ARNs marked "from terraform" are filled in by the provisioning
+# script (scripts/provision_tenant.sh) from the tenant-cloud module outputs.
+# See BUSINESS_TIER_INFRA.md §7.
+
+tenant:
+  id: acme-corp
+  domain: trade.acme.example.com
+  isolation: namespace          # namespace | nodegroup | cluster
+  region: us-east-1
+
+image:
+  registry: docker.io/kunhah
+  tag: "20260603-deadbeef"       # pin to a CI-built ${timestamp}-${sha} tag
+
+# --- Data layer choices (BUSINESS_TIER_INFRA.md §5) ---
+data:
+  postgres: rds                  # rds | incluster
+  cache: elasticache             # elasticache | incluster
+  stream: incluster-sentinel     # incluster-sentinel | elasticache
+
+cassandra:
+  enabled: true                  # self-managed StatefulSet for tenant #1
+  replicas: 3
+  replicationFactor: 3
+  storage: 50Gi
+
+sizing: {}                       # reserved; per-component sizing lives below
+
+backend:
+  minReplicas: 2
+  maxReplicas: 6
+
+frontend:
+  minReplicas: 2
+  maxReplicas: 4
+
+features:
+  telegram: false
+  discord: false
+
+billing:
+  stripe: true
+  crypto: false
+
+# --- Filled in from Terraform (tenant-cloud module) outputs ---
+endpoints:
+  postgresHost: ""               # from terraform: rds_endpoint
+  cacheHost: ""                  # from terraform: elasticache_endpoint
+
+ingress:
+  certificateArn: ""             # from terraform: acm_certificate_arn
+
+serviceAccount:
+  roleArn: ""                    # from terraform: irsa_role_arn
+
+externalSecrets:
+  enabled: true
+  secretStore: aws-secrets-manager
+  remotePrefix: epochalquant     # secrets at epochalquant/<id>/<KEY>
