@@ -36,13 +36,27 @@ code no longer logs its length. Restrict who/what can read the runtime env.
 | Stripe path (signature verify, idempotency, grant, revoke on cancel) | **OK — runtime-verified** (grant Basic/Advanced, revoke on cancel) | — |
 | Refund → downgrade | **FIXED** — full refund (`charge.refunded`) downgrades to tier 0; partial refunds keep access; warns if no email | done |
 | Dispute → downgrade + restore | **FIXED + runtime-verified** — `ChargeDisputeCreated` revokes to tier 0 and stashes the prior tier (`users.restore_tier`); `ChargeDisputeClosed` with status `won` reinstates it. Email from dispute metadata or charge lookup. **Contesting a dispute is still a manual ops task** (submit evidence in Stripe before the deadline or it auto-loses) | done |
-| Crypto tier expiry/renewal | **MISSING** — one-time crypto payment has no recurring/expiry mechanism | Decide policy + implement expiry |
+| Crypto tier expiry/renewal | **FIXED** — confirmed crypto grants stamp `users.subscription_source='crypto'` + `subscription_expires_at` (30d monthly / 365d annual from `billing_period`); hourly `run_tier_expiry_worker` downgrades lapsed crypto tiers to free and mirrors to the bot. Recurring providers (Stripe/Paddle) are left with NULL expiry and keep their webhook-driven lifecycle | done — renewal = a new crypto payment |
 | Stripe revoke depends on subscription `user_email` metadata | Legacy/dashboard-created subs skip downgrade | Add fallback to Stripe customer-email lookup |
+| Failed-renewal dunning | **FIXED** — `invoice.payment_failed` starts a grace window (`users.dunning_deadline`, `DUNNING_GRACE_DAYS` default 3); a successful renewal clears it; hourly `run_dunning_worker` downgrades accounts still past-due after the window and mirrors to the bot. Logs a `payment_failed` subscription_event | done — Stripe's own retries run during the grace window |
+| TOTP 2FA | **FIXED** — authenticator-app setup/verify/disable endpoints (`/api/users/me/mfa/totp/*`) + login enforcement were already wired; added the setup UI (QR + code) in the profile page | done |
 
 ## 3. Observability
 
 - 5xx responses now logged with method+path+status (bot router middleware). **FIXED.**
-- Recommend extending: structured request logging + error reporting (Sentry-class) before production incident response.
+- **Error tracking — FIXED.** Sentry initialized in the bot `main` (rustls transport, panic integration captures spawned-worker crashes). No-op unless `SENTRY_DSN` is set; `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` tune it.
+- **Alerting — FIXED.** `alerting` worker pushes to `ALERT_WEBHOOK_URL` (Slack/Discord/generic; logs at error level if unset) for: engine heartbeat stale (`ALERT_DOWNTIME_SECS`), too many failed/unknown order outcomes (`ALERT_FAILURE_THRESHOLD` / `ALERT_FAILURE_WINDOW_MINS`), and orders the reconciler gave up on. Per-rule 30-min cooldown.
+
+## 3b. Execution safety / multi-instance
+
+| Item | State | Action |
+|------|-------|--------|
+| Duplicate trade execution across replicas | **FIXED (engine path)** — bots are HRW-distributed (`BotDistributor`/`reconcile`), but the ~5-min reconcile window let two replicas transiently share a bot and both trade. Added an atomic per-bot Valkey execution lease (`InstanceMembership::acquire/release_execution_lease`, Lua CAS) gating `process_signal_for_bot`; only the lease holder trades. Lease TTL 45s, locally cached for 10s to keep Valkey load flat. Released on reconcile handoff. Fail-open on Valkey error (override with `EXECUTION_LEASE_STRICT=true`) | done for the kline engine |
+| Background workers under multi-instance | **NOT YET LEASED** — DCA scheduler, limit-order evaluator, and copy-leaderboard ingestor run on every replica and would duplicate if scaled | Gate each with the same `acquire_execution_lease` before placing orders, OR keep these workers single-instance, before running >1 replica |
+| Graceful shutdown | Workers are `tokio::spawn` with no cancellation; lease TTL (45s) bounds takeover lag on crash | Optional: add cancellation tokens + lease release on SIGTERM for faster handoff |
+| Lost/stuck orders after a crash | **FIXED** — a `pending_orders` row is written the instant the venue accepts a live order and resolved once the fill is recorded. The `order_reconciliation` worker re-queries the venue for any row left pending past a 60s grace window: a genuine unrecorded fill is recovered (PnL/counters stay honest), a dead order is recorded FAILED, a still-resting market order is canceled. Gives up after 10 attempts → `abandoned` (alerted). | done |
+| Retryable vs permanent submit errors | **FIXED** — `order_errors::classify_broker_error` is 3-way: Permanent (insufficient balance, lot size, bad symbol, auth) → record + stop; RetryableSafe (connection refused / DNS / TLS, request never sent) → bounded resubmit (`ORDER_SUBMIT_MAX_RETRIES`); Ambiguous (timeout / reset / 5xx, may already be live) → never resubmit, recorded `unknown` for reconciliation. Unit-tested. | done |
+| Money-path tests | **ADDED** — unit tests for error classification (`order_errors`), order settle/poll/cancel (`settle_money_path_tests` with an in-memory broker), and aggregate/per-symbol exposure risk checks (`risk::exposure`). Still DB-coupled and untested in unit scope: cost-basis recording and full `place_market_order`. | partial |
 
 ## 4. Legal / Regulatory — **FOR COUNSEL, BLOCKING**
 
@@ -77,6 +91,11 @@ code no longer logs its length. Restrict who/what can read the runtime env.
       has `terms_version`/`privacy_version` fields).
 - [ ] **Performance-marketing compliance**: past-performance disclaimers,
       hypothetical/backtested-results disclosures, no implied guarantees.
+      *In-app surfaces now exist (pending counsel sign-off on wording):* a
+      blocking risk-acknowledgement modal on first bot launch
+      (`components/risk_disclosure.rs`, remembered per-browser) and a persistent
+      "not financial advice / past performance ≠ future results" banner on the
+      dashboard and marketplace (copy-trading already had its own disclaimer).
 - [ ] **Data protection**: GDPR/LGPD (EU/BR) etc. — DPA, data residency, DSAR
       process for PII + trading data.
 - [ ] **Performance-fee / on-chain fee** structure legality per jurisdiction.
