@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /home/kunhah/Code/EpochalQuant/EpochalQuant_Frontend diff frontend/src/app.rs)",
+      "Bash(cd /home/kunhah/Code/EpochalQuant/EpochalQuant_Bot; grep -aoE '\\\\\\([-+0-9.]+%\\\\\\)' /tmp/eq_curNF_ETHUSDT.txt | head -1)",
+      "Read(//tmp/**)",
+      "Bash(git push *)"
+    ]
+  }
+}
