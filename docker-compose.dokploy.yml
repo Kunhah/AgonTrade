@@ -297,17 +297,41 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value; the old "postgres" default is unsafe}
       - POSTGRES_DB=${POSTGRES_DB:-epochalquant}
       - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
-    # Serve TLS so app↔Postgres transit is encrypted (apps connect with
-    # DATABASE_SSLMODE=verify-full against SAN=postgres). The certs are bind
-    # mounted read-only at /certs (host uid), but Postgres refuses a key it
-    # doesn't own, so copy them to a postgres-owned path with 0600 before start.
+    # Serve TLS so app↔Postgres transit is encrypted. Two modes, both
+    # postgres-owned at 0600 before start (Postgres refuses a key it doesn't own):
+    #   1. Host-provisioned: if ./pgcerts holds real certs (bind mounted at
+    #      /certs), install those — preferred, since apps can verify-full against
+    #      this CA (mount ./pgcerts/ca.crt and set DATABASE_SSL_ROOT_CERT).
+    #   2. Self-bootstrap: pgcerts is gitignored, so on a fresh deploy host /certs
+    #      is empty. Rather than hard-fail (which left the container "unhealthy"
+    #      and cascaded to every dependent), generate a self-signed cert
+    #      (SAN=postgres) at startup so TLS-in-transit still works with zero host
+    #      provisioning. Apps default DATABASE_SSLMODE empty, so they don't verify.
     entrypoint:
       - bash
       - -c
       - |
-        install -m 600 -o postgres -g postgres /certs/server.key /var/lib/postgresql/server.key
-        install -m 644 -o postgres -g postgres /certs/server.crt /var/lib/postgresql/server.crt
-        install -m 644 -o postgres -g postgres /certs/ca.crt     /var/lib/postgresql/ca.crt
+        set -e
+        CERT_DIR=/var/lib/postgresql
+        if [ -s /certs/server.key ] && [ -s /certs/server.crt ]; then
+          install -m 600 -o postgres -g postgres /certs/server.key "$CERT_DIR/server.key"
+          install -m 644 -o postgres -g postgres /certs/server.crt "$CERT_DIR/server.crt"
+          if [ -s /certs/ca.crt ]; then
+            install -m 644 -o postgres -g postgres /certs/ca.crt "$CERT_DIR/ca.crt"
+          else
+            install -m 644 -o postgres -g postgres /certs/server.crt "$CERT_DIR/ca.crt"
+          fi
+        else
+          echo "pgcerts not provisioned at /certs — generating a self-signed server cert (SAN=postgres)"
+          openssl req -new -x509 -days 3650 -nodes \
+            -subj "/CN=postgres" \
+            -addext "subjectAltName=DNS:postgres,DNS:localhost,IP:127.0.0.1" \
+            -keyout "$CERT_DIR/server.key" -out "$CERT_DIR/server.crt"
+          cp "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt"
+          chown postgres:postgres "$CERT_DIR/server.key" "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt"
+          chmod 600 "$CERT_DIR/server.key"
+          chmod 644 "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt"
+        fi
         exec docker-entrypoint.sh "$@"
       - --
     command:
