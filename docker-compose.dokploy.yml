@@ -15,6 +15,8 @@ services:
       # "transport error" surfacing as 500.
       - EPOCHALQUANT_BACKEND_GRPC_URL=http://backend:5001
       - EPOCHALQUANT_AGENT_URL=http://agent:3000
+      # Arbitrage container — the dashboard's /api/arbitrage/* calls proxy here.
+      - EPOCHALQUANT_ARBITRAGE_URL=${EPOCHALQUANT_ARBITRAGE_URL:-http://arbitrage:8090}
       - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
       - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
       - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://epochalquant.trading}
@@ -36,13 +38,15 @@ services:
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
       - ALLOW_EMAIL_DELIVERY_FALLBACK=${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}
-      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
-      - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/epochalquant}
+      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
+      - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set with a strong password; the postgres:postgres default is unsafe}
+      - DATABASE_SSLMODE=${DATABASE_SSLMODE:-}
+      - DATABASE_SSL_ROOT_CERT=${DATABASE_SSL_ROOT_CERT:-}
       - PGHOST=${POSTGRES_HOST:-postgres}
       - PGPORT=${POSTGRES_PORT:-5432}
       - PGDATABASE=${POSTGRES_DB:-epochalquant}
       - PGUSER=${POSTGRES_USER:-postgres}
-      - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - PGPASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value}
       - VALKEY_URL=${FRONTEND_VALKEY_URL:-redis://valkey:6379}
       - VALKEY_POOL_MAX_SIZE=${FRONTEND_VALKEY_POOL_MAX_SIZE:-20}
       - VALKEY_POOL_MIN_IDLE=${FRONTEND_VALKEY_POOL_MIN_IDLE:-2}
@@ -59,6 +63,9 @@ services:
     ports:
       # Host port defaults to 8080 and forwards to container port 5000.
       - "${FRONTEND_PORT:-8080}:5000"
+    volumes:
+      # CA cert for verifying the Postgres server's TLS (DATABASE_SSL_ROOT_CERT).
+      - ./pgcerts/ca.crt:/pgcerts/ca.crt:ro
     depends_on:
       backend:
         condition: service_healthy
@@ -105,14 +112,16 @@ services:
       - CASSANDRA_REPLICATION_FACTOR=1
 
       # PostgreSQL (auth/admin/business/payment domains)
-      - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/epochalquant}
+      - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set with a strong password; the postgres:postgres default is unsafe}
+      - DATABASE_SSLMODE=${DATABASE_SSLMODE:-}
+      - DATABASE_SSL_ROOT_CERT=${DATABASE_SSL_ROOT_CERT:-}
       - POSTGRES_READ_REPLICA_URL=${POSTGRES_READ_REPLICA_URL:-}
       - POSTGRES_STRICT_REPLICA_CONSISTENCY=${POSTGRES_STRICT_REPLICA_CONSISTENCY:-false}
       - PGHOST=postgres
       - PGPORT=${POSTGRES_PORT:-5432}
       - PGDATABASE=${POSTGRES_DB:-epochalquant}
       - PGUSER=${POSTGRES_USER:-postgres}
-      - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - PGPASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value}
 
       # Optional startup seed (idempotent admin upsert)
       - VAULT_55521_AUTO_SEED=${VAULT_55521_AUTO_SEED:-false}
@@ -143,7 +152,7 @@ services:
       - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud,https://epochalquant.trading,https://www.epochalquant.trading,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
-      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
+      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
 
     ports:
       - "5000:5000"
@@ -155,6 +164,8 @@ services:
       # deploys. The bot's entrypoint seeds the volume on first boot
       # and skips the download on subsequent boots.
       - past_data:/app/past_data
+      # CA cert for verifying the Postgres server's TLS (DATABASE_SSL_ROOT_CERT).
+      - ./pgcerts/ca.crt:/pgcerts/ca.crt:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -213,17 +224,102 @@ services:
     restart: unless-stopped
 
   # -------------------------
+  # Arbitrage service (EpochalQuant_Arbitrage)
+  # -------------------------
+  # Standalone Rust microservice running cross-venue spot arbitrage,
+  # maker-rebate arbitrage and the fused cash-and-carry (spot-perp funding)
+  # strategy. Multi-tenant Axum API on :8090. Shares the EpochalQuant Postgres
+  # (its own `arbitrage` schema, kept off `public` so it can't collide with the
+  # backend's tables) and Valkey. Validates the SAME Ed25519 session token the
+  # backend issues, so the dashboard's Arbitrage panel reaches it via the
+  # frontend's /api/arbitrage/* reverse proxy.
+  arbitrage:
+    # Built and pushed to Docker Hub by scripts/publish_images.sh (its SERVICES
+    # list includes `arbitrage`), then pulled here exactly like every other
+    # service. No `build:` block on purpose: Dokploy must deploy the prebuilt
+    # image from the registry, not compile Rust on the deploy host — and a
+    # `build:` present alongside a stale local `:local` tag is precisely how a
+    # deploy ends up running old code.
+    image: ${EPOCHALQUANT_ARBITRAGE_IMAGE:-docker.io/kunhah/epochalquant-arbitrage:latest}
+    pull_policy: always
+    environment:
+      - RUST_LOG=epochalquant_arbitrage=info
+      - ARB_RUN_MODE=service
+      - ARB_API_BIND=0.0.0.0:8090
+      - ARB_RUN_PROFILES=true
+      # Dedicated schema on the shared Postgres instance. Reuses the shared
+      # connection URL (fail-closed, strong password) unless explicitly overridden.
+      - DATABASE_URL=${ARBITRAGE_DATABASE_URL:-${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set with a strong password}}
+      - DATABASE_SSLMODE=${DATABASE_SSLMODE:-}
+      - DATABASE_SSL_ROOT_CERT=${DATABASE_SSL_ROOT_CERT:-}
+      - ARB_PG_SCHEMA=${ARB_PG_SCHEMA:-arbitrage}
+      # Valkey is Redis-protocol compatible; the bot's client reads REDIS_URL.
+      - REDIS_URL=${ARBITRAGE_REDIS_URL:-redis://valkey:6379}
+      # Same JWT verification material as the backend → identical sessions.
+      - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
+      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
+      # Encrypts stored exchange API keys at rest (shared with the backend).
+      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
+      # CORS isn't needed for same-origin proxy calls, but allow the public apex
+      # for any direct/testing access.
+      - ARB_CORS_ORIGINS=${ARBITRAGE_CORS_ORIGINS:-https://epochalquant.trading,https://epochalquant.cloud,http://localhost:8080}
+      # Live carry/arb execution is OFF by default — paper/shadow until opted in.
+      - ARB_CARRY_LIVE=${ARB_CARRY_LIVE:-0}
+    volumes:
+      # CA cert for verifying the Postgres server's TLS (DATABASE_SSL_ROOT_CERT).
+      - ./pgcerts/ca.crt:/pgcerts/ca.crt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    networks:
+      - default
+      - dokploy-network
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://127.0.0.1:8090/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  # -------------------------
   # PostgreSQL
   # -------------------------
   postgres:
     image: postgres:16
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      # Fail closed: the old default was the trivial password "postgres". Set a
+      # strong POSTGRES_PASSWORD in .env / Dokploy secrets (openssl rand -hex 24).
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value; the old "postgres" default is unsafe}
       - POSTGRES_DB=${POSTGRES_DB:-epochalquant}
       - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
+    # Serve TLS so app↔Postgres transit is encrypted (apps connect with
+    # DATABASE_SSLMODE=verify-full against SAN=postgres). The certs are bind
+    # mounted read-only at /certs (host uid), but Postgres refuses a key it
+    # doesn't own, so copy them to a postgres-owned path with 0600 before start.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        install -m 600 -o postgres -g postgres /certs/server.key /var/lib/postgresql/server.key
+        install -m 644 -o postgres -g postgres /certs/server.crt /var/lib/postgresql/server.crt
+        install -m 644 -o postgres -g postgres /certs/ca.crt     /var/lib/postgresql/ca.crt
+        exec docker-entrypoint.sh "$@"
+      - --
     command:
       - "postgres"
+      - "-c"
+      - "ssl=on"
+      - "-c"
+      - "ssl_cert_file=/var/lib/postgresql/server.crt"
+      - "-c"
+      - "ssl_key_file=/var/lib/postgresql/server.key"
+      - "-c"
+      - "ssl_ca_file=/var/lib/postgresql/ca.crt"
       - "-c"
       - "shared_preload_libraries=pg_stat_statements"
       - "-c"
@@ -274,6 +370,8 @@ services:
       - "password_encryption=scram-sha-256"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      # TLS material (server cert/key + CA). Gitignored; provisioned on the host.
+      - ./pgcerts:/certs:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s

@@ -88,10 +88,14 @@ services:
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
       - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
 
-      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
+      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
 
       # PostgreSQL
       - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set}
+      # Encrypt transit to the managed Postgres. Set DATABASE_SSLMODE=verify-full
+      # (+ DATABASE_SSL_ROOT_CERT to the managed CA) on the Dokploy app to enforce.
+      - DATABASE_SSLMODE=${DATABASE_SSLMODE:-}
+      - DATABASE_SSL_ROOT_CERT=${DATABASE_SSL_ROOT_CERT:-}
       - POSTGRES_CONNECT_RETRIES=${POSTGRES_CONNECT_RETRIES:-40}
       - POSTGRES_CONNECT_RETRY_BASE_MS=${POSTGRES_CONNECT_RETRY_BASE_MS:-1500}
 

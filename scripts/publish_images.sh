@@ -5,7 +5,7 @@ IMAGE_TAG=${IMAGE_TAG:-}
 ROLLBACK_TAG=${ROLLBACK_TAG:-previous}
 STABLE_TAG=${STABLE_TAG:-stable}
 
-SERVICES=${SERVICES:-frontend,backend,agent,telegram,discord}
+SERVICES=${SERVICES:-frontend,backend,agent,telegram,discord,arbitrage}
 
 NO_CACHE=${NO_CACHE:-0}
 VERIFY_FRONTEND=${VERIFY_FRONTEND:-1}
@@ -33,6 +33,7 @@ backend_image=${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backen
 agent_image=${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
 telegram_image=${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
 discord_image=${EPOCHALQUANT_DISCORD_IMAGE:-docker.io/kunhah/epochalquant-discord:latest}
+arbitrage_image=${EPOCHALQUANT_ARBITRAGE_IMAGE:-docker.io/kunhah/epochalquant-arbitrage:latest}
 
 die() {
   echo "ERROR: $*" >&2
@@ -116,6 +117,7 @@ smoke_test_for_service() {
     agent)    smoke_test_image "$versioned" "/usr/local/bin/epochalquant-agent" ;;
     telegram) smoke_test_image "$versioned" "/app/epochalquant-telegram-bot" ;;
     discord)  smoke_test_image "$versioned" "/app/epochalquant-discord-bot" ;;
+    arbitrage) smoke_test_image "$versioned" "/usr/local/bin/epochalquant_arbitrage" ;;
     *)        echo "  (no smoke test defined for $service)" ;;
   esac
 }
@@ -262,6 +264,7 @@ dispatch_service() {
     agent)    build_and_push "agent"    "$agent_image"    "$ROOT_DIR/EpochalQuant_Agent" ;;
     telegram) build_and_push "telegram" "$telegram_image" "$ROOT_DIR/EpochalQuant_Telegram" ;;
     discord)  build_and_push "discord"  "$discord_image"  "$ROOT_DIR/EpochalQuant_Discord" ;;
+    arbitrage) build_and_push "arbitrage" "$arbitrage_image" "$ROOT_DIR/EpochalQuant_Arbitrage" ;;
     *)        die "unknown service '$service'" ;;
   esac
 }

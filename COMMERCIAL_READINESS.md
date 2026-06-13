@@ -17,10 +17,10 @@ platform's largest liability.
 |------|-------|--------|
 | `/api/credentials/{id}/reveal` cross-tenant IDOR | **FIXED** — now requires `require_org_role(Admin)` on the org path | done |
 | Withdrawal-scope enforcement on exchange keys | **PARTIAL** — Binance verified (`apiRestrictions`), keys with withdrawals enabled rejected; `WITHDRAWAL_SCOPE_STRICT=true` rejects any unverifiable key | Add per-exchange checks where the API supports it (Bybit `query-api`, …); others stay `Unknown` |
-| Master key custody | **WEAK** — single global `MASTER_ENCRYPTION_KEY` env var, no KMS, no per-tenant keys, no rotation path. Key-length log **removed** | Move to KMS-backed envelope encryption + per-tenant data keys + `key_version` column (pre-scale milestone) |
+| Master key custody | **STRONG (self-hosted)** — keyring KEK rotation (`MASTER_ENCRYPTION_KEYS` + `kid`) **plus per-tenant envelope encryption**: each user/org has its own Data Encryption Key, wrapped under the KEK, in `tenant_data_keys`. Vault credentials + bot inline keys are encrypted per-tenant (software KMS, no external service — runs on the existing VPS). Runbook in `EpochalQuant_Bot/docs/KEY_ROTATION.md`. | Optional later: external KMS/HSM (a `KekProvider` seam); per-tenant **DEK** rotation tooling; bring webhook signing secrets onto DEKs |
 | DB transit TLS | **FIXED + verified** — `DATABASE_SSLMODE` honored in both pools; verified locally with `verify-full` (wrong CA correctly rejected). Setup recipe in `docs/POSTGRES_TLS.md` | Replicate the recipe in dokploy (gen certs, enable PG `ssl=on`, set the 2 env vars) |
-| Reveal-secret pattern | Returns decrypted secrets to the client to pre-fill an edit form | Make credentials write-only; never return plaintext |
-| Argon2id on the encrypt/decrypt hot path | Works, but a self-inflicted DoS vector | Switch data-key derivation to HKDF-SHA256 (master key is high-entropy) |
+| Reveal-secret pattern | **FIXED** — `/api/credentials/{id}/reveal` returns metadata only (`secrets_write_only: true`); secrets are never decrypted to the client. Changing a key requires re-entry via rotate. | done |
+| Argon2id on the encrypt/decrypt hot path | **FIXED** — new records derive the data key with HKDF-SHA256 (`KDF_VERSION_HKDF`); Argon2id retained only to decrypt pre-migration records. | done |
 
 An **external security audit** is recommended before holding real customer funds.
 

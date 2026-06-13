@@ -17,3 +17,6 @@
 [submodule "EpochalQuant_Agent"]
 	path = EpochalQuant_Agent
 	url = https://github.com/Kunhah/EpochalQuant_Agent.git
+[submodule "EpochalQuant_Arbitrage"]
+	path = EpochalQuant_Arbitrage
+	url = https://github.com/Kunhah/EpochalQuant_Arbitrage.git

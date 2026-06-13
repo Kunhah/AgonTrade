@@ -68,6 +68,10 @@ services:
       # POSTGRES_DATABASE_URL on each Dokploy app to the URL Dokploy
       # provides for the shared postgres instance.
       - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set}
+      # Encrypt transit to the managed Postgres. Set DATABASE_SSLMODE=verify-full
+      # (+ DATABASE_SSL_ROOT_CERT to the managed CA) on the Dokploy app to enforce.
+      - DATABASE_SSLMODE=${DATABASE_SSLMODE:-}
+      - DATABASE_SSL_ROOT_CERT=${DATABASE_SSL_ROOT_CERT:-}
       - POSTGRES_READ_REPLICA_URL=${POSTGRES_READ_REPLICA_URL:-}
       - POSTGRES_STRICT_REPLICA_CONSISTENCY=${POSTGRES_STRICT_REPLICA_CONSISTENCY:-false}
 
@@ -91,7 +95,7 @@ services:
       - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
-      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:-epochalquant-local-sync-secret}
+      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
 
       # Postgres connect retry budget (matches the resilient connect helper)
       - POSTGRES_CONNECT_RETRIES=${POSTGRES_CONNECT_RETRIES:-40}
@@ -133,6 +137,24 @@ services:
       - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-ratelimit.ratelimit.sourcecriterion.ipstrategy.depth=1"
       - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-inflight.inflightreq.amount=${BACKEND_TRAEFIK_INFLIGHT:-200}"
       - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-inflight.inflightreq.sourcecriterion.ipstrategy.depth=1"
+
+      # ── Block /api/internal/* at the public edge ────────────────────
+      # The internal-sync endpoints (tier mirror, user mirror, strategy
+      # verification, org limits) are operator/service-to-service only and
+      # are reached over the docker network as http://backend:5000 — which
+      # never traverses Traefik. Any request for these paths arriving at the
+      # public router is therefore external and must be denied, so a leaked
+      # or weak INTERNAL_SYNC_SECRET can never be exercised from the internet.
+      # Higher priority than the catch-all backend router; ipallowlist limited
+      # to loopback means every public source IP gets 403 (Traefik v3).
+      - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.rule=Host(`${BACKEND_APP_DOMAIN:-api.epochalquant.cloud}`) && PathPrefix(`/api/internal`)"
+      - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.entrypoints=websecure"
+      - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.tls=true"
+      - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.priority=1000"
+      - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.service=eq-backend-${STACK_COLOR:-blue}"
+      - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.middlewares=eq-backend-${STACK_COLOR:-blue}-internal-deny"
+      - "traefik.http.middlewares.eq-backend-${STACK_COLOR:-blue}-internal-deny.ipallowlist.sourcerange=127.0.0.1/32"
 
       # ── gRPC-Web router ─────────────────────────────────────────────
       # The bot service speaks gRPC-Web on port 5001 (tonic_web::GrpcWebLayer).
