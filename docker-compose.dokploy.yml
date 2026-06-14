@@ -315,35 +315,35 @@ services:
       - |
         set -e
         CERT_DIR=/etc/postgresql-tls
-        rm -rf "$CERT_DIR"; mkdir -p "$CERT_DIR"
+        rm -rf "$$CERT_DIR"; mkdir -p "$$CERT_DIR"
         if [ -s /certs/server.key ] && [ -s /certs/server.crt ]; then
           echo "Using host-provisioned Postgres certs from /certs"
-          cp /certs/server.key "$CERT_DIR/server.key"
-          cp /certs/server.crt "$CERT_DIR/server.crt"
-          if [ -s /certs/ca.crt ]; then cp /certs/ca.crt "$CERT_DIR/ca.crt"; else cp /certs/server.crt "$CERT_DIR/ca.crt"; fi
+          cp /certs/server.key "$$CERT_DIR/server.key"
+          cp /certs/server.crt "$$CERT_DIR/server.crt"
+          if [ -s /certs/ca.crt ]; then cp /certs/ca.crt "$$CERT_DIR/ca.crt"; else cp /certs/server.crt "$$CERT_DIR/ca.crt"; fi
         else
           echo "pgcerts not provisioned at /certs — generating a self-signed server cert (SAN=postgres)"
           openssl req -new -x509 -days 3650 -nodes \
             -subj "/CN=postgres" \
             -addext "subjectAltName=DNS:postgres,DNS:localhost,IP:127.0.0.1" \
-            -keyout "$CERT_DIR/server.key" -out "$CERT_DIR/server.crt"
-          cp "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt"
+            -keyout "$$CERT_DIR/server.key" -out "$$CERT_DIR/server.crt"
+          cp "$$CERT_DIR/server.crt" "$$CERT_DIR/ca.crt"
         fi
-        chown -R postgres:postgres "$CERT_DIR" || true
-        chmod 750 "$CERT_DIR" || true
-        chmod 600 "$CERT_DIR/server.key" || true
-        chmod 644 "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt" || true
+        chown -R postgres:postgres "$$CERT_DIR" || true
+        chmod 750 "$$CERT_DIR" || true
+        chmod 600 "$$CERT_DIR/server.key" || true
+        chmod 644 "$$CERT_DIR/server.crt" "$$CERT_DIR/ca.crt" || true
         SSL_ARGS=()
-        if gosu postgres test -r "$CERT_DIR/server.crt" && gosu postgres test -r "$CERT_DIR/server.key"; then
-          echo "Postgres TLS enabled (cert: $CERT_DIR/server.crt)"
+        if gosu postgres test -r "$$CERT_DIR/server.crt" && gosu postgres test -r "$$CERT_DIR/server.key"; then
+          echo "Postgres TLS enabled (cert: $$CERT_DIR/server.crt)"
           SSL_ARGS=(-c ssl=on \
-            -c "ssl_cert_file=$CERT_DIR/server.crt" \
-            -c "ssl_key_file=$CERT_DIR/server.key" \
-            -c "ssl_ca_file=$CERT_DIR/ca.crt")
+            -c "ssl_cert_file=$$CERT_DIR/server.crt" \
+            -c "ssl_key_file=$$CERT_DIR/server.key" \
+            -c "ssl_ca_file=$$CERT_DIR/ca.crt")
         else
           echo "WARNING: Postgres TLS material not readable by the postgres user — starting WITHOUT ssl (clients use DATABASE_SSLMODE empty, so this is safe)"
         fi
-        exec docker-entrypoint.sh "$@" "${SSL_ARGS[@]}"
+        exec docker-entrypoint.sh "$$@" "$${SSL_ARGS[@]}"
       - --
     command:
       - "postgres"
