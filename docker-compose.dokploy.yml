@@ -297,30 +297,30 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value; the old "postgres" default is unsafe}
       - POSTGRES_DB=${POSTGRES_DB:-epochalquant}
       - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
-    # Serve TLS so app↔Postgres transit is encrypted. Two modes, both
-    # postgres-owned at 0600 before start (Postgres refuses a key it doesn't own):
-    #   1. Host-provisioned: if ./pgcerts holds real certs (bind mounted at
-    #      /certs), install those — preferred, since apps can verify-full against
-    #      this CA (mount ./pgcerts/ca.crt and set DATABASE_SSL_ROOT_CERT).
-    #   2. Self-bootstrap: pgcerts is gitignored, so on a fresh deploy host /certs
-    #      is empty. Rather than hard-fail (which left the container "unhealthy"
-    #      and cascaded to every dependent), generate a self-signed cert
-    #      (SAN=postgres) at startup so TLS-in-transit still works with zero host
-    #      provisioning. Apps default DATABASE_SSLMODE empty, so they don't verify.
+    # Serve TLS so app↔Postgres transit is encrypted, but NEVER crash-loop over
+    # it. Certs go in a clean rootfs dir (not the home/data dir — a path quirk
+    # there left the server unable to read a cert the entrypoint had just
+    # written, FATAL'ing every restart). The entrypoint then VERIFIES the
+    # postgres user can actually read the cert+key and only appends the ssl flags
+    # when it can; otherwise it starts WITHOUT TLS. That's safe here because apps
+    # default DATABASE_SSLMODE empty (intra-network, no client verification), and
+    # it guarantees a healthy Postgres instead of an unhealthy cascade.
+    #   - Host-provisioned certs in ./pgcerts (bind mounted at /certs) are used
+    #     when present (preferred — apps can verify-full against that CA).
+    #   - Otherwise a self-signed cert (SAN=postgres) is generated at startup, so
+    #     TLS-in-transit works with zero host provisioning.
     entrypoint:
       - bash
       - -c
       - |
         set -e
-        CERT_DIR=/var/lib/postgresql
+        CERT_DIR=/etc/postgresql-tls
+        rm -rf "$CERT_DIR"; mkdir -p "$CERT_DIR"
         if [ -s /certs/server.key ] && [ -s /certs/server.crt ]; then
-          install -m 600 -o postgres -g postgres /certs/server.key "$CERT_DIR/server.key"
-          install -m 644 -o postgres -g postgres /certs/server.crt "$CERT_DIR/server.crt"
-          if [ -s /certs/ca.crt ]; then
-            install -m 644 -o postgres -g postgres /certs/ca.crt "$CERT_DIR/ca.crt"
-          else
-            install -m 644 -o postgres -g postgres /certs/server.crt "$CERT_DIR/ca.crt"
-          fi
+          echo "Using host-provisioned Postgres certs from /certs"
+          cp /certs/server.key "$CERT_DIR/server.key"
+          cp /certs/server.crt "$CERT_DIR/server.crt"
+          if [ -s /certs/ca.crt ]; then cp /certs/ca.crt "$CERT_DIR/ca.crt"; else cp /certs/server.crt "$CERT_DIR/ca.crt"; fi
         else
           echo "pgcerts not provisioned at /certs — generating a self-signed server cert (SAN=postgres)"
           openssl req -new -x509 -days 3650 -nodes \
@@ -328,22 +328,25 @@ services:
             -addext "subjectAltName=DNS:postgres,DNS:localhost,IP:127.0.0.1" \
             -keyout "$CERT_DIR/server.key" -out "$CERT_DIR/server.crt"
           cp "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt"
-          chown postgres:postgres "$CERT_DIR/server.key" "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt"
-          chmod 600 "$CERT_DIR/server.key"
-          chmod 644 "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt"
         fi
-        exec docker-entrypoint.sh "$@"
+        chown -R postgres:postgres "$CERT_DIR" || true
+        chmod 750 "$CERT_DIR" || true
+        chmod 600 "$CERT_DIR/server.key" || true
+        chmod 644 "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt" || true
+        SSL_ARGS=()
+        if gosu postgres test -r "$CERT_DIR/server.crt" && gosu postgres test -r "$CERT_DIR/server.key"; then
+          echo "Postgres TLS enabled (cert: $CERT_DIR/server.crt)"
+          SSL_ARGS=(-c ssl=on \
+            -c "ssl_cert_file=$CERT_DIR/server.crt" \
+            -c "ssl_key_file=$CERT_DIR/server.key" \
+            -c "ssl_ca_file=$CERT_DIR/ca.crt")
+        else
+          echo "WARNING: Postgres TLS material not readable by the postgres user — starting WITHOUT ssl (clients use DATABASE_SSLMODE empty, so this is safe)"
+        fi
+        exec docker-entrypoint.sh "$@" "${SSL_ARGS[@]}"
       - --
     command:
       - "postgres"
-      - "-c"
-      - "ssl=on"
-      - "-c"
-      - "ssl_cert_file=/var/lib/postgresql/server.crt"
-      - "-c"
-      - "ssl_key_file=/var/lib/postgresql/server.key"
-      - "-c"
-      - "ssl_ca_file=/var/lib/postgresql/ca.crt"
       - "-c"
       - "shared_preload_libraries=pg_stat_statements"
       - "-c"
