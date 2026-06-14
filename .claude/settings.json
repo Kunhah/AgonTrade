@@ -13,7 +13,8 @@
       "Bash(grep -rn \"fn open_positions\\\\|fn position_mut\\\\|status == CarryPositionStatus::Open\\\\|load_open_carry_positions\\\\|status = 'open'\\\\|status = \\\\$\\\\|WHERE status\" src/)",
       "Bash(grep -nE \":-change_me|:-epochalquant-local-sync-secret|JWT_SECRET=\\\\\\\\\\\\$\\\\{JWT_SECRET:-|INTERNAL_SYNC_SECRET\" docker-compose.dokploy.yml)",
       "Bash(git -C EpochalQuant_Bot diff --stat)",
-      "Bash(git -C EpochalQuant_Frontend diff --stat)"
+      "Bash(git -C EpochalQuant_Frontend diff --stat)",
+      "Bash(cargo test *)"
     ]
   }
 }
