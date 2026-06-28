@@ -14,7 +14,8 @@
       "Bash(grep -nE \":-change_me|:-epochalquant-local-sync-secret|JWT_SECRET=\\\\\\\\\\\\$\\\\{JWT_SECRET:-|INTERNAL_SYNC_SECRET\" docker-compose.dokploy.yml)",
       "Bash(git -C EpochalQuant_Bot diff --stat)",
       "Bash(git -C EpochalQuant_Frontend diff --stat)",
-      "Bash(cargo test *)"
+      "Bash(cargo test *)",
+      "Bash(cargo check *)"
     ]
   }
 }

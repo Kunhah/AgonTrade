@@ -17,6 +17,10 @@ services:
       - EPOCHALQUANT_AGENT_URL=http://agent:3000
       # Arbitrage container — the dashboard's /api/arbitrage/* calls proxy here.
       - EPOCHALQUANT_ARBITRAGE_URL=${EPOCHALQUANT_ARBITRAGE_URL:-http://arbitrage:8090}
+      # Gate the arbitrage module off for clients (contractual). Locked by
+      # default; the proxy rejects every /api/arbitrage/* call with 403. Set to
+      # false/0 to re-enable once cleared for clients.
+      - ARBITRAGE_MODULE_LOCKED=${ARBITRAGE_MODULE_LOCKED:-true}
       - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
       - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
       - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://epochalquant.trading}
@@ -151,9 +155,33 @@ services:
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
 
+      # SAML SSO (Enterprise). Base URL used to derive the SP entity ID and
+      # the ACS / SLS callback URLs the customer registers with their IdP.
+      # MUST be the public origin that Traefik routes the SAML browser-flow
+      # paths (below) directly to this backend on — NOT the frontend gateway,
+      # which cannot carry the unauthenticated, cookie-setting ACS callback.
+      - SAML_ISSUER_BASE_URL=${SAML_ISSUER_BASE_URL:-https://api.epochalquant.cloud}
+
     ports:
       - "5000:5000"
       - "5001:5001"
+    labels:
+      # --- Enterprise SAML SSO public routing ---------------------------------
+      # The 4 SAML browser-flow paths must reach the backend's HTTP listener
+      # (port 5000) directly, bypassing the frontend gRPC bridge (it requires a
+      # JWT and cannot relay Set-Cookie / 302 from the ACS callback). Enable on
+      # the host that SAML_ISSUER_BASE_URL points at. If your Dokploy instance
+      # manages routing from its UI instead of compose labels, recreate this
+      # rule there with a HIGHER priority than the frontend catch-all so the
+      # `/sso/saml` paths win.
+      - "traefik.enable=true"
+      - "traefik.http.routers.eq-saml.rule=Host(`api.epochalquant.cloud`) && PathRegexp(`^/api/orgs/[^/]+/sso/saml(/.*)?$`)"
+      - "traefik.http.routers.eq-saml.entrypoints=websecure"
+      - "traefik.http.routers.eq-saml.tls=true"
+      - "traefik.http.routers.eq-saml.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.eq-saml.priority=1000"
+      - "traefik.http.routers.eq-saml.service=eq-saml-svc"
+      - "traefik.http.services.eq-saml-svc.loadbalancer.server.port=5000"
     volumes:
       # past_data CSVs (Binance public klines) used by the featured
       # leaders recompute worker. Used to be baked into the image
@@ -177,6 +205,33 @@ services:
       timeout: 5s
       retries: 20
       start_period: 180s
+    restart: unless-stopped
+
+  # -------------------------
+  # Forward data collector — OI + liquidations (research dataset)
+  # -------------------------
+  # Open interest (free history ~4.5mo) and liquidations (no free history at all)
+  # cannot be backfilled over the multi-year backtest window, so we accumulate
+  # them forward. This service polls Binance OI hourly and holds the all-market
+  # liquidation WS open 24/7, appending to the SHARED past_data volume where
+  # ml_test --ic / oi_backfill read. Uptime is the whole point — restart always.
+  # Reuses the backend image (the live_collector binary is built into it). Needs
+  # only outbound internet (no DB/Cassandra/Valkey), so no depends_on.
+  collector:
+    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    pull_policy: always
+    environment:
+      - RUST_LOG=info
+    # Bypass the bot entrypoint (which seeds past_data + execs the API); run the
+    # collector directly. --data-dir MUST be the in-container volume mount, not
+    # the data_dir baked into the research config.
+    entrypoint: ["/app/live_collector"]
+    command: ["BTCUSDT", "ETHUSDT", "--data-dir", "/app/past_data", "--oi-interval-secs", "3600"]
+    volumes:
+      - past_data:/app/past_data
+    networks:
+      - default
+      - dokploy-network
     restart: unless-stopped
 
   # -------------------------
@@ -256,11 +311,19 @@ services:
       - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
       # Encrypts stored exchange API keys at rest (shared with the backend).
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
+      # Master keyring (KEK) for per-tenant DEKs — MUST match the backend/bot so
+      # the arbitrage can decrypt the shared EpochalQuant Vault credentials it
+      # now trades with. Optional: when unset the platform runs single-key mode.
+      - MASTER_ENCRYPTION_KEYS=${MASTER_ENCRYPTION_KEYS:-}
+      - MASTER_ENCRYPTION_KEY_ID=${MASTER_ENCRYPTION_KEY_ID:-}
       # CORS isn't needed for same-origin proxy calls, but allow the public apex
       # for any direct/testing access.
       - ARB_CORS_ORIGINS=${ARBITRAGE_CORS_ORIGINS:-https://epochalquant.trading,https://epochalquant.cloud,http://localhost:8080}
       # Live carry/arb execution is OFF by default — paper/shadow until opted in.
       - ARB_CARRY_LIVE=${ARB_CARRY_LIVE:-0}
+      # Auto-route on-chain RPC reads through the latency optimizer's fastest
+      # node per chain. OFF by default (advisory only); tx submission never routes.
+      - ARB_AUTO_RPC=${ARB_AUTO_RPC:-0}
     depends_on:
       postgres:
         condition: service_healthy
@@ -275,7 +338,62 @@ services:
       timeout: 5s
       retries: 20
       start_period: 60s
+    # The bot opens many concurrent exchange sockets (one WS per venue plus REST
+    # pools across a wide universe). The default 1024 file-descriptor limit was
+    # exhausted under load — "Too many open files" — which silently broke the
+    # web→bot auth path because new connections failed to open. Raise it.
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
     restart: unless-stopped
+
+  # -------------------------
+  # Backtest dataset recorder (opt-in)
+  # -------------------------
+  # Same image as `arbitrage`, run in record mode (ARB_RUN_MODE=record). It polls
+  # PUBLIC order books only — no API keys, no Postgres, no Valkey — and writes L2
+  # snapshots to a gzip JSONL on the `recordings` volume until the file spans
+  # ARB_RECORD_ENSURE_DAYS of coverage, then EXITS. `restart: on-failure` means a
+  # finished run stays stopped, but a crash resumes the remaining deficit (the
+  # recorder tops up the existing file rather than overwriting it).
+  #
+  # Opt-in: gated behind the `recorder` compose profile so it does NOT start on a
+  # normal deploy. Bootstrap a dataset with:
+  #   docker compose -f docker-compose.dokploy.yml --profile recorder up -d recorder
+  # (or set COMPOSE_PROFILES=recorder). Capture a custom (venues, symbol) by
+  # setting ARB_RECORD_VENUES + ARB_RECORD_SYMBOL; otherwise it records the
+  # ARB_RECORD_PROFILE preset's universe.
+  recorder:
+    image: ${EPOCHALQUANT_ARBITRAGE_IMAGE:-docker.io/kunhah/epochalquant-arbitrage:latest}
+    pull_policy: always
+    profiles: ["recorder"]
+    environment:
+      - RUST_LOG=epochalquant_arbitrage=info
+      - ARB_RUN_MODE=record
+      # Preset universe to record when no custom ARB_RECORD_VENUES is given.
+      - ARB_PROFILE=${ARB_RECORD_PROFILE:-stablecoin}
+      # Optional custom capture: comma-separated venues + a single BASE/QUOTE.
+      - ARB_RECORD_VENUES=${ARB_RECORD_VENUES:-}
+      - ARB_RECORD_SYMBOL=${ARB_RECORD_SYMBOL:-}
+      # Output on the persistent volume; .gz so the writer adds the gzip trailer.
+      - ARB_RECORD_OUT=${ARB_RECORD_OUT:-/recordings/recording.jsonl.gz}
+      # "Top up to N days" mode: record only the deficit, then exit. Overrides
+      # ARB_RECORD_SECS/_APPEND so re-running just extends coverage.
+      - ARB_RECORD_ENSURE_DAYS=${ARB_RECORD_ENSURE_DAYS:-7}
+      - ARB_RECORD_DEPTH=${ARB_RECORD_DEPTH:-50}
+      - ARB_RECORD_INTERVAL_MS=${ARB_RECORD_INTERVAL_MS:-250}
+    volumes:
+      - recordings:/recordings
+    networks:
+      - default
+    # A completed run exits 0 and should stay stopped; a crash mid-capture should
+    # resume the remaining deficit.
+    restart: on-failure
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
 
   # -------------------------
   # PostgreSQL
@@ -514,6 +632,9 @@ volumes:
   cassandra_data:
   valkey_data:
   past_data:
+  # Backtest dataset captured by the opt-in `recorder` service (gzip JSONL of L2
+  # order-book snapshots). Persists across deploys so coverage accumulates.
+  recordings:
 
 # Dokploy creates `dokploy-network` automatically for cross-app routing
 # (Traefik ↔ services, services ↔ services). We declare it `external` so
