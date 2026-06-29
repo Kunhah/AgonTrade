@@ -235,6 +235,31 @@ services:
     restart: unless-stopped
 
   # -------------------------
+  # L2 order-book + trade collector (maker-side research dataset)
+  # -------------------------
+  # We have no order-book/trade-print history, so the only free path to test
+  # MAKER strategies (earn the spread vs pay it) is to capture it forward.
+  # Streams Binance perp aggTrade (full) + bookTicker (sampled 100ms), writing to
+  # the SHARED past_data volume. Self-bounding: a daily janitor distills each
+  # completed day into per-minute features (kept forever, ~tens of MB/yr) then
+  # gzips + expires the raw ticks after --retain-days (steady-state ~3 GB for the
+  # default symbols). Reuses the backend image (l2_collector binary baked in).
+  # Outbound internet only — no depends_on. Uptime is the point — restart always.
+  l2-collector:
+    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    pull_policy: always
+    environment:
+      - RUST_LOG=info
+    entrypoint: ["/app/l2_collector"]
+    command: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "--data-dir", "/app/past_data", "--retain-days", "30", "--sample-ms", "100"]
+    volumes:
+      - past_data:/app/past_data
+    networks:
+      - default
+      - dokploy-network
+    restart: unless-stopped
+
+  # -------------------------
   # AI Chatbot Agent (internal)
   # -------------------------
   agent:
