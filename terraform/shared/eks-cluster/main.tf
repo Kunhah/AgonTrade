@@ -23,7 +23,7 @@ module "vpc" {
 
   enable_nat_gateway = true
   # Single shared NAT by default. For per-tenant egress identity (Binance
-  # per-IP WS limit, BUSINESS_TIER_INFRA.md §6) set this false + one NAT/AZ,
+  # per-IP WS limit, docs/BUSINESS_TIER_INFRA.md §6) set this false + one NAT/AZ,
   # or attach a per-tenant egress proxy.
   single_nat_gateway = true
 

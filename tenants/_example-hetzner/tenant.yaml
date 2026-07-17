@@ -1,0 +1,67 @@
+# Example ENTERPRISE dedicated tenant on the Hetzner k3s cluster
+# (terraform/shared/hetzner-cluster). Copy to tenants/<your-id>/ and edit.
+#
+#   helm upgrade --install <id> charts/epochalquant \
+#     -n <id> --create-namespace -f tenants/<id>/tenant.yaml
+#
+# Differences vs the AWS example (tenants/_example): everything runs
+# in-cluster (no RDS/ElastiCache on Hetzner), ingress is nginx + cert-manager
+# instead of ALB + ACM, secrets are a sops/age-encrypted k8s Secret instead of
+# External Secrets, and storage classes are hcloud-volumes (hcloud CSI).
+# Full runbook: docs/HETZNER_DEDICATED_INFRA.md.
+
+tenant:
+  id: acme-corp
+  domain: trade.acme.example.com
+  isolation: namespace
+  region: fsn1                   # informational on Hetzner
+
+image:
+  registry: docker.io/kunhah
+  tag: "20260603-deadbeef"       # pin to a CI-built ${timestamp}-${sha} tag
+
+data:
+  postgres: incluster
+  cache: incluster
+  stream: incluster-sentinel
+
+cassandra:
+  enabled: true
+  replicas: 3
+  replicationFactor: 3
+  storage: 50Gi
+  storageClassName: hcloud-volumes
+
+valkeyCache:
+  storageClassName: hcloud-volumes
+
+valkeyStream:
+  storageClassName: hcloud-volumes
+
+backend:
+  minReplicas: 2
+  maxReplicas: 6
+
+frontend:
+  minReplicas: 2
+  maxReplicas: 4
+
+features:
+  telegram: false
+  discord: false
+
+billing:
+  stripe: true
+  crypto: false
+
+ingress:
+  controller: nginx
+  className: nginx
+  clusterIssuer: letsencrypt-prod
+
+serviceAccount:
+  roleArn: ""                    # no IRSA on Hetzner
+
+externalSecrets:
+  enabled: false                 # create the epochalquant-secrets Secret via
+                                 # sops -d tenants/<id>/secrets.yaml | kubectl apply -f -

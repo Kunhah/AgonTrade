@@ -1,5 +1,13 @@
 # Business Tier — Dedicated Single-Tenant Infrastructure on AWS EKS
 
+> **SUBSTRATE PIVOT (2026-07-03):** dedicated Enterprise tenants will run on a
+> **k3s cluster on Hetzner Cloud**, not EKS — see
+> [`HETZNER_DEDICATED_INFRA.md`](HETZNER_DEDICATED_INFRA.md) and
+> [`terraform/shared/hetzner-cluster/`](terraform/shared/hetzner-cluster/).
+> The architecture below (namespace-per-tenant isolation, Helm chart, sizing,
+> secrets rationale) still applies; only the AWS-specific pieces (EKS, KMS,
+> RDS/ElastiCache, ALB/ACM, IRSA) are replaced per the table in that doc.
+
 **Status:** Design / plan for review. No infrastructure is provisioned by this
 document. **Phase 0 scaffolding has since landed** — see
 [`BUSINESS_TIER_DEPLOY.md`](BUSINESS_TIER_DEPLOY.md) for the runbook and

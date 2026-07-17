@@ -2,7 +2,7 @@
 #
 # A tenant is defined by tenants/<id>/tenant.yaml, which is passed as the Helm
 # values override file. Anything not set there falls back to these defaults.
-# See BUSINESS_TIER_INFRA.md §7 for the provisioning flow.
+# See docs/BUSINESS_TIER_INFRA.md §7 for the provisioning flow.
 
 tenant:
   # Short, DNS-safe identifier. Drives the namespace name, secret paths, and
@@ -12,7 +12,7 @@ tenant:
   domain: ""
   # namespace | nodegroup | cluster. Only "namespace" is implemented by this
   # chart today; nodegroup adds nodeSelector/tolerations, cluster is handled at
-  # the Terraform layer. See BUSINESS_TIER_INFRA.md §3.
+  # the Terraform layer. See docs/BUSINESS_TIER_INFRA.md §3.
   isolation: namespace
   region: us-east-1
 
@@ -75,7 +75,7 @@ discord:
     requests: { cpu: "50m", memory: 128Mi }
     limits: { cpu: "300m", memory: 256Mi }
 
-# Data layer selectors. See BUSINESS_TIER_INFRA.md §5.
+# Data layer selectors. See docs/BUSINESS_TIER_INFRA.md §5.
 data:
   # rds | incluster — Postgres. rds is recommended for paying tenants.
   postgres: rds
@@ -130,15 +130,24 @@ valkeyStream:
 
 ingress:
   enabled: true
+  # alb (AWS EKS) | nginx (Hetzner / self-managed k3s). Selects which
+  # annotation set the Ingress template renders; nginx mode does TLS via
+  # cert-manager (set clusterIssuer) instead of ACM.
+  controller: alb
   className: alb
-  # ACM cert ARN for tenant.domain, from Terraform output.
+  # ACM cert ARN for tenant.domain, from Terraform output (alb only).
   certificateArn: ""
+  # cert-manager ClusterIssuer for Let's Encrypt (nginx controller only).
+  clusterIssuer: ""
   # Extra annotations merged onto the Ingress (e.g. WAF, healthcheck path).
   annotations: {}
 
 externalSecrets:
   enabled: true
   # Name of a ClusterSecretStore (or SecretStore) backed by AWS Secrets Manager.
+  # On Hetzner there is no managed secrets service: either disable this and
+  # create the `epochalquant-secrets` k8s Secret out-of-band (sops/age), or
+  # point the store at Vault/another ESO-supported provider.
   secretStore: aws-secrets-manager
   secretStoreKind: ClusterSecretStore
   refreshInterval: 1h
@@ -163,6 +172,6 @@ config:
   # The backend applies SQLx/Cassandra schema on boot, so a separate migration
   # Job is OFF by default. Turn on + set migrateCommand only if you have an
   # explicit, idempotent migrate entrypoint you want to run as a pre-upgrade
-  # hook (e.g. a dedicated CLI subcommand). See BUSINESS_TIER_INFRA.md §7.
+  # hook (e.g. a dedicated CLI subcommand). See docs/BUSINESS_TIER_INFRA.md §7.
   runMigrations: false
   migrateCommand: []

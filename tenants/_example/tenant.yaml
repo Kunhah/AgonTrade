@@ -8,7 +8,7 @@
 #
 # Endpoints / ARNs marked "from terraform" are filled in by the provisioning
 # script (scripts/provision_tenant.sh) from the tenant-cloud module outputs.
-# See BUSINESS_TIER_INFRA.md §7.
+# See docs/BUSINESS_TIER_INFRA.md §7.
 
 tenant:
   id: acme-corp
@@ -20,7 +20,7 @@ image:
   registry: docker.io/kunhah
   tag: "20260603-deadbeef"       # pin to a CI-built ${timestamp}-${sha} tag
 
-# --- Data layer choices (BUSINESS_TIER_INFRA.md §5) ---
+# --- Data layer choices (docs/BUSINESS_TIER_INFRA.md §5) ---
 data:
   postgres: rds                  # rds | incluster
   cache: elasticache             # elasticache | incluster

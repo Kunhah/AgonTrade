@@ -1,6 +1,6 @@
 {{- if .Values.networkPolicy.enabled }}
 # Default-deny: nothing in or out of the tenant namespace unless explicitly
-# allowed below. See BUSINESS_TIER_INFRA.md §3/§6.
+# allowed below. See docs/BUSINESS_TIER_INFRA.md §3/§6.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

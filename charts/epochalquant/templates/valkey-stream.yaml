@@ -1,7 +1,7 @@
 {{- if eq .Values.data.stream "incluster-sentinel" }}
 # Trade-critical Valkey stream: 1 primary + replicas + sentinels, noeviction,
 # appendfsync always. Adapted from k8s/valkey-stream.yaml, parameterized for the
-# tenant namespace. See BUSINESS_TIER_INFRA.md §5.
+# tenant namespace. See docs/BUSINESS_TIER_INFRA.md §5.
 {{- $ns := include "eq.namespace" . }}
 apiVersion: v1
 kind: ConfigMap

@@ -1,5 +1,9 @@
 # Business Tier — Deploy Runbook
 
+> **SUBSTRATE PIVOT (2026-07-03):** new dedicated tenants deploy on Hetzner
+> k3s — use [`HETZNER_DEDICATED_INFRA.md`](HETZNER_DEDICATED_INFRA.md) instead
+> of this AWS runbook. This file stays as the EKS fallback path.
+
 Hands-on companion to [`BUSINESS_TIER_INFRA.md`](BUSINESS_TIER_INFRA.md) (the
 design). This is how you actually stand up the shared EKS cluster once, then
 add tenants. Everything here is **scaffolding** — nothing has been applied to a

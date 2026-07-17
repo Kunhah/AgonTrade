@@ -11,7 +11,7 @@ locals {
 # -----------------------------------------------------------------------------
 # Per-tenant KMS key — backs the tenant's MASTER_ENCRYPTION_KEY envelope and
 # encrypts its Secrets Manager + RDS storage. One key per tenant = isolated
-# blast radius (BUSINESS_TIER_INFRA.md §8).
+# blast radius (docs/BUSINESS_TIER_INFRA.md §8).
 # -----------------------------------------------------------------------------
 resource "aws_kms_key" "tenant" {
   description             = "EpochalQuant tenant ${var.tenant_id}"

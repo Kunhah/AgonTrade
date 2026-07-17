@@ -9,7 +9,7 @@ EpochalQuant tenant "{{ .Values.tenant.id }}" deployed to namespace {{ include "
   Cassandra:   {{ if .Values.cassandra.enabled }}in-cluster ({{ .Values.cassandra.replicas }} node, RF={{ .Values.cassandra.replicationFactor }}){{ else }}external{{ end }}
   Bots:        telegram={{ .Values.features.telegram }} discord={{ .Values.features.discord }}
 
-Next steps / smoke checks (see BUSINESS_TIER_INFRA.md §7):
+Next steps / smoke checks (see docs/BUSINESS_TIER_INFRA.md §7):
 
   kubectl -n {{ include "eq.namespace" . }} get pods
   kubectl -n {{ include "eq.namespace" . }} rollout status deploy/epochalquant-backend
