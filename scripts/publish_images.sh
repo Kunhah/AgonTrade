@@ -13,6 +13,24 @@ USE_BUILDX=${USE_BUILDX:-auto}
 PUSH_LATEST=${PUSH_LATEST:-1}
 MIN_FREE_MB=${MIN_FREE_MB:-4096}
 CARGO_INCREMENTAL=${CARGO_INCREMENTAL:-0}
+# Frontend wasm build shape. Only affects the `frontend` image build.
+#   0 = wasm-pack monolith. The proven path, and the ONLY one ever validated in a browser.
+#   1 = `dx build --wasm-split`. EXPERIMENTAL.
+#
+# THIS DEFAULT MUST STAY 0.
+#
+# It was briefly flipped to 1 on 2026-07-23 and took production down: the Dockerfile passed the
+# cargo *feature* `wasm-split` but never dx's *CLI flag* `--wasm-split`, so the splitter never
+# ran. The wasm was compiled with `./__wasm_split.js` imports that were never generated, and
+# dx's `snippets/` (which it writes to $DXOUT/wasm/, not $DXOUT/assets/) was never copied into
+# the image. Four static ESM imports 404'd, module evaluation aborted, the wasm never
+# instantiated -- SSR shell painted, chart dead, every button inert. No perf was gained either:
+# the shipped bundle was an unsplit monolith that was also broken.
+#
+# The asset-graph gate (verify_frontend_asset_graph below) now catches that entire class before
+# a push, and it runs unconditionally in BOTH modes. Do not add a mode-conditional bypass around
+# any correctness check -- see the comment on that function for why.
+WASM_SPLIT=${WASM_SPLIT:-0}
 # Opt-in: run up to N builds concurrently (0 = serial, preserves legacy behavior).
 # Builds are independent (separate buildkit cache ids per Dockerfile), so parallel
 # runs avoid lock contention. Logs are captured per-service and replayed on completion.
@@ -20,6 +38,7 @@ PARALLEL_BUILDS=${PARALLEL_BUILDS:-0}
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker_bootstrap.sh"
+source "$ROOT_DIR/scripts/lib/asset_graph.sh"
 
 root_sha="$(git -C "$ROOT_DIR" rev-parse --short=8 HEAD 2>/dev/null || echo "nogit")"
 timestamp_utc="$(date -u +%Y%m%d-%H%M%S)"
@@ -131,9 +150,13 @@ do_build_image() {
   local versioned="$2"
   local stable="$3"
   local context_dir="$4"
+  local service="$5"
 
   local extra_args=()
   [[ "$cache_mode" == "no-cache" ]] && extra_args+=(--no-cache)
+  # Per-route WASM code-splitting is a frontend-only build arg; only pass it there so the
+  # other services' Dockerfiles don't warn about an unconsumed build-arg.
+  [[ "$service" == "frontend" ]] && extra_args+=(--build-arg "WASM_SPLIT=$WASM_SPLIT")
 
   if [[ "$USE_BUILDX" == "1" ]] || \
      ([[ "$USE_BUILDX" == "auto" ]] && docker buildx version >/dev/null 2>&1); then
@@ -193,7 +216,24 @@ build_and_push() {
   local initial_cache_mode="cache"
   [[ "$NO_CACHE" == "1" ]] && initial_cache_mode="no-cache"
 
-  do_build_image "$initial_cache_mode" "$versioned" "$stable" "$context_dir"
+  do_build_image "$initial_cache_mode" "$versioned" "$stable" "$context_dir" "$service"
+
+  # Asset-graph gate. Walks the shipped bundle's real reference graph (HTML -> script/link
+  # -> JS -> ESM imports -> ...), resolves every specifier the way a browser would, and
+  # refuses to publish if anything it references is not servable.
+  #
+  # This call carries NO conditional -- not VERIFY_FRONTEND, not WASM_SPLIT, not NO_CACHE.
+  # That is deliberate and is the whole lesson of the 2026-07-23 outage: the JS/WASM check
+  # that would have caught it was wrapped in `if [[ "$WASM_SPLIT" != "1" ]]`, i.e. gated on
+  # the very variable that selected the risky path, so it was disabled exactly when needed.
+  # A build mode must never choose which correctness checks apply. WASM_SPLIT is passed only
+  # as an *expectation* to assert against, never as a reason to skip.
+  if [[ "$service" == "frontend" ]]; then
+    local expect_mode="wasmpack"
+    [[ "$WASM_SPLIT" == "1" ]] && expect_mode="dx"
+    verify_frontend_asset_graph "$versioned" "$expect_mode" \
+      || die "frontend asset-graph verification failed; refusing to publish $versioned"
+  fi
 
   # ✅ Keep your frontend safety checks intact
   if [[ "$service" == "frontend" && "$VERIFY_FRONTEND" == "1" ]]; then
@@ -205,20 +245,30 @@ build_and_push() {
       "! grep -R 'Register &#38; Credit Affiliate' /web-dist/en-us/register/index.html >/dev/null" \
       || die "old UI detected"
 
-    # JS/WASM bindgen alignment: the JS shims and the .wasm must be produced
-    # by the same wasm-bindgen version, or the browser will throw
-    # `wasm.__wasm_bindgen_func_elem_NNN is not a function` on hydration and
-    # the entire app fails to start. Cross-check the highest funcref index
-    # referenced in the JS actually exists in the WASM module.
-    docker run --rm --entrypoint /bin/sh "$versioned" -lc '
-      js=/web-dist/epochalquant_frontend.js
-      wasm=/web-dist/epochalquant_frontend_bg.wasm
-      [ -f "$js" ] && [ -f "$wasm" ] || { echo "missing js or wasm in /web-dist" >&2; exit 1; }
-      js_max=$(grep -oE "__wasm_bindgen_func_elem_[0-9]+" "$js" | sort -u | tail -1)
-      [ -z "$js_max" ] && exit 0
-      grep -aq "$js_max" "$wasm" || {
-        echo "JS references $js_max but WASM does not export it" >&2; exit 1; }
-    ' || die "frontend JS/WASM bindgen mismatch — wasm-pack and wasm-bindgen crate versions diverged in this build"
+    # Build-shape assertion: the image must actually be the shape we asked for.
+    #
+    # The 2026-07-23 outage shipped an image whose /web-dist/assets/ tripped the SSG's
+    # filename-glob "is this a split build?" heuristic, which emitted
+    # `<meta name="eq-boot-mode" content="dx">`, which told bootstrap.js to skip its own
+    # glue import -- removing the only fallback launcher. Assert the monolith shape
+    # explicitly so a stale or half-copied assets/ dir can never do that again.
+    if [[ "$WASM_SPLIT" == "0" ]]; then
+      docker run --rm --entrypoint /bin/sh "$versioned" -lc '
+        set -e
+        [ -f /web-dist/epochalquant_frontend.js ] \
+          || { echo "monolith glue /web-dist/epochalquant_frontend.js is missing" >&2; exit 1; }
+        [ -f /web-dist/epochalquant_frontend_bg.wasm ] \
+          || { echo "monolith wasm /web-dist/epochalquant_frontend_bg.wasm is missing" >&2; exit 1; }
+        ls /web-dist/snippets/*/inline0.js >/dev/null 2>&1 \
+          || { echo "wasm-bindgen snippets/ missing from image (the 07-23 failure mode)" >&2; exit 1; }
+        if ls /web-dist/assets/epochalquant_frontend-*.js >/dev/null 2>&1; then
+          echo "dx split assets present in a monolith build -- stale web-dist/assets/ will flip the SSG boot mode" >&2; exit 1
+        fi
+        if grep -q "eq-boot-mode" /web-dist/en-us/index.html; then
+          echo "eq-boot-mode meta emitted in a monolith build -- bootstrap.js would skip its glue import" >&2; exit 1
+        fi
+      ' || die "frontend build-shape mismatch (expected wasm-pack monolith, WASM_SPLIT=0)"
+    fi
   fi
 
   # Per-service binary smoke test — refuses to publish a silently
@@ -237,9 +287,17 @@ build_and_push() {
         || true
     fi
     docker image rm -f "$versioned" >/dev/null 2>&1 || true
-    do_build_image "no-cache" "$versioned" "$stable" "$context_dir"
+    do_build_image "no-cache" "$versioned" "$stable" "$context_dir" "$service"
     smoke_test_for_service "$service" "$versioned" \
       || die "smoke test failed after no-cache rebuild; the Dockerfile or source is producing a broken binary. Refusing to publish $versioned."
+    # The rebuild produced a different image, so re-verify its asset graph. Skipping this
+    # would let the retry path publish exactly the kind of bundle the gate exists to stop.
+    if [[ "$service" == "frontend" ]]; then
+      local retry_expect_mode="wasmpack"
+      [[ "$WASM_SPLIT" == "1" ]] && retry_expect_mode="dx"
+      verify_frontend_asset_graph "$versioned" "$retry_expect_mode" \
+        || die "frontend asset-graph verification failed after no-cache rebuild; refusing to publish $versioned"
+    fi
   fi
 
   docker push "$versioned"

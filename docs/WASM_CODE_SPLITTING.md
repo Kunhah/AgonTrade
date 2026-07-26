@@ -1,7 +1,99 @@
 # WASM Code-Splitting Migration (dx + wasm-split)
 
-Status: **POC proven + code staged. Production pipeline cutover not yet done** (needs a
-browser + Docker environment to validate — can't be done in the sandbox).
+Status: **SHIPPED BY ACCIDENT, CAUSED A PRODUCTION OUTAGE, NOW REVERTED.**
+`WASM_SPLIT` is back to `0` (wasm-pack monolith) and must stay there until the work below
+is finished and validated in a real browser.
+
+## 2026-07-26 — the outage this caused, and what it actually proves
+
+On 2026-07-23 `scripts/publish_images.sh` was changed to default `WASM_SPLIT=1`, so a plain
+`./scripts/publish_images.sh` shipped this path. Production then rendered its SSR shell but
+was completely inert: chart never drew, every button dead — while the console cheerfully
+logged `[bootstrap:init-ok]`.
+
+**Root cause — the build enabled the cargo feature but never the dx CLI flag.**
+`Dockerfile` ran `dx build ... --features web,wasm-split`. That is a *cargo feature list*.
+dx's splitter is driven by a *clap flag*, `--wasm-split`, which was never passed
+(`dioxus-cli-0.7.3`: `cli/target.rs` defines the flag, `build/request.rs` gates
+`should_bundle_split` on it). Consequences:
+
+1. `wasm-split-macro` emitted `#[link(wasm_import_module = "./__wasm_split.js")]` imports
+   into the wasm because the *feature* was on — but dx never ran the splitter, so
+   `__wasm_split.js` was never generated. 404.
+2. With splitting off, `should_bundle_to_asset()` became true, so dx emitted content-hashed
+   `assets/epochalquant_frontend-<hash>.js` — enough to make the SSG's filename-glob
+   "is this a split build?" check return true and emit `<meta name="eq-boot-mode" content="dx">`,
+   which told `bootstrap.js` to skip its own glue import. The fallback launcher was removed.
+3. wasm-bindgen's `snippets/` go to `$DXOUT/wasm/`, not `$DXOUT/assets/`. The Dockerfile
+   copied only `assets/`, so four snippet modules the glue statically imports were never in
+   the image. Served from `/assets/<hash>.js`, `./snippets/...` resolves to
+   `/assets/snippets/...`, which nothing serves.
+
+A failed *static* ESM import aborts evaluation of the entire module, so the wasm never
+instantiated and `#eq-client-root` stayed empty.
+
+**And no perf was gained.** The bundle that shipped was an unsplit monolith that was also
+broken. The −72% table below is a local POC that has still never run in Docker or a browser.
+
+**Three failures let it ship silently — all now fixed:**
+
+- The JS/WASM bindgen check in `publish_images.sh` was wrapped in
+  `if [[ "$WASM_SPLIT" != "1" ]]` — gated on the very variable selecting the risky path, so
+  it was disabled exactly when needed. **Rule: a build mode must never select which
+  correctness checks apply.** Replaced by `scripts/verify_web_asset_graph.py`, which walks
+  the shipped bundle's real reference graph and runs unconditionally in both modes.
+- `bootstrap.js` discarded `showClientRootWhenReady()`'s return value and set
+  `__eqHydrated = true` unconditionally. `elapsed_ms=1801` was the 1800 ms give-up timeout
+  reported as success, which also disarmed both watchdogs. Now `markHydrated()` is the sole
+  writer and requires positive proof of a rendered tree.
+- The frontend smoke test only checked the backend Rust binary, never the web bundle.
+
+### Before turning this on again
+
+1. Pass **both**: `dx build --wasm-split ... --features web,wasm-split`.
+2. Copy the whole dx output, not just `assets/` — at minimum `assets/` **and** `wasm/`
+   including `wasm/snippets/` — then fix the serving layout so the glue's relative
+   `./snippets/...` specifiers resolve. Don't guess: the asset-graph gate resolves the
+   glue's real specifiers against its real URL and will name exactly what is missing.
+3. Fix `render_root_redirect` in `ssg.rs`, which emits the dx glue `<script type="module">`
+   but **not** the `eq-boot-mode` meta. That writes `web-dist/index.html`, the SPA fallback
+   for every non-prerendered route, so bootstrap.js would default to `wasmpack`, import the
+   nonexistent monolith glue, *and* let the dx glue launch — a double launch plus a
+   guaranteed 404. Extract shared head/body emitters so the two can't diverge again.
+4. Get `scripts/verify_web_asset_graph.sh <image> dx` green.
+5. Validate in a browser on a staging domain before prod. `WASM_SPLIT` stays defaulted `0`
+   regardless — validation buys the right to opt in, not a new default.
+
+---
+
+## Original notes (pre-outage)
+
+Status at the time: **POC proven + code staged. Production pipeline cutover not yet done**
+(needs a browser + Docker environment to validate — can't be done in the sandbox).
+
+## Pre-flight 2026-07-23 — two blocking gaps found + fixed (still needs browser validation)
+
+A code audit of the staged paths found two issues that a browser test would have hit; both are
+now fixed in source (the wasm-pack build still compiles — protected):
+
+1. **Web entry-point conflict (was a double-launch / i18n flash).** dx `--wasm-split` builds the
+   *binary* `main()` (main.rs), not the cdylib, while the cdylib's `#[wasm_bindgen(start)]`
+   (`__eq_web_start`) would *also* be linked in — two launches into `#eq-client-root`. And the
+   binary `main()` launched *without* loading the active language JSON, so pt-br/es pages would
+   flash English. Fix: a shared `boot_web_app()` (lib.rs) that loads language then launches;
+   `main()` calls it; `__eq_web_start` is now gated `not(feature = "wasm-split")` so exactly one
+   entry fires per build. (frontend/src/lib.rs, frontend/src/main.rs)
+2. **Split assets weren't cached `immutable`.** dx's `/assets/` main wasm + route chunks fell
+   through to the `frontend_dir` fallback, which sets no `Cache-Control` → chunks re-validated on
+   every repeat visit. Fix: a dedicated `/assets` nest with `immutable` cache + precompression,
+   merged before the fallback. Content-hashed names make this safe. (backend/src/main.rs)
+
+Everything else audited clean: SSG already auto-detects hashed assets + emits `eq-boot-mode=dx`
++ the modulepreload/preload; bootstrap.js already reads `eq-boot-mode` and skips its own wasm
+import in dx mode (the `TODO(bootstrap.js)` note in ssg.rs is stale — it's done); the Dockerfile
+brotli pass recurses into `assets/`; `publish_images.sh` now takes `WASM_SPLIT=1` (frontend-only
+build-arg). **Still requires a real `WASM_SPLIT=1` Docker build + browser test** of the gates
+below before deploy — the dx/wasm-split binary path could not be compiled in the sandbox.
 
 ## Why (the measured win)
 

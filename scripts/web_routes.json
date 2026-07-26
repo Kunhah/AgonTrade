@@ -1,0 +1,80 @@
+{
+  "_comment": [
+    "Data mirror of the static-serving route table in",
+    "EpochalQuant_Frontend/backend/src/main.rs (see lines ~940-1016 for the routers and",
+    "~1967-1973 for the merge order). Consumed by scripts/verify_web_asset_graph.py.",
+    "",
+    "'strict': true  => a nested ServeDir with NO fallback. A miss is a real 404.",
+    "'strict': false => the root ServeDir, which has .fallback(ServeFile(index.html)).",
+    "                   A miss there returns 200 text/html, NOT 404 -- which for a",
+    "                   .js/.wasm/.css/.json request is a MIME failure that aborts module",
+    "                   evaluation just as fatally, while looking green to any checker that",
+    "                   only inspects status codes. The verifier calls that SPA_SHADOWED and",
+    "                   fails on it.",
+    "",
+    "IMPORTANT: Docker sets STATIC_DIR=/web-dist/static and IMAGES_DIR=/web-dist/images",
+    "(Dockerfile ENV block), so both nests resolve inside /web-dist like the rest.",
+    "",
+    "If you add a static-serving route to the backend, add it here too. The verifier greps",
+    "backend/src/main.rs for nest_service/route_service and fails if it finds a static prefix",
+    "that this file does not declare, so the table cannot silently rot."
+  ],
+
+  "exact": {
+    "/epochalquant_frontend.js": { "file": "epochalquant_frontend.js", "strict": true },
+    "/epochalquant_frontend_bg.wasm": { "file": "epochalquant_frontend_bg.wasm", "strict": true }
+  },
+
+  "prefixes": [
+    { "url": "/snippets/", "dir": "snippets/", "strict": true },
+    { "url": "/assets/", "dir": "assets/", "strict": true },
+    { "url": "/static/", "dir": "static/", "strict": true },
+    { "url": "/css/", "dir": "css/", "strict": true },
+    { "url": "/images/", "dir": "images/", "strict": true }
+  ],
+
+  "root": { "dir": "", "strict": false, "spa_fallback": "index.html" },
+
+  "never_static": ["/api/", "/ws", "/grpc"],
+
+  "_runtime_assets_comment": [
+    "URLs fetched by code the static parser cannot follow (Rust-side fetch calls, runtime",
+    "string building). Checked for existence exactly like a parsed reference.",
+    "/i18n/{lang}.json comes from frontend/src/lib.rs load_language_if_needed()."
+  ],
+  "runtime_assets": [
+    "/i18n/pt-br.json",
+    "/i18n/es.json",
+    "/static/bootstrap.js",
+    "/static/bootstrap_pre.js",
+    "/static/lang_detect.js",
+    "/robots.txt",
+    "/sitemap.xml"
+  ],
+
+  "_mode_invariants_comment": [
+    "Asserted per build shape. 'wasmpack' is the proven monolith; 'dx' is the split build.",
+    "forbid_* entries exist because a stale artifact of the other shape flips the SSG's",
+    "boot-mode detection, which is what removed the fallback launcher on 2026-07-23."
+  ],
+  "mode_invariants": {
+    "wasmpack": {
+      "require_files": ["epochalquant_frontend.js", "epochalquant_frontend_bg.wasm"],
+      "require_globs": ["snippets/*/inline0.js"],
+      "forbid_globs": ["assets/epochalquant_frontend-*.js"],
+      "forbid_html_contains": ["eq-boot-mode"],
+      "bindgen_funcref_check": {
+        "js": "epochalquant_frontend.js",
+        "wasm": "epochalquant_frontend_bg.wasm"
+      }
+    },
+    "dx": {
+      "require_globs": [
+        "assets/epochalquant_frontend-*.js",
+        "assets/epochalquant_frontend_bg-*.wasm"
+      ],
+      "require_html_contains": ["eq-boot-mode"],
+      "require_boot_mode_pairing": true
+    }
+  }
+}
