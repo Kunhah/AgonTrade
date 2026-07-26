@@ -349,6 +349,31 @@ services:
       # Auto-route on-chain RPC reads through the latency optimizer's fastest
       # node per chain. OFF by default (advisory only); tx submission never routes.
       - ARB_AUTO_RPC=${ARB_AUTO_RPC:-0}
+      # --- Polymarket prediction-market arbitrage (opt-in, paper by default) ---
+      # Service-wide scanner; records opportunities for the dashboard.
+      - POLYMARKET_SCANNER_ENABLED=${POLYMARKET_SCANNER_ENABLED:-false}
+      # Per-user prediction bots created from the dashboard's Polymarket tab.
+      - POLYMARKET_BOTS_ENABLED=${POLYMARKET_BOTS_ENABLED:-false}
+      - POLYMARKET_SCAN_INTERVAL_SECS=${POLYMARKET_SCAN_INTERVAL_SECS:-30}
+      - POLYMARKET_BOT_SCAN_INTERVAL_SECS=${POLYMARKET_BOT_SCAN_INTERVAL_SECS:-30}
+      # Thresholds for the service-wide scanner; per-bot config overrides these.
+      # MIN_EDGE_BPS is the edge required AFTER the ~2% winner fee.
+      - POLYMARKET_MIN_EDGE_BPS=${POLYMARKET_MIN_EDGE_BPS:-50}
+      - POLYMARKET_FEE_BPS=${POLYMARKET_FEE_BPS:-200}
+      - POLYMARKET_GAS_CUSHION_USD=${POLYMARKET_GAS_CUSHION_USD:-1}
+      - POLYMARKET_MAX_NOTIONAL_USD=${POLYMARKET_MAX_NOTIONAL_USD:-500}
+      - POLYMARKET_MIN_LIQUIDITY_USD=${POLYMARKET_MIN_LIQUIDITY_USD:-1000}
+      - POLYMARKET_UNIVERSE_LIMIT=${POLYMARKET_UNIVERSE_LIMIT:-300}
+      # Real money. All four credentials + POLYMARKET_LIVE_ENABLED must be
+      # present or the whole path stays paper (a live bot degrades silently).
+      - POLYMARKET_LIVE_ENABLED=${POLYMARKET_LIVE_ENABLED:-false}
+      - POLYMARKET_AUTO_EXECUTE=${POLYMARKET_AUTO_EXECUTE:-false}
+      - POLYMARKET_EXEC_COOLDOWN_SECS=${POLYMARKET_EXEC_COOLDOWN_SECS:-600}
+      - POLYMARKET_OPERATOR_KEY=${POLYMARKET_OPERATOR_KEY:-}
+      - POLYMARKET_API_KEY=${POLYMARKET_API_KEY:-}
+      - POLYMARKET_API_SECRET=${POLYMARKET_API_SECRET:-}
+      - POLYMARKET_API_PASSPHRASE=${POLYMARKET_API_PASSPHRASE:-}
+      - POLYMARKET_RPC_URL=${POLYMARKET_RPC_URL:-}
     depends_on:
       postgres:
         condition: service_healthy

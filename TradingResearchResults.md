@@ -1405,6 +1405,46 @@ These slot straight into the master pattern (§B.0): grid and Donchian are two m
 **win by not losing** in falling/sideways markets while giving up the bull — the same defensive
 signature as the Drawdown Shield, vol-gated MR, and adaptive re-tuning.
 
+## V.4 Options structures + FUTURES long/short (2026-07-23) — the thesis gets a footnote
+
+_Full write-up: `EpochalQuant_Bot/docs/OPTIONS_AND_FUTURES_RESULTS_2026-07-23.md`; tracked summary
+in `STRATEGY_RESEARCH_FINDINGS.md` §8._
+
+Two gaps were closed: options had been tested on **one** structure, and **every backtest in this
+entire archive had been long-only.**
+
+**Options — six structures swept (pooled BTC+ETH, offline, non-overlapping trades):** short 25Δ
+strangle **+25.5%/yr**, put-skew condor **+19.9%**, symmetric condor +6.3%, short put +5.9% — but
+short **ATM** straddle **−48.1%** and the long-vol control **−43.8%**. The entry rule is validated
+(high-IV entries beat low-IV on both underlyings — *sell vol only when it's rich*) and the long-vol
+control losing is the mirror you'd want. **But a premium that flips sign between a 25Δ strangle and
+an ATM straddle is fragile, not robust.** Best cell = t+25.52 on **6 trades** (PSR 0.936 < 0.95).
+Still **UNRATIFIED**, and now visibly structure-sensitive.
+
+**Futures long/short — the one finding that qualifies §B.0.** Charging real funding on the signed
+notional and letting Donchian short:
+
+| regime | SPOT long-only | **FUT long+short** | buy&hold | bars |
+|---|---:|---:|---:|---:|
+| **downtrend** | −44.2 | **+31.4** ✅ | −194.0 | 4,664 |
+| **range** | −44.6 | **−91.3** ❌ | +14.2 | 6,187 |
+| uptrend | +164.9 | +102.0 | +281.9 | 4,049 |
+
+**For the first time in this archive a strategy PROFITS in a bear (+31.4%/yr) instead of just losing
+less.** The "defense only" master pattern was partly an artifact of never testing the short side. But
+shorts double the whipsaw in **ranges** (−91.3%/yr), ranges outnumber downtrends, and so long/short
+is *worse* overall (−57.9% vs +21.0%). Funding wasn't the cause — shorts were *credited* funding most
+of the sample; crypto downside breaks simply V-reverse and squeeze them.
+
+**Grid, made genuinely two-sided:** ±20% goes −41.2% → **+5.1%**, but ±40% goes +22.4% → **−8.1%** and
+every futures Sharpe is ≈0 — proving the wide spot grid's "beats b&h 9/10" was **directional**
+(bag-holding a bearish sample), not a grid edge. A clean false-positive catch.
+
+**So §B.0 stands, with a footnote:** defense is still the deliverable, but **the short side is where
+the unrealized upside lives** — locked behind a reliable regime gate, which §2.2 (regime throttle =
+timing drag) and §2.4 (bandit ≤ equal-weight) both say has not been built. Treat "regime-gated
+long/short" as the program's most valuable open **hypothesis**, not a result.
+
 ## V.3 Reproduction
 
 ```bash

@@ -15,7 +15,9 @@
       "Bash(git -C EpochalQuant_Bot diff --stat)",
       "Bash(git -C EpochalQuant_Frontend diff --stat)",
       "Bash(cargo test *)",
-      "Bash(cargo check *)"
+      "Bash(cargo check *)",
+      "Bash(awk 'NR>=1470 && NR<=1560 {printf \"%d\\\\t%s\\\\n\", NR, $0}' frontend/src/app.rs)",
+      "Bash(awk 'NR>=20 && NR<=170 {printf \"%d\\\\t%s\\\\n\", NR, $0}' frontend/src/bin/ssg.rs)"
     ]
   }
 }
