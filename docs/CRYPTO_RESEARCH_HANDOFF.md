@@ -89,6 +89,33 @@ after 30 days:
 `ofi` is `(aggressive_buy_volume - aggressive_sell_volume) / total_volume`.
 `top_imbalance` is bid size divided by bid plus ask size.
 
+### Bybit L2 collector (second venue)
+
+Source: `EpochalQuant_Bot/src/bin/bybit_l2_collector.rs`.
+
+Configured symbols: BTCUSDT, ETHUSDT, SOLUSDT. Public Bybit v5 linear streams
+(`publicTrade` and `orderbook.1`), read-only, no credentials.
+
+It writes under a venue-scoped root, leaving every existing Binance path
+untouched:
+
+```text
+{data_dir}/bybit/{SYMBOL}/trades/...
+{data_dir}/bybit/{SYMBOL}/orderbook/...
+{data_dir}/bybit/{SYMBOL}/microstructure/{SYMBOL}-l2feat-YYYY-MM-DD.csv
+```
+
+Both venues distill through the same code (`research::l2_store`), so their
+per-minute features are comparable by construction. Two hand-written definitions
+of OFI would compare implementations as much as markets. Bybit reports the taker
+side, which is translated to Binance's `is_buyer_maker` convention on ingest;
+that translation is the one venue-specific correctness risk and is unit-tested,
+because inverting it would silently flip OFI on one venue only.
+
+It is deployed now, before any candidate exists, because L2 data cannot be
+backfilled: confirming a Binance result on Bybit later would otherwise cost a
+second 90 days.
+
 ### New Deribit options-surface collector
 
 Source: `EpochalQuant_Bot/src/bin/options_surface_collector.rs`.
@@ -121,12 +148,13 @@ past_data:/app/past_data
 ```
 
 The collector definitions live in the root `docker-compose.dokploy.yml`. The
-new options service is named `options-surface-collector`; L2 is
-`l2-collector`; OI/liquidations are `collector`.
+options service is named `options-surface-collector`; Binance L2 is
+`l2-collector`; Bybit L2 is `bybit-l2-collector`; OI/liquidations are
+`collector`.
 
-The backend Dockerfile must build and copy all three collector binaries. The
-current local Dockerfile includes `options_surface_collector` in its release
-build and runtime-stage copies.
+The backend Dockerfile builds and copies all four collector binaries, and the
+publish smoke test verifies each of them inside the built image before the
+image is pushed.
 
 ## 4. Ready-but-locked strategy test
 
@@ -209,8 +237,10 @@ previously:
 
 ```sh
 cd /etc/dokploy/compose/epochalquant-full-stack-ibvubd/code
-docker compose -f docker-compose.yml ps l2-collector options-surface-collector collector
-docker compose -f docker-compose.yml logs --since 10m l2-collector options-surface-collector collector
+docker compose -f docker-compose.yml ps \
+  l2-collector bybit-l2-collector options-surface-collector collector
+docker compose -f docker-compose.yml logs --since 10m \
+  l2-collector bybit-l2-collector options-surface-collector collector
 ```
 
 Verify actual files, not merely container status:
@@ -230,21 +260,50 @@ For L2, permanent `microstructure` files appear after a UTC day completes and
 the janitor runs. Before that, verify advancing raw `trades` and `orderbook`
 files. For options, the CSV should gain a row every five minutes.
 
+### Automated data-quality check
+
+Doing the above by hand answers "is it alive right now" once. A collector that
+dies quietly afterwards costs 90 days before anyone notices, so
+`EpochalQuant_Bot/scripts/collection_health.py` reports every source at once:
+freshness, complete days (using the *same* thresholds as the gate test), missing
+days, short days, and raw-file liveness for the current incomplete day. It exits
+non-zero when any rate-based source is stale, missing, or future-dated, so it
+can run on a schedule instead of being read by hand.
+
+Against the shared volume on the VPS, with no Python needed on the host:
+
+```sh
+docker run --rm \
+  -v epochalquant-full-stack-ibvubd_past_data:/data \
+  -v "$PWD/EpochalQuant_Bot/scripts":/s python:3.12-slim \
+  python3 /s/collection_health.py --data-dir /data
+```
+
+Confirm the volume's real name first with `docker volume ls | grep past_data`.
+This should be the primary check after deploy, and on a schedule thereafter.
+
 ## 6. Storage budget
 
 The full-volume budget is workload dependent because Binance aggregate-trade
 traffic grows sharply during volatile periods.
 
+Adding Bybit as a second venue roughly doubles the raw L2 line below. The
+permanent per-minute features stay negligible; it is the 30-day raw archive that
+dominates.
+
 | Data | Retention | Planning estimate |
 |---|---:|---:|
-| Permanent per-minute L2 features, 3 symbols | permanent | ~0.15–0.25 GB/year |
+| Permanent per-minute L2 features, 3 symbols × 2 venues | permanent | ~0.3–0.5 GB/year |
 | Permanent compact BTC/ETH options-surface snapshots | permanent | ~0.03 GB/year |
-| Gzipped raw L2 books and aggregate trades, 3 symbols | 30 days | typically 3–10 GB; can exceed this in sustained high activity |
+| Gzipped raw L2 books and aggregate trades, 3 symbols × 2 venues | 30 days | typically 6–20 GB; can exceed this in sustained high activity |
 
-Reserve **20 GB** for the collector workload and **30 GB** for a comfortable
+Reserve **40 GB** for the collector workload and **50 GB** for a comfortable
 margin. The VPS previously reported a 95.82 GB root disk at 17.5% used, so it
-had roughly 79 GB free at that observation. Monitor actual Docker-volume growth
-and disk usage; this estimate is not a quota.
+had roughly 79 GB free at that observation — enough, but no longer with a wide
+margin, so disk must actually be watched rather than assumed. Monitor real
+Docker-volume growth; this estimate is not a quota. If disk becomes tight, the
+first lever is `--retain-days` on the raw archives, which does not touch the
+permanent per-minute features.
 
 ## 7. Claude Code review checklist — completed 2026-08-08
 
@@ -306,6 +365,8 @@ above changed only local files.
 3. Accumulate 90 complete days with data-quality checks.
 4. Run the locked L2/options test.
 5. If it passes, conduct stronger validation before paper trading.
-6. Separately consider a Bybit public trades/order-book collector as a second
-   venue for cross-venue confirmation. It is not implemented in this handoff.
+6. Cross-venue confirmation is now collecting rather than pending: the Bybit
+   collector ships alongside the Binance one so both 90-day clocks run
+   together. Nothing compares them yet — that is only worth writing if a
+   candidate survives the gate.
 

@@ -132,7 +132,7 @@ smoke_test_for_service() {
   local versioned="$2"
   case "$service" in
     frontend) smoke_test_image "$versioned" "/usr/local/bin/backend" ;;
-    # The backend image also ships the three research collectors as separate
+    # The backend image also ships the four research collectors as separate
     # compose services. They are what a strategy test's dataset depends on, and
     # a missing/corrupt collector binary otherwise surfaces only as a container
     # that restarts quietly while the volume stops advancing — so verify each.
@@ -141,6 +141,7 @@ smoke_test_for_service() {
       smoke_test_image "$versioned" "/app/live_collector" || return 1
       smoke_test_image "$versioned" "/app/l2_collector" || return 1
       smoke_test_image "$versioned" "/app/options_surface_collector" || return 1
+      smoke_test_image "$versioned" "/app/bybit_l2_collector" || return 1
       ;;
     agent)    smoke_test_image "$versioned" "/usr/local/bin/epochalquant-agent" ;;
     telegram) smoke_test_image "$versioned" "/app/epochalquant-telegram-bot" ;;

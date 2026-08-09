@@ -261,6 +261,26 @@ services:
       - dokploy-network
     restart: unless-stopped
 
+  # Bybit L2 collector — the SECOND venue, for cross-venue confirmation.
+  # L2 data cannot be backfilled, so this clock has to start with the first
+  # venue's: confirming a Binance result on Bybit later would otherwise cost
+  # another 90 days. Writes under past_data/bybit/ through the same distiller
+  # the Binance collector uses, so the two are comparable by construction and
+  # the existing Binance paths are untouched.
+  bybit-l2-collector:
+    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    pull_policy: always
+    environment:
+      - RUST_LOG=info
+    entrypoint: ["/app/bybit_l2_collector"]
+    command: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "--data-dir", "/app/past_data", "--retain-days", "30", "--sample-ms", "100"]
+    volumes:
+      - past_data:/app/past_data
+    networks:
+      - default
+      - dokploy-network
+    restart: unless-stopped
+
   # Public Deribit options-surface features for forward volatility/skew research.
   # This is read-only and deliberately records compact snapshots rather than a
   # full chain, so the shared research volume stays small.
