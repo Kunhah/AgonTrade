@@ -226,7 +226,9 @@ services:
     # collector directly. --data-dir MUST be the in-container volume mount, not
     # the data_dir baked into the research config.
     entrypoint: ["/app/live_collector"]
-    command: ["BTCUSDT", "ETHUSDT", "--data-dir", "/app/past_data", "--oi-interval-secs", "3600"]
+    # Five-minute sampling is inexpensive and bounds any temporary Binance
+    # request outage to minutes rather than an entire hour.
+    command: ["BTCUSDT", "ETHUSDT", "--data-dir", "/app/past_data", "--oi-interval-secs", "300"]
     volumes:
       - past_data:/app/past_data
     networks:
@@ -252,6 +254,23 @@ services:
       - RUST_LOG=info
     entrypoint: ["/app/l2_collector"]
     command: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "--data-dir", "/app/past_data", "--retain-days", "30", "--sample-ms", "100"]
+    volumes:
+      - past_data:/app/past_data
+    networks:
+      - default
+      - dokploy-network
+    restart: unless-stopped
+
+  # Public Deribit options-surface features for forward volatility/skew research.
+  # This is read-only and deliberately records compact snapshots rather than a
+  # full chain, so the shared research volume stays small.
+  options-surface-collector:
+    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    pull_policy: always
+    environment:
+      - RUST_LOG=info
+    entrypoint: ["/app/options_surface_collector"]
+    command: ["--data-dir", "/app/past_data", "--interval-secs", "300"]
     volumes:
       - past_data:/app/past_data
     networks:

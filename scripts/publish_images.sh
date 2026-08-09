@@ -132,7 +132,16 @@ smoke_test_for_service() {
   local versioned="$2"
   case "$service" in
     frontend) smoke_test_image "$versioned" "/usr/local/bin/backend" ;;
-    backend)  smoke_test_image "$versioned" "/app/epochalquant" ;;
+    # The backend image also ships the three research collectors as separate
+    # compose services. They are what a strategy test's dataset depends on, and
+    # a missing/corrupt collector binary otherwise surfaces only as a container
+    # that restarts quietly while the volume stops advancing — so verify each.
+    backend)
+      smoke_test_image "$versioned" "/app/epochalquant" || return 1
+      smoke_test_image "$versioned" "/app/live_collector" || return 1
+      smoke_test_image "$versioned" "/app/l2_collector" || return 1
+      smoke_test_image "$versioned" "/app/options_surface_collector" || return 1
+      ;;
     agent)    smoke_test_image "$versioned" "/usr/local/bin/epochalquant-agent" ;;
     telegram) smoke_test_image "$versioned" "/app/epochalquant-telegram-bot" ;;
     discord)  smoke_test_image "$versioned" "/app/epochalquant-discord-bot" ;;
@@ -157,6 +166,10 @@ do_build_image() {
   # Per-route WASM code-splitting is a frontend-only build arg; only pass it there so the
   # other services' Dockerfiles don't warn about an unconsumed build-arg.
   [[ "$service" == "frontend" ]] && extra_args+=(--build-arg "WASM_SPLIT=$WASM_SPLIT")
+  # The frontend backend embeds the root-level marketing articles with include_str!.
+  # Keep them outside its primary context while explicitly making them available to
+  # BuildKit as a named context.
+  [[ "$service" == "frontend" ]] && extra_args+=(--build-context "marketing=$ROOT_DIR/marketing")
 
   if [[ "$USE_BUILDX" == "1" ]] || \
      ([[ "$USE_BUILDX" == "auto" ]] && docker buildx version >/dev/null 2>&1); then
