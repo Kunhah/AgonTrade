@@ -1,0 +1,512 @@
+[
+  {
+    "slug": "3-5-million-crypto-backtests",
+    "title": "Probamos 3,5 millones de estrategias criptográficas. Esto es lo que realmente sobrevivió",
+    "excerpt": "Nuestra búsqueda de GPU encontró pruebas retrospectivas impresionantes, y una resistencia bloqueada mostró por qué la mayoría de ellas eran ruidosas."
+  },
+  {
+    "slug": "api-key-security-trading-bots",
+    "title": "Seguridad de clave API para robots comerciales",
+    "excerpt": "Cómo los privilegios mínimos, las restricciones de IP, la rotación y las fallas seguras protegen el acceso comercial automatizado."
+  },
+  {
+    "slug": "backtest-checklist",
+    "title": "Una lista de verificación práctica de pruebas retrospectivas del comercio de criptomonedas",
+    "excerpt": "La metodología verifica que sea más difícil confundir el ruido histórico con una estrategia."
+  },
+  {
+    "slug": "backtest-paper-live-trading",
+    "title": "Backtest vs Trading en papel vs Trading en vivo",
+    "excerpt": "Las tres etapas de validación que debe pasar una estrategia algorítmica antes de obtener una mayor exposición."
+  },
+  {
+    "slug": "bear-market-crypto-risk-management",
+    "title": "Gestión de riesgos del mercado bajista de criptomonedas: menos mal sigue siendo valioso",
+    "excerpt": "Cómo interpretar la investigación defensiva sin confundir el rendimiento superior relativo con las ganancias."
+  },
+  {
+    "slug": "bootstrap-testing-trading",
+    "title": "Pruebas Bootstrap para estrategias comerciales",
+    "excerpt": "Cómo el remuestreo revela la dependencia de operaciones afortunadas y en qué casos no puede reemplazar a un reticente."
+  },
+  {
+    "slug": "cagr-vs-sharpe-ratio",
+    "title": "CAGR vs Sharpe Ratio: ¿Qué métrica comercial importa?",
+    "excerpt": "Por qué la rentabilidad y la rentabilidad ajustada al riesgo responden a preguntas diferentes y necesitan un cuadro de mando completo."
+  },
+  {
+    "slug": "can-crypto-bots-guarantee-profits",
+    "title": "¿Pueden los robots de comercio de criptomonedas garantizar ganancias?",
+    "excerpt": "Por qué la respuesta honesta es no y qué pruebas y salvaguardas evaluar en su lugar."
+  },
+  {
+    "slug": "centralized-exchange-risk",
+    "title": "Riesgo cambiario centralizado para los comerciantes de criptomonedas",
+    "excerpt": "Por qué la custodia, las interrupciones, las reglas y la concentración de lugares pertenecen a cada plan comercial."
+  },
+  {
+    "slug": "choosing-a-trading-benchmark",
+    "title": "Cómo elegir el punto de referencia adecuado para una estrategia comercial",
+    "excerpt": "Un rendimiento positivo no es suficiente: aprenda a comparar honestamente la estrategia, el riesgo y el costo de oportunidad."
+  },
+  {
+    "slug": "circuit-breakers-trading-bots",
+    "title": "Disyuntores para robots comerciales",
+    "excerpt": "Por qué los sistemas automatizados deberían detenerse cuando los supuestos del mercado o del sistema se vuelven inciertos."
+  },
+  {
+    "slug": "concentration-risk-crypto",
+    "title": "Riesgo de concentración en carteras criptográficas",
+    "excerpt": "Por qué las etiquetas de múltiples monedas y múltiples estrategias pueden ocultar una única fuente de riesgo compartida."
+  },
+  {
+    "slug": "convexity-crypto-options",
+    "title": "Convexidad de opciones en criptografía: comprensión del riesgo no lineal",
+    "excerpt": "Una guía práctica para la compensación del riesgo de cola entre la exposición a opciones largas y cortas."
+  },
+  {
+    "slug": "correlation-causation-trading-signals",
+    "title": "Correlación versus causalidad en las señales comerciales",
+    "excerpt": "Cómo convertir una relación interesante en una prueba honesta en lugar de una historia convincente."
+  },
+  {
+    "slug": "cross-exchange-arbitrage-risk",
+    "title": "Riesgo de arbitraje entre divisas",
+    "excerpt": "Cómo el inventario, los reabastecimientos unilaterales, el reequilibrio y el riesgo de lugar dan forma a la ejecución entre mercados."
+  },
+  {
+    "slug": "cross-sectional-momentum-crypto",
+    "title": "Impulso transversal en las criptomonedas: la ventaja que no existía",
+    "excerpt": "Cómo un resultado factorial prometedor desapareció tras una implementación más realista."
+  },
+  {
+    "slug": "crypto-arbitrage-reality",
+    "title": "Arbitraje criptográfico: por qué el diferencial no es la ganancia",
+    "excerpt": "Las tarifas, el inventario, la latencia, la liquidación y los riesgos de ejecución detrás de una aparente oportunidad."
+  },
+  {
+    "slug": "crypto-futures-basis-explained",
+    "title": "Explicación de la base de los futuros criptográficos",
+    "excerpt": "Qué puede significar la brecha entre futuros y al contado y por qué no es automáticamente un rendimiento gratuito."
+  },
+  {
+    "slug": "crypto-leverage-risk",
+    "title": "Riesgo de apalancamiento criptográfico: por qué una mayor exposición no significa más ventaja",
+    "excerpt": "Cómo el apalancamiento magnifica el error del modelo, la financiación, el riesgo de liquidación y la reducción."
+  },
+  {
+    "slug": "crypto-liquidation-cascades",
+    "title": "Cascadas de liquidación de criptomonedas: por qué el apalancamiento cambia el riesgo de mercado",
+    "excerpt": "Cómo los cierres forzosos pueden acelerar una medida y qué estrategia sólida debería asumir."
+  },
+  {
+    "slug": "crypto-market-microstructure",
+    "title": "Microestructura del mercado criptográfico explicada",
+    "excerpt": "Por qué el flujo de órdenes, los diferenciales, la liquidez y la selección adversa son más importantes de lo que sugiere un gráfico de velas."
+  },
+  {
+    "slug": "crypto-market-regimes",
+    "title": "Por qué los regímenes de criptomercado son más importantes que las señales de entrada",
+    "excerpt": "La investigación sobre condiciones alcistas, bajistas y de rango muestra dónde las estrategias son defensivas y dónde fallan."
+  },
+  {
+    "slug": "crypto-options-volatility-risk-premium",
+    "title": "Prima de riesgo de volatilidad criptográfica: por qué vender opciones no es un ingreso gratuito",
+    "excerpt": "Lo que la volatilidad implícita versus la volatilidad real puede decirle, y el riesgo de cola que no puede eliminar."
+  },
+  {
+    "slug": "custody-risk-crypto-trading",
+    "title": "Riesgo de custodia en el comercio de criptomonedas",
+    "excerpt": "Cómo la gestión clave, el acceso y la exposición al lugar determinan las condiciones bajo las cuales puede operar una estrategia."
+  },
+  {
+    "slug": "daily-loss-limit-trading",
+    "title": "Límites de pérdidas diarias en el trading: una barrera de seguridad, no un pronóstico",
+    "excerpt": "Cómo diseñar una regla de pausa que controle una sesión no controlada sin prometer evitar pérdidas."
+  },
+  {
+    "slug": "data-leakage-machine-learning-trading",
+    "title": "Fuga de datos en modelos comerciales de aprendizaje automático",
+    "excerpt": "Por qué los límites de la evaluación del modelo son más importantes que la complejidad del modelo."
+  },
+  {
+    "slug": "deflated-sharpe-ratio",
+    "title": "Ratio de Sharpe deflactado: por qué una excelente puntuación en el backtest no puede significar nada",
+    "excerpt": "Una explicación práctica de las pruebas múltiples y la estadística que descuenta a los afortunados ganadores."
+  },
+  {
+    "slug": "dex-vs-cex-trading",
+    "title": "Trading DEX vs CEX: diferencias de ejecución y riesgo",
+    "excerpt": "Una comparación práctica de carteras de pedidos, AMM, custodia, gas, MEV y liquidación."
+  },
+  {
+    "slug": "drawdown-more-important-than-win-rate",
+    "title": "Por qué la reducción es más importante que la tasa de ganancias",
+    "excerpt": "Una estrategia puede ganar a menudo y aun así no ser invertible. Esto es lo que se debe medir en su lugar."
+  },
+  {
+    "slug": "drawdown-recovery-math",
+    "title": "Matemáticas de recuperación de reducción: por qué las grandes pérdidas criptográficas son tan difíciles de recuperar",
+    "excerpt": "La asimetría de las pérdidas y por qué limitar la cola izquierda puede importar más que la tasa de ganancias."
+  },
+  {
+    "slug": "equal-weight-strategy-portfolio",
+    "title": "Por qué el peso igual es un punto de referencia difícil para las carteras estratégicas",
+    "excerpt": "Lo que encontró nuestra investigación de asignación adaptativa sobre la complejidad frente a una combinación estática simple."
+  },
+  {
+    "slug": "execution-risk-algorithmic-trading",
+    "title": "Riesgo de ejecución en el comercio algorítmico",
+    "excerpt": "Cómo los retrasos, los llenados parciales, los datos obsoletos y las fallas en el lugar pueden borrar una ventaja modelada."
+  },
+  {
+    "slug": "expected-value-trading",
+    "title": "Valor esperado en el trading: la métrica detrás de cada estrategia",
+    "excerpt": "Por qué la frecuencia de las ganancias no es suficiente y cómo los costos y las pérdidas determinan la expectativa total."
+  },
+  {
+    "slug": "false-discovery-rate-trading",
+    "title": "Tasa de descubrimiento falso en la investigación comercial",
+    "excerpt": "Por qué las búsquedas estratégicas amplias producen ganadores afortunados y cómo controlar el proceso de investigación."
+  },
+  {
+    "slug": "funding-rate-vs-basis",
+    "title": "Tasa de financiación frente a base: ¿cuál es la diferencia?",
+    "excerpt": "Dos conceptos derivados relacionados, dos mecanismos diferentes y por qué es importante la distinción."
+  },
+  {
+    "slug": "funding-rates-explained",
+    "title": "Explicación de las tasas de financiación: lo que la acumulación de futuros perpetuos puede decirle",
+    "excerpt": "Una guía para principiantes sobre tasas de financiación perpetua, hacinamiento e investigación consciente de los costos."
+  },
+  {
+    "slug": "grid-bots-bear-market-tool",
+    "title": "Los Grid Bots son una herramienta de alcance y mercado bajista, no un motor de mercado alcista",
+    "excerpt": "Lo que dice una prueba entre regímenes sobre el comportamiento de compensación y reducción del comercio en red."
+  },
+  {
+    "slug": "information-coefficient-explained",
+    "title": "Coeficiente de información explicado para señales comerciales",
+    "excerpt": "Por qué una función predictiva aún puede fallar como operación independiente después de los costos del mundo real."
+  },
+  {
+    "slug": "intraday-vs-daily-backtests",
+    "title": "Backtests intradiarios versus diarios: por qué el período de tiempo cambia el resultado",
+    "excerpt": "Más barras pueden significar más ruido, rotación y oportunidades de sobreadaptación, no más evidencia."
+  },
+  {
+    "slug": "iron-condors-crypto-tail-risk",
+    "title": "Cóndores de hierro en criptomonedas: el riesgo de cola detrás de la tasa de ganancias",
+    "excerpt": "Por qué una muestra de opciones limitada y en un mercado tranquilo no puede validar una estrategia sensible a las crisis."
+  },
+  {
+    "slug": "kelly-criterion-crypto",
+    "title": "Criterio de Kelly en el comercio de criptomonedas: por qué las fórmulas de dimensionamiento necesitan humildad",
+    "excerpt": "La teoría detrás del tamaño óptimo para el crecimiento y la incertidumbre que limita su uso en vivo."
+  },
+  {
+    "slug": "limit-orders-vs-market-orders",
+    "title": "Órdenes limitadas frente a órdenes de mercado en el comercio de criptomonedas",
+    "excerpt": "El equilibrio de ejecución entre certeza, precio, cumplimiento y selección adversa."
+  },
+  {
+    "slug": "locked-holdout-backtesting",
+    "title": "El mayor error de backtesting: mirar su resistencia dos veces",
+    "excerpt": "Por qué un período de prueba deja de ser confiable en el momento en que influye en la selección de estrategias."
+  },
+  {
+    "slug": "long-straddle-crypto-research",
+    "title": "Largos cruces en criptografía: por qué comprar volatilidad no es automáticamente defensivo",
+    "excerpt": "Nuestra nueva prueba de una idea de volatilidad larga y las preguntas que debe responder una prueba retrospectiva de opciones."
+  },
+  {
+    "slug": "lookahead-bias-backtesting",
+    "title": "Sesgo de anticipación en el backtesting: cómo se cuelan los datos futuros",
+    "excerpt": "Los sutiles errores de sincronización que pueden fabricar una ventaja estratégica a partir de información no disponible en vivo."
+  },
+  {
+    "slug": "maker-taker-fees-crypto",
+    "title": "Tarifas Maker-Taker en criptomonedas: por qué las tarifas más bajas no son una ventaja",
+    "excerpt": "Cómo la ejecución pasiva, el riesgo de cumplimiento y la selección adversa cambian la economía real."
+  },
+  {
+    "slug": "market-making-loses-before-fees",
+    "title": "Por qué la creación de mercado puede perder antes de pagar una tarifa",
+    "excerpt": "Nuestra investigación de creación de mercado basada en barras encontró que la selección adversa excedió la captura de diferenciales en todos los regímenes probados."
+  },
+  {
+    "slug": "maximum-drawdown-explained",
+    "title": "Reducción máxima explicada para inversores criptográficos",
+    "excerpt": "Cómo interpretar la pérdida de pico a valle, la presión de recuperación y el perfil de dolor real de una estrategia."
+  },
+  {
+    "slug": "mean-reversion-crypto",
+    "title": "Reversión a la media en el comercio de criptomonedas: ¿patrón o ventaja negociable?",
+    "excerpt": "Por qué un patrón de reversión intuitivo todavía necesita un mecanismo, un modelo de costos y una prueba de datos invisibles."
+  },
+  {
+    "slug": "monte-carlo-backtesting",
+    "title": "Backtesting de Monte Carlo: lo que puede (y lo que no puede) validar",
+    "excerpt": "Por qué el remuestreo es valioso para el análisis de incertidumbre pero no puede reparar una estrategia de sobreajuste."
+  },
+  {
+    "slug": "moving-average-risk-overlay",
+    "title": "Los promedios móviles son una superposición de riesgos criptográficos, no una máquina de predicción",
+    "excerpt": "La compensación de riesgo honesta detrás de una superposición de tendencia lenta y objetivos de volatilidad."
+  },
+  {
+    "slug": "multiple-testing-trading-strategies",
+    "title": "Múltiples pruebas en el trading: por qué más pruebas retrospectivas pueden significar menos verdad",
+    "excerpt": "Cómo las búsquedas estratégicas crean descubrimientos falsos y cómo hacer que el proceso sea más honesto."
+  },
+  {
+    "slug": "open-interest-crypto-explained",
+    "title": "Interés abierto en Crypto explicado",
+    "excerpt": "Cómo utilizar la exposición destacada a derivados como contexto sin confundirla con una predicción."
+  },
+  {
+    "slug": "order-book-liquidity",
+    "title": "Liquidez de la cartera de pedidos: la limitación de capacidad detrás de una estrategia comercial",
+    "excerpt": "Por qué la profundidad, el diferencial y la tensión del mercado mostrados determinan si una señal puede escalar."
+  },
+  {
+    "slug": "order-flow-imbalance-explained",
+    "title": "Explicación del desequilibrio del flujo de órdenes: lectura del comercio criptográfico agresivo",
+    "excerpt": "Qué mide OFI, por qué se diferencia de un indicador de precio y por qué una característica no es automáticamente una operación."
+  },
+  {
+    "slug": "outliers-trading-strategy-returns",
+    "title": "Valores atípicos en los rendimientos de las estrategias comerciales: las operaciones que impulsan el backtest",
+    "excerpt": "Cómo inspeccionar ganancias y pérdidas excepcionales sin ocultar la distribución que importa."
+  },
+  {
+    "slug": "overfitting-algorithmic-trading",
+    "title": "¿Qué es el sobreajuste en el comercio algorítmico?",
+    "excerpt": "Cómo los resultados históricos atractivos se convierten en estrategias frágiles y las salvaguardias que las exponen."
+  },
+  {
+    "slug": "paper-trading-algorithmic-strategies",
+    "title": "Estrategias algorítmicas de comercio de papel: lo que realmente valida",
+    "excerpt": "Cómo un ensayo con datos en vivo expone la brecha de implementación antes de que el capital esté en riesgo."
+  },
+  {
+    "slug": "parameter-sensitivity-analysis",
+    "title": "Análisis de sensibilidad de parámetros: cómo detectar un backtest frágil",
+    "excerpt": "Por qué una estrategia que sólo funciona en un entorno mágico suele encajar con el ruido histórico."
+  },
+  {
+    "slug": "perpetual-futures-mechanics",
+    "title": "Mecánica de futuros perpetuos: lo que todo comerciante de criptomonedas debe saber",
+    "excerpt": "Una guía en lenguaje sencillo sobre financiación, margen, apalancamiento y por qué la mecánica de los contratos debe incluirse en un backtest."
+  },
+  {
+    "slug": "perpetual-futures-risk-guide",
+    "title": "Guía de riesgos de futuros perpetuos: financiación, apalancamiento y liquidación",
+    "excerpt": "Los mecanismos que una estrategia de futuros perpetuos debe modelar antes de que sus resultados sean creíbles."
+  },
+  {
+    "slug": "portfolio-correlation-crypto",
+    "title": "Correlación de cartera en criptomonedas: lo que realmente significa la diversificación",
+    "excerpt": "Por qué estrategias que parecen diferentes aún pueden perder juntas cuando llega la tensión en el mercado."
+  },
+  {
+    "slug": "portfolio-rebalancing-crypto",
+    "title": "Reequilibrio de cartera en criptomonedas: una política de riesgo, no un retorno gratuito",
+    "excerpt": "Cómo los pesos objetivo, la rotación y el riesgo de concentración dan forma a una estrategia de reequilibrio."
+  },
+  {
+    "slug": "position-sizing-crypto-trading",
+    "title": "Dimensionamiento de posiciones en el comercio de criptomonedas: la decisión de riesgo detrás de cada señal",
+    "excerpt": "Por qué la exposición, los límites y la tolerancia a las pérdidas pueden importar más que la lógica de entrada."
+  },
+  {
+    "slug": "regime-detection-trading",
+    "title": "Detección de régimen en el comercio: por qué el Switch necesita su propio backtest",
+    "excerpt": "El comportamiento de la estrategia condicional es real; identificar de manera confiable la condición es la hipótesis más difícil."
+  },
+  {
+    "slug": "reproducible-trading-research",
+    "title": "Por qué es importante la investigación comercial reproducible",
+    "excerpt": "Los datos, supuestos y resultados que debe preservar un informe estratégico creíble."
+  },
+  {
+    "slug": "retuning-trading-bots",
+    "title": "¿Debería volver a sintonizar constantemente un robot comercial?",
+    "excerpt": "Nuestra prueba de avance encontró que la adaptación se comportaba más como una forma de evitar accidentes que como un alfa libre."
+  },
+  {
+    "slug": "risk-budget-trading",
+    "title": "Presupuestos de riesgo en el trading: establecimiento de límites antes de la operación",
+    "excerpt": "Cómo los límites explícitos de exposición y pérdida convierten la tolerancia al riesgo en una política operativa."
+  },
+  {
+    "slug": "risk-management-beats-prediction",
+    "title": "Por qué la gestión de riesgos supera la predicción en el comercio de criptomonedas",
+    "excerpt": "Nuestro resultado más sólido fue una superposición defensiva que redujo las caídas en un estudio de 18 monedas."
+  },
+  {
+    "slug": "risk-parity-crypto-portfolios",
+    "title": "Paridad de riesgo para carteras criptográficas",
+    "excerpt": "Qué hace la ponderación basada en el riesgo, qué supone y cómo compararla con la misma ponderación."
+  },
+  {
+    "slug": "scenario-analysis-trading",
+    "title": "Análisis de escenarios para estrategias comerciales",
+    "excerpt": "Cómo los escenarios operativos y de mercado nombrados revelan las compensaciones de una estrategia más allá de los rendimientos promedio."
+  },
+  {
+    "slug": "signal-decay-trading",
+    "title": "Decaimiento de la señal en el comercio: por qué una función predictiva aún puede hacer perder dinero",
+    "excerpt": "La brecha entre observar información y convertirla en P&L ejecutable."
+  },
+  {
+    "slug": "stop-losses-crypto-trading",
+    "title": "Limitaciones de pérdidas en el comercio de criptomonedas: lo que pueden y no pueden hacer",
+    "excerpt": "Por qué un precio stop de backtest no es una salida garantizada y cómo evaluar la protección con honestidad."
+  },
+  {
+    "slug": "strategy-version-control",
+    "title": "Control de versiones de estrategias: prevención de la deriva comercial silenciosa",
+    "excerpt": "Cómo realizar un seguimiento del código, la configuración, las suposiciones de datos y el estado de implementación como una especificación de estrategia."
+  },
+  {
+    "slug": "stress-testing-trading-strategies",
+    "title": "Cómo hacer una prueba de estrés de una estrategia comercial",
+    "excerpt": "Un marco para evaluar las condiciones con mayor probabilidad de romper un backtest."
+  },
+  {
+    "slug": "survivorship-bias-crypto",
+    "title": "Sesgo de supervivencia en la investigación sobre el comercio de criptomonedas",
+    "excerpt": "Por qué la falta de activos y de eventos de estrés puede hacer que una estrategia histórica parezca más segura de lo que era."
+  },
+  {
+    "slug": "t-statistic-trading-research",
+    "title": "Estadísticas T en la investigación comercial: qué significan y qué omiten",
+    "excerpt": "Cómo interpretar un estadístico t sin confundirlo con una promesa de ganancias futuras."
+  },
+  {
+    "slug": "tail-risk-crypto",
+    "title": "Riesgo de cola en las criptomonedas: las pérdidas que las métricas promedio pueden ocultar",
+    "excerpt": "Por qué los eventos grandes y raros merecen un modelado explícito antes de que se confíe en una estrategia."
+  },
+  {
+    "slug": "trading-bot-access-controls",
+    "title": "Controles de acceso de bots comerciales: por qué son importantes los privilegios mínimos",
+    "excerpt": "Cómo las aprobaciones, los roles y los registros de auditoría evitan que los cambios experimentales se conviertan en exposición real."
+  },
+  {
+    "slug": "trading-bot-audit-logs",
+    "title": "Por qué los robots comerciales necesitan registros de auditoría",
+    "excerpt": "Los registros que hacen que las decisiones automatizadas, los cambios de configuración y los incidentes sean revisables."
+  },
+  {
+    "slug": "trading-bot-incident-response",
+    "title": "Respuesta a incidentes con robots comerciales: qué hacer cuando la automatización se comporta mal",
+    "excerpt": "Un marco práctico para contener, conciliar, revisar y reanudar de forma segura un sistema."
+  },
+  {
+    "slug": "trading-bot-kill-switch",
+    "title": "Por qué todo robot comercial necesita un interruptor de apagado",
+    "excerpt": "Las salvaguardias operativas que detienen la automatización cuando sus supuestos ya no son seguros."
+  },
+  {
+    "slug": "trading-bot-monitoring",
+    "title": "Monitoreo de robots comerciales: lo que observa un sistema seguro",
+    "excerpt": "Los datos, el orden, la posición y las señales de riesgo que hacen que la automatización sea observable."
+  },
+  {
+    "slug": "trading-data-quality",
+    "title": "Calidad de los datos comerciales: el riesgo oculto en cada backtest",
+    "excerpt": "Cómo los errores de marca de tiempo, la falta de períodos de estrés y los campos inconsistentes pueden revertir la conclusión de una investigación."
+  },
+  {
+    "slug": "trading-fees-slippage-backtests",
+    "title": "Tarifas y deslizamientos: los costos que superan las pruebas retrospectivas de las criptomonedas",
+    "excerpt": "Por qué una señal predictiva aún debe compensar los costos de ejecución antes de que sea comercializable."
+  },
+  {
+    "slug": "trading-model-risk",
+    "title": "Riesgo del modelo comercial: los supuestos detrás de cada backtest",
+    "excerpt": "Cómo el sobreajuste, las fallas en los datos, las brechas en la implementación y la falsa certeza se convierten en riesgos estratégicos."
+  },
+  {
+    "slug": "trading-research-journal",
+    "title": "Por qué los comerciantes cuantitativos necesitan una revista de investigación",
+    "excerpt": "Un proceso simple para preservar hipótesis, pruebas fallidas, decisiones y evidencia reproducible."
+  },
+  {
+    "slug": "trading-strategy-deployment-lifecycle",
+    "title": "El ciclo de vida de implementación de la estrategia comercial",
+    "excerpt": "De la hipótesis a la jubilación: un camino controlado para hacer avanzar la investigación hacia el capital vivo."
+  },
+  {
+    "slug": "trend-following-crash-insurance",
+    "title": "La tendencia que sigue es el seguro contra accidentes, no una fuente gratuita de Alpha",
+    "excerpt": "La verdadera compensación detrás de las rupturas de Donchian: menores pérdidas bajistas a cambio de un retraso alcista y oscilaciones de rango."
+  },
+  {
+    "slug": "trend-following-vs-mean-reversion",
+    "title": "Seguimiento de tendencia frente a reversión media en criptomonedas",
+    "excerpt": "Cómo se comportan dos estilos comerciales opuestos en diferentes condiciones de mercado y fracasan de diferentes maneras."
+  },
+  {
+    "slug": "triangular-arbitrage-crypto",
+    "title": "Arbitraje triangular en criptografía: una guía realista",
+    "excerpt": "Por qué las matemáticas de precios de tres pares deben incluir cotizaciones ejecutables, tarifas, cumplimientos y latencia."
+  },
+  {
+    "slug": "volatility-clustering-crypto",
+    "title": "Agrupación de volatilidad en criptomonedas: por qué el riesgo cambia más rápido que el tamaño de la posición",
+    "excerpt": "Cómo los cambios persistentes en la volatilidad respaldan la disciplina de dimensionamiento sin predecir la dirección."
+  },
+  {
+    "slug": "volatility-targeting-explained",
+    "title": "Explicación del objetivo de volatilidad: una herramienta para dimensionar el riesgo",
+    "excerpt": "Qué hace el targeting de volatilidad, qué no puede hacer y por qué pertenece a la infraestructura de riesgo."
+  },
+  {
+    "slug": "volatility-vs-risk",
+    "title": "Volatilidad versus riesgo: por qué no son lo mismo",
+    "excerpt": "Una guía práctica sobre los riesgos que la desviación estándar no puede captar por sí sola."
+  },
+  {
+    "slug": "walk-forward-optimization-explained",
+    "title": "Optimización de avance explicada",
+    "excerpt": "Cómo las ventanas de capacitación y prueba revelan parámetros frágiles y dependencia del régimen."
+  },
+  {
+    "slug": "what-is-quantitative-crypto-trading",
+    "title": "¿Qué es el comercio cuantitativo de criptomonedas?",
+    "excerpt": "Una guía en lenguaje sencillo sobre reglas, datos, validación y lo que hace que un proceso comercial sea comprobable."
+  },
+  {
+    "slug": "why-ai-trading-bots-fail",
+    "title": "Por qué la mayoría de los robots comerciales de IA no pasan la misma prueba",
+    "excerpt": "La IA puede mejorar las herramientas, pero no exime a una estrategia de validación, costos o sobreajuste."
+  },
+  {
+    "slug": "why-buy-and-hold-is-hard-to-beat",
+    "title": "Por qué comprar y mantener es tan difícil de superar en un mercado alcista de criptomonedas",
+    "excerpt": "Un punto de referencia útil para juzgar las estrategias activas teniendo en cuenta la facturación, las comisiones y las ventajas perdidas."
+  },
+  {
+    "slug": "why-crypto-indicators-fail",
+    "title": "Por qué la mayoría de los indicadores de comercio de criptomonedas no sobreviven a las pruebas honestas",
+    "excerpt": "Lo que encontró nuestra investigación de bloqueo y retención sobre RSI, MACD, bandas de Bollinger y señales derivadas de precios."
+  },
+  {
+    "slug": "why-publish-negative-results",
+    "title": "Por qué publicamos resultados negativos de investigaciones comerciales",
+    "excerpt": "El caso para documentar hipótesis fallidas y dejar claro que no forma parte del producto."
+  },
+  {
+    "slug": "why-simple-trading-strategies-win",
+    "title": "Por qué las estrategias comerciales simples a menudo superan a las complejas",
+    "excerpt": "La complejidad debe ganarse su lugar mejorando una línea de base simple a través de datos invisibles después de los costos."
+  },
+  {
+    "slug": "win-rate-vs-risk-reward",
+    "title": "Tasa de ganancia frente a riesgo-recompensa: lo que los operadores deberían comparar realmente",
+    "excerpt": "Cómo una estrategia puede ganar a menudo y aun así fracasar cuando se ignora su distribución de pérdidas."
+  }
+]

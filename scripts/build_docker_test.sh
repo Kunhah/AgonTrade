@@ -30,10 +30,15 @@ export DOCKER_BUILDKIT
 build_image() {
   local image="$1"
   local context="$2"
+  local service="$3"
 
   [[ -d "$context" ]] || die "build context not found: $context"
 
   local build_args=(-t "$image" --build-arg "CARGO_INCREMENTAL=$CARGO_INCREMENTAL")
+
+  # `backend/src/blog.rs` embeds the root-level marketing articles at compile
+  # time, while the frontend itself remains the primary Docker build context.
+  [[ "$service" == "frontend" ]] && build_args+=(--build-context "marketing=$ROOT_DIR/marketing")
 
   build_args+=(--progress "$PROGRESS")
 
@@ -67,25 +72,25 @@ case "$TARGET" in
     ;;
   all)
     # Build in parallel for speed
-    build_image "$BACKEND_IMAGE" "$ROOT_DIR/EpochalQuant_Bot" &
+    build_image "$BACKEND_IMAGE" "$ROOT_DIR/EpochalQuant_Bot" backend &
     pid1=$!
 
-    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/EpochalQuant_Frontend" &
+    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/EpochalQuant_Frontend" frontend &
     pid2=$!
 
-    build_image "$AGENT_IMAGE" "$ROOT_DIR/EpochalQuant_Agent" &
+    build_image "$AGENT_IMAGE" "$ROOT_DIR/EpochalQuant_Agent" agent &
     pid3=$!
 
     wait $pid1 $pid2 $pid3
     ;;
   backend)
-    build_image "$BACKEND_IMAGE" "$ROOT_DIR/EpochalQuant_Bot"
+    build_image "$BACKEND_IMAGE" "$ROOT_DIR/EpochalQuant_Bot" backend
     ;;
   frontend)
-    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/EpochalQuant_Frontend"
+    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/EpochalQuant_Frontend" frontend
     ;;
   agent)
-    build_image "$AGENT_IMAGE" "$ROOT_DIR/EpochalQuant_Agent"
+    build_image "$AGENT_IMAGE" "$ROOT_DIR/EpochalQuant_Agent" agent
     ;;
   *)
     die "unknown target '$TARGET'. Use: all | backend | frontend | agent | none"

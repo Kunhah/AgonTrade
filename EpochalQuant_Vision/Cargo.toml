@@ -1,0 +1,57 @@
+[package]
+name = "epochalquant_vision"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "epochalquant_vision"
+path = "src/lib.rs"
+
+[[bin]]
+name = "epochalquant_vision"
+path = "src/main.rs"
+# The binary holds only UI wiring — every testable behaviour lives in the
+# library. Skipping its test harness keeps `cargo test` from linking GTK,
+# WebKit and xdo, which a headless CI image does not have and does not need in
+# order to check that a price bound parses.
+test = false
+
+[features]
+default = ["desktop"]
+desktop = ["dioxus-desktop"]
+# Android/iOS builds go through `dx build --platform android|ios`, which uses
+# the same webview host as the desktop target.
+mobile = ["dioxus-desktop"]
+
+[dependencies]
+dioxus = { version = "=0.7.3", default-features = false, features = ["launch", "lib"] }
+dioxus-desktop = { version = "=0.7.3", optional = true }
+reqwest = { version = "0.12.24", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+dirs = "5.0.1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# On a phone, `dioxus-desktop` IS the mobile runtime: its `mobile` module
+# exports `start_app` plus the JNI trampoline that dx's generated Java glue
+# calls into. It is a hard dependency here rather than an optional one, because
+# an Android build must never be able to compile without it — the resulting APK
+# would install and then do nothing.
+#
+# (dioxus-mobile 0.7.0-alpha.2 on crates.io is orphaned and pulls symbols that
+# no longer exist in dioxus-core 0.7.3. Same conclusion as the Frontend.)
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+dioxus-desktop = "=0.7.3"
+
+[profile.release]
+# The app ships to phones; size matters more than the last few percent of speed
+# in a UI that spends its time waiting on the network.
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+# `panic` stays at the default "unwind" deliberately. Under abort, a single
+# panic anywhere takes the whole app down; under unwind it stays contained to
+# the failing render. The Frontend learned this the expensive way on wasm (see
+# its workspace Cargo.toml) and the reasoning holds identically on a phone,
+# where the failure mode is the app disappearing rather than an error message.

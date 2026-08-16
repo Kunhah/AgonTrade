@@ -2,6 +2,8 @@ services:
   frontend:
     build:
       context: ./EpochalQuant_Frontend
+      additional_contexts:
+        marketing: ./marketing
       args:
         CARGO_INCREMENTAL: ${CARGO_INCREMENTAL:-1}
     image: ${FAST_FRONTEND_IMAGE:-epochalquant-frontend:test}

@@ -1,0 +1,22 @@
+# Android cross-compilation.
+#
+# The NDK ships its toolchain as `aarch64-linux-android<API>-clang`, whose name
+# encodes the API level — so cargo cannot be pointed at a stable path and the
+# small wrapper scripts in `scripts/` resolve it at build time from
+# ANDROID_NDK_HOME / ANDROID_HOME. Same approach as EpochalQuant_Frontend; keep
+# the two in step.
+#
+# Paths are `relative = true`, so they resolve against this crate root rather
+# than the invoking shell's working directory.
+
+[target.aarch64-linux-android]
+linker = "scripts/android-aarch64-clang.sh"
+ar = "scripts/android-llvm-ar.sh"
+
+[env]
+"CC_aarch64-linux-android" = { value = "scripts/android-aarch64-clang.sh", relative = true }
+"CC_aarch64_linux_android" = { value = "scripts/android-aarch64-clang.sh", relative = true }
+"CXX_aarch64-linux-android" = { value = "scripts/android-aarch64-clang++.sh", relative = true }
+"CXX_aarch64_linux_android" = { value = "scripts/android-aarch64-clang++.sh", relative = true }
+"AR_aarch64-linux-android" = { value = "scripts/android-llvm-ar.sh", relative = true }
+"AR_aarch64_linux_android" = { value = "scripts/android-llvm-ar.sh", relative = true }

@@ -1,0 +1,19 @@
+[application]
+name = "EpochalQuant Vision"
+asset_dir = "assets"
+out_dir = "dist"
+# 24 = Android 7.0. Must match ANDROID_API_LEVEL in the NDK wrapper scripts
+# (scripts/android-aarch64-clang.sh), or the linker targets a different libc
+# than the manifest promises.
+android_min_sdk_version = 24
+
+[bundle]
+identifier = "io.epochalquant.vision"
+publisher = "EpochalQuant"
+short_description = "Read a price series out of a chart photo"
+long_description = """
+Photograph a trading chart and get the bars back: open, high, low, close and
+relative volume, run through the same market scanner EpochalQuant uses on live
+exchange data. Photos are never stored.
+"""
+category = "Finance"

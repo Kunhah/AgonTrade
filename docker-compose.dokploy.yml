@@ -383,6 +383,42 @@ services:
       # CORS isn't needed for same-origin proxy calls, but allow the public apex
       # for any direct/testing access.
       - ARB_CORS_ORIGINS=${ARBITRAGE_CORS_ORIGINS:-https://epochalquant.trading,https://epochalquant.cloud,http://localhost:8080}
+      # Explicitly forward stablecoin scanner settings into the service
+      # container; setting them only in Dokploy is otherwise insufficient.
+      - STABLECOIN_SCREENER_ENABLED=${STABLECOIN_SCREENER_ENABLED:-true}
+      - STABLECOIN_SCREENER_INTERVAL_SECS=${STABLECOIN_SCREENER_INTERVAL_SECS:-60}
+      # Venues polled per cycle (blank = all eight). KuCoin and CoinEx publish
+      # a per-symbol fee rate that overrides the venue defaults below.
+      - STABLECOIN_SCREENER_VENUES=${STABLECOIN_SCREENER_VENUES:-}
+      # Network. If EVERY venue fails with a connect-phase timeout at once, the
+      # container has no egress to them - that is a deployment fault, not a
+      # market condition. Usual causes: a host advertising IPv6 with no working
+      # IPv6 route (set IPV4_ONLY=true), an unconfigured egress proxy (set
+      # HTTPS_PROXY, which reqwest honours), or a firewall/NAT gap.
+      - STABLECOIN_SCREENER_CONNECT_TIMEOUT_SECS=${STABLECOIN_SCREENER_CONNECT_TIMEOUT_SECS:-5}
+      - STABLECOIN_SCREENER_TIMEOUT_SECS=${STABLECOIN_SCREENER_TIMEOUT_SECS:-12}
+      - STABLECOIN_SCREENER_IPV4_ONLY=${STABLECOIN_SCREENER_IPV4_ONLY:-true}
+      # Zero-fee stablecoin promotions are per market, never venue-wide, and
+      # are the reason a low-range pair can pay. Keys are `venue:SYMBOL`.
+      - STABLECOIN_SCREENER_TAKER_FEE_BPS=${STABLECOIN_SCREENER_TAKER_FEE_BPS:-}
+      - STABLECOIN_SCREENER_MAKER_FEE_BPS=${STABLECOIN_SCREENER_MAKER_FEE_BPS:-}
+      - STABLECOIN_SCREENER_PAIR_TAKER_FEE_BPS=${STABLECOIN_SCREENER_PAIR_TAKER_FEE_BPS:-}
+      - STABLECOIN_SCREENER_PAIR_MAKER_FEE_BPS=${STABLECOIN_SCREENER_PAIR_MAKER_FEE_BPS:-}
+      # Markets whose candles are downloaded per cycle, and how long they are
+      # kept. The budget goes to markets not already cached, so coverage of the
+      # universe grows cycle by cycle rather than re-reading the same top rows.
+      - STABLECOIN_GRID_HISTORY_ENRICHMENT_LIMIT=${STABLECOIN_GRID_HISTORY_ENRICHMENT_LIMIT:-25}
+      - STABLECOIN_GRID_HISTORY_CACHE_SECS=${STABLECOIN_GRID_HISTORY_CACHE_SECS:-43200}
+      # Range that must survive one round trip (maker entry + taker exit +
+      # margin). A pair that moves less than it costs to trade is not tradeable.
+      - STABLECOIN_GRID_MIN_NET_DAILY_RANGE_BPS=${STABLECOIN_GRID_MIN_NET_DAILY_RANGE_BPS:-10}
+      - STABLECOIN_GRID_SAFETY_MARGIN_BPS=${STABLECOIN_GRID_SAFETY_MARGIN_BPS:-5}
+      - STABLECOIN_GRID_SUPPORT_LOOKBACK_DAYS=${STABLECOIN_GRID_SUPPORT_LOOKBACK_DAYS:-90}
+      # Extra tickers to treat as USD-pegged, for listings that appear between
+      # releases. Everything named gets peg tick/lot defaults and unlocks the
+      # grid strategy, so a wrong entry is not free.
+      - ARB_EXTRA_STABLE_SYMBOLS=${ARB_EXTRA_STABLE_SYMBOLS:-}
+      - ARB_RACE_ENDPOINTS=${ARB_RACE_ENDPOINTS:-false}
       # Live carry/arb execution is OFF by default — paper/shadow until opted in.
       - ARB_CARRY_LIVE=${ARB_CARRY_LIVE:-0}
       # Auto-route on-chain RPC reads through the latency optimizer's fastest

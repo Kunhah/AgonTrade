@@ -397,7 +397,7 @@ Effort: ~1 week. This is the one item where we're straightforwardly behind.
 ### 7.2 Self-serve trial
 
 `tier_expires_at` machinery already exists (`api/users.rs:1463`) and the BloFin
-promo drives it. Missing: a "start 7-day Pro trial" button + one-per-account
+promo drives it. Missing: a "start 14-day Pro trial" button + one-per-account
 dedupe + expiry→downgrade worker (the crypto-billing expiry worker is a template).
 Both competitors have a trial; we have none. Effort: ~2 days.
 
