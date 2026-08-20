@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+    <!-- Google Tag Manager (externalized so CSP can keep script-src 'self') -->
+    <script defer src="/static/gtm.js?v=wasm-a36f6b92d775a96e"></script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conecta tu exchange (claves de API) | EpochalQuant</title>
+    <meta name="description" content="Guía paso a paso para crear claves de API con permiso de lectura y trade en Binance, Bybit, OKX, Coinbase, Kraken, KuCoin, MEXC, Bitget, CoinEx y wallets on-chain — sin habilitar retiros.">
+    <meta name="author" content="EpochalQuant Research Team">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#3fcf9b">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/EpochalQuantLogoV3(logo).svg">
+    <meta name="eq-turnstile-site-key" content="">
+    <link rel="canonical" href="https://epochalquant.cloud/es/broker-api-guide/">
+    <link rel="alternate" type="application/rss+xml" title="EpochalQuant Research RSS" href="/feed.xml">
+    <link rel="alternate" type="application/feed+json" title="EpochalQuant Research JSON Feed" href="/feed.json">
+    <link rel="alternate" hreflang="en-US" href="https://epochalquant.cloud/en-us/broker-api-guide/">
+    <link rel="alternate" hreflang="pt-BR" href="https://epochalquant.cloud/pt-br/broker-api-guide/">
+    <link rel="alternate" hreflang="es-ES" href="https://epochalquant.cloud/es/broker-api-guide/">
+    <link rel="alternate" hreflang="x-default" href="https://epochalquant.cloud/en-us/broker-api-guide/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="EpochalQuant Trading">
+    <meta property="og:title" content="Conecta tu exchange (claves de API) | EpochalQuant">
+    <meta property="og:description" content="Guía paso a paso para crear claves de API con permiso de lectura y trade en Binance, Bybit, OKX, Coinbase, Kraken, KuCoin, MEXC, Bitget, CoinEx y wallets on-chain — sin habilitar retiros.">
+    <meta property="og:url" content="https://epochalquant.cloud/es/broker-api-guide/">
+    <meta property="og:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta property="og:image:alt" content="Conecta tu exchange (claves de API) | EpochalQuant">
+    <meta property="og:locale" content="es_ES">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Conecta tu exchange (claves de API) | EpochalQuant">
+    <meta name="twitter:description" content="Guía paso a paso para crear claves de API con permiso de lectura y trade en Binance, Bybit, OKX, Coinbase, Kraken, KuCoin, MEXC, Bitget, CoinEx y wallets on-chain — sin habilitar retiros.">
+    <meta name="twitter:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta name="twitter:image:alt" content="Conecta tu exchange (claves de API) | EpochalQuant">
+    <meta name="eq-asset-version" content="wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/epochalquant_frontend.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preload" as="fetch" type="application/wasm" href="/epochalquant_frontend_bg.wasm?v=wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/static/bootstrap.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preconnect" href="https://api.binance.com" crossorigin>
+    <link rel="dns-prefetch" href="https://api.binance.com">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://epochalquant.cloud/#organization",
+      "@type": "Organization",
+      "description": "Crea, prueba y automatiza estrategias de trading de cripto. Valida cada bot con backtests, análisis walk-forward y trading en papel antes de arriesgar capital.",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://epochalquant.cloud/images/EpochalQuantLogoV2(nobg).svg"
+      },
+      "name": "EpochalQuant Trading",
+      "url": "https://epochalquant.cloud/"
+    },
+    {
+      "@id": "https://epochalquant.cloud/#website",
+      "@type": "WebSite",
+      "inLanguage": [
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ],
+      "name": "EpochalQuant Trading",
+      "publisher": {
+        "@id": "https://epochalquant.cloud/#organization"
+      },
+      "url": "https://epochalquant.cloud/"
+    }
+  ]
+}
+    </script>
+    <style>
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #030712 !important;
+}
+
+body {
+  color: #edf7f4;
+}
+
+#eq-cookie-banner:not(.eq-cookie-ready) {
+  display: none !important;
+}
+
+/* The SSR root is painted before the WASM client tree mounts, then hidden
+   once the client root has children. Suppress animations and transitions
+   inside it so the SSR shows the final state without animating — otherwise
+   the same animations would replay when the client tree mounts. */
+[data-eq-ssr-root],
+[data-eq-ssr-root] *,
+[data-eq-ssr-root] *::before,
+[data-eq-ssr-root] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Hard guarantee that the SSR snapshot and the live client tree are never on
+   screen at the same time. `bootstrap.js` hides the SSR root as soon as the
+   client root has children; this is the CSS backstop for when that script is
+   blocked, errors, or runs late. Without it a slow hydration paints the whole
+   page twice — including two `position: fixed` navbars stacked on top of each
+   other, which reads as the nav text overlapping the logo.
+
+   The `:not([data-eq-boot-failed])` guard matters: a client tree that gains a
+   child but then fails to render anything usable would otherwise hide the SSR
+   shell and leave a blank page with no way back. bootstrap.js sets that
+   attribute on its failure path (and also empties #eq-client-root), so either
+   condition alone restores the fallback. The anti-double-paint protection is
+   fully retained for the healthy case. */
+body:not([data-eq-boot-failed]):has(#eq-client-root > *) [data-eq-ssr-root] {
+  display: none !important;
+}
+
+/* Critical navbar layout — guarantees the fixed-top horizontal bar paints
+   correctly even before bootstrap.css applies, preventing the unstyled
+   vertical-list flash on heavy routes (e.g. /arbitrage). Mirrors bootstrap's
+   .navbar / .navbar-expand-lg so there is zero visual change once the external
+   stylesheets load. Kept in sync with the inline block in frontend/index.html. */
+#mainNav {
+  position: fixed;
+  /* `--eq-banner-h` is injected by the site banner while a strip is on screen.
+     This MUST read the variable rather than hardcode 0: an `#id` selector beats
+     the `.navbar.fixed-top` rule the banner ships, so a hardcoded `top: 0` here
+     pinned the navbar over the strip and the banner was never visible. */
+  top: var(--eq-banner-h, 0px);
+  right: 0;
+  left: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+}
+#mainNav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 auto;
+  /* The brand keeps its intrinsic width; the nav side absorbs the squeeze. Without
+     these the two flex children both refuse to shrink (everything inside is
+     `white-space: nowrap`) and the nav list runs back over the logo. */
+  column-gap: 1rem;
+  min-width: 0;
+}
+#mainNav .navbar-brand {
+  flex: 0 0 auto;
+}
+#mainNav .navbar-collapse {
+  min-width: 0;
+}
+#mainNav .navbar-nav {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+#mainNav .nav-item { list-style: none; }
+/* Horizontal nav only above 1200px. Below that a logged-in user's 8+ links plus the
+   account menu cannot fit on one row, so they used to overflow and paint ON TOP of the
+   account menu. At <1200 the whole thing collapses to the hamburger (clean vertical
+   list); at >=1200 the three zones below are bounded so nothing can overlap. */
+@media (min-width: 1200px) {
+  #mainNav,
+  #mainNav .container { flex-wrap: nowrap; }
+  #mainNav .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-items: center;
+    min-width: 0;
+  }
+  #mainNav .navbar-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  /* Links are the only zone allowed to shrink/scroll; the More menu and the account
+     actions keep their intrinsic width and sit AFTER the links, so an overlong link row
+     scrolls within itself instead of spilling over the account menu. */
+  #mainNav .nav-primary { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+  #mainNav .nav-secondary,
+  #mainNav .nav-actions { flex: 0 0 auto; }
+  #mainNav .navbar-toggler { display: none; }
+}
+@media (max-width: 1199.98px) {
+  #mainNav .navbar-collapse:not(.show) { display: none; }
+}
+</style>
+    <link rel="stylesheet" href="/css/bootstrap.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/font-awesome.min.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/style.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/responsive.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/landing.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/eq-system.css?v=wasm-a36f6b92d775a96e">
+    <style>
+:root {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  padding-left: var(--mobile-safe-left);
+  padding-right: var(--mobile-safe-right);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.app-root,
+.dashboard-page,
+.main-content {
+  min-width: 0;
+}
+
+.app-root {
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+#eq-cookie-banner {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition: opacity 360ms ease, transform 360ms ease;
+  will-change: opacity, transform;
+}
+
+#eq-cookie-banner.eq-cookie-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: eq-cookie-enter 360ms ease both;
+}
+
+@keyframes eq-cookie-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dashboard-page .main-content {
+  padding-bottom: calc(1.5rem + var(--mobile-safe-bottom));
+}
+
+@media (max-width: 991px) {
+  .navbar {
+    padding-top: calc(0.45rem + var(--mobile-safe-top));
+    padding-bottom: 0.45rem;
+  }
+
+  .navbar-compact .container {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: max(0.75rem, var(--mobile-safe-left));
+    padding-right: max(0.75rem, var(--mobile-safe-right));
+  }
+
+  .navbar-compact .navbar-brand {
+    min-width: 0;
+    max-width: calc(100% - 3.25rem);
+    font-size: 1.05rem;
+    gap: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .navbar-compact .navbar-brand i {
+    font-size: 1rem;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-brand span {
+    margin-left: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-compact .navbar-toggler {
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-left: auto;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-collapse {
+    flex-basis: 100%;
+    max-height: calc(100dvh - 4.35rem - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+    overflow-y: auto;
+    margin-top: 0.45rem;
+    padding: 0.55rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .navbar-compact .navbar-collapse:not(.show) {
+    display: none;
+  }
+
+  .navbar-compact .navbar-collapse.show {
+    display: flex;
+  }
+
+  .navbar-compact .nav-primary,
+  .navbar-compact .nav-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem !important;
+  }
+
+  .navbar-compact .nav-secondary {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar-compact .nav-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-left: 0;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    min-height: 2.35rem;
+    padding: 0.48rem 0.55rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .navbar-compact .nav-more-toggle {
+    justify-content: center;
+  }
+
+  .navbar-compact .nav-more-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .nav-more-panel {
+    min-width: 0;
+  }
+
+  .language-switch,
+  .language-select {
+    width: 100%;
+  }
+
+  .language-switch {
+    grid-column: 1 / -1;
+    min-height: 2.35rem;
+    padding: 0.25rem 0.45rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+  }
+
+  .language-select {
+    min-width: 0;
+    padding: 0.32rem 0.45rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-compact .navbar-brand {
+    font-size: 0.98rem;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    font-size: 0.72rem;
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-page .container {
+    width: min(100%, 100vw - 1rem - var(--mobile-safe-left) - var(--mobile-safe-right));
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-page .auth-form {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page .auth-form {
+    padding: 1.15rem;
+    border-radius: 18px;
+  }
+
+  .dashboard-page .auth-form.auth-form-register {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.15rem 0.95rem;
+  }
+
+  .dashboard-page .form-input,
+  .dashboard-page .btn,
+  .dashboard-page select.form-input {
+    min-height: 2.75rem;
+  }
+}
+</style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJ6DC968"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <noscript>This application requires JavaScript to run.</noscript>
+    <div id="main" data-eq-ssr-root><div class="app-root" data-node-hydration="4"><a class="eq-skip-link" href="#eq-main"><!--node-id5-->Saltar al contenido<!--#--></a><!--placeholder6--><nav class="navbar navbar-expand-xl fixed-top navbar-compact" id="mainNav" aria-label="Principal" data-node-hydration="7"><div class="container"><a href="/es" class="navbar-brand" data-node-hydration="8,click:1"><img src="/images/EpochalQuantLogoV3(nobg).svg" alt="EpochalQuant" style="height: 1.5rem; width: auto; flex: 0 0 auto; display: inline-block; vertical-align: middle;" data-node-hydration="9"/><span data-node-hydration="10"><!--node-id11-->EpochalQuant<!--#--></span></a><button class="navbar-toggler" data-node-hydration="12,click:1"><svg class="eq-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="13"><!--placeholder14--><line x1="4" y1="7" x2="20" y2="7" data-node-hydration="15"></line><line x1="4" y1="12" x2="20" y2="12" data-node-hydration="16"></line><line x1="4" y1="17" x2="20" y2="17" data-node-hydration="17"></line></svg></button><div class="collapse navbar-collapse " id="navbarNav" data-node-hydration="18"><ul class="navbar-nav nav-primary"><li class="nav-item" data-node-hydration="19"><a href="/es" class="nav-link" data-node-hydration="20,click:1"><!--node-id21-->Inicio<!--#--></a></li><li class="nav-item" data-node-hydration="22"><a href="/es/blog" class="nav-link" data-node-hydration="23,click:1"><!--node-id24-->Blog<!--#--></a></li><li class="nav-item" data-node-hydration="25"><a href="/es/news" class="nav-link" style="position: relative;" data-node-hydration="26,click:1"><!--node-id27-->News<!--#--><!--placeholder28--></a></li><li class="nav-item"><!--placeholder29--></li><li class="nav-item"><!--placeholder30--></li><li class="nav-item"><!--placeholder31--></li><li class="nav-item"><!--placeholder32--></li><li class="nav-item"><!--placeholder33--></li></ul><ul class="navbar-nav nav-secondary"><li class="nav-item nav-panel-item"><a href="/es/login" class="nav-link" data-node-hydration="34,click:1"><!--node-id35-->Panel<!--#--></a></li><li class="nav-item nav-more"><details class="nav-more-menu"><summary class="nav-link nav-more-toggle"><!--node-id36-->Más<!--#--></summary><div class="nav-more-panel"><a href="/es/beginner-guide" class="nav-link" data-node-hydration="37,click:1"><!--node-id38-->Guía para principiantes<!--#--></a><a href="/es/backtest" class="nav-link" data-node-hydration="39,click:1"><!--node-id40-->Backtest<!--#--></a><a href="/es/broker-api-guide" class="nav-link" aria-current="page" data-node-hydration="41,click:1"><!--node-id42-->Configurar exchange<!--#--></a><a href="/es/bot-json-guide" class="nav-link" data-node-hydration="43,click:1"><!--node-id44-->Guía de JSON del bot<!--#--></a><a href="/es/download" class="nav-link" data-node-hydration="45,click:1"><!--node-id46-->Descargar app<!--#--></a><a href="/es/pricing" class="nav-link" data-node-hydration="47,click:1"><!--node-id48-->Precios<!--#--></a><a href="/es/register" class="nav-link" data-node-hydration="49,click:1"><!--node-id50-->Registrar<!--#--></a><a href="/es/freebies" class="nav-link" data-node-hydration="51,click:1"><!--node-id52-->Guías<!--#--></a><a href="/es/affiliate" class="nav-link" data-node-hydration="53,click:1"><!--node-id54-->Afiliados<!--#--></a><a href="/es/reseller" class="nav-link" data-node-hydration="55,click:1"><!--node-id56-->Revendedores<!--#--></a><a href="/es/business" class="nav-link" data-node-hydration="57,click:1"><!--node-id58-->Empresas<!--#--></a><a href="/es/support" class="nav-link" data-node-hydration="59,click:1"><!--node-id60-->Soporte<!--#--></a><a href="/es/profile" class="nav-link" data-node-hydration="61,click:1"><!--node-id62-->Perfil<!--#--></a></div></details></li></ul><div class="nav-actions"><a href="/es/login" class="btn btn-outline-custom" data-node-hydration="63,click:1"><!--node-id64-->Ingresar<!--#--></a><a href="/es/register" class="btn btn-primary-custom nav-cta" data-node-hydration="65,click:1"><!--node-id66-->Crea un bot gratis<!--#--></a><div class="language-switch"><svg class="eq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="67"><!--placeholder68--><circle cx="12" cy="12" r="9" data-node-hydration="69"></circle><line x1="3" y1="12" x2="21" y2="12" data-node-hydration="70"></line><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18z" data-node-hydration="71"></path></svg><label class="sr-only" for="language-select"><!--node-id72-->Idioma<!--#--></label><select class="language-select" id="language-select" value="es" data-node-hydration="73,change:1"><option value="en-us" data-node-hydration="74"><!--node-id75-->English<!--#--></option><option value="pt-br" data-node-hydration="76"><!--node-id77-->Português (BR)<!--#--></option><option value="es" selected=true data-node-hydration="78"><!--node-id79-->Español<!--#--></option></select></div></div></div></div></nav><!--placeholder80--><main id="eq-main" tabindex="-1"><style data-node-hydration="81"><!--node-id82-->
+.bag-shell {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 5.5rem 1.25rem 4rem;
+    color: var(--text-primary, #edf3f8);
+    overflow: hidden;
+}
+
+.bag-orb {
+    position: absolute;
+    width: 480px;
+    height: 480px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+}
+.bag-orb-left {
+    top: 4rem;
+    left: -8rem;
+    background: radial-gradient(circle, rgba(0,182,133,0.55), transparent 60%);
+}
+.bag-orb-right {
+    top: 16rem;
+    right: -10rem;
+    background: radial-gradient(circle, rgba(94,234,212,0.35), transparent 60%);
+}
+
+.bag-hero {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 1.25rem;
+}
+.bag-eyebrow {
+    display: inline-block;
+    padding: 0.28rem 0.7rem;
+    border: 1px solid rgba(0,182,133,0.45);
+    color: #9ef8c7;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+.bag-title {
+    margin: 0.6rem 0 0.5rem;
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+    line-height: 1.2;
+    background: linear-gradient(90deg, #ffffff 0%, #9ef8c7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.bag-lede {
+    margin: 0;
+    color: var(--text-muted, #8a98a8);
+    max-width: 72ch;
+    line-height: 1.65;
+    font-size: 1rem;
+}
+
+.bag-layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 2rem;
+    margin-top: 1.25rem;
+    align-items: start;
+}
+
+.bag-sidebar {
+    position: sticky;
+    top: 5.5rem;
+    padding: 1rem;
+    border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 14px;
+    background: rgba(15,23,42,0.55);
+    backdrop-filter: blur(6px);
+    max-height: calc(100vh - 7rem);
+    overflow-y: auto;
+}
+.bag-sidebar-title {
+    margin: 0 0 0.65rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted, #8a98a8);
+}
+.bag-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+}
+.bag-sidebar-item {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-left: 2px solid transparent;
+    color: var(--text-secondary, #c8d2dc);
+    padding: 0.5rem 0.65rem;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.bag-sidebar-item:hover {
+    background: rgba(0,182,133,0.08);
+    color: #9ef8c7;
+    border-left-color: rgba(0,182,133,0.55);
+}
+.bag-sidebar-item-active {
+    background: rgba(0,182,133,0.14);
+    color: #9ef8c7;
+    border-left-color: #00b685;
+}
+.bag-sidebar-icon {
+    width: 1.4rem;
+    text-align: center;
+    font-size: 1rem;
+}
+.bag-sidebar-label {
+    flex: 1;
+    line-height: 1.2;
+}
+
+.bag-content {
+    min-width: 0;
+}
+
+.bag-pill-row {
+    display: none;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+.bag-pill {
+    appearance: none;
+    cursor: pointer;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-primary, #edf3f8);
+    border: 1px solid rgba(148,163,184,0.35);
+    font-weight: 600;
+    font-size: 0.82rem;
+}
+.bag-pill-active {
+    background: #00b685;
+    color: #02110b;
+    border-color: #00b685;
+}
+
+.bag-section {
+    padding: 1.5rem;
+    border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 16px;
+    background:
+        linear-gradient(180deg, rgba(0,182,133,0.06) 0%, rgba(15,23,42,0.55) 60%);
+    box-shadow: 0 18px 42px rgba(0,0,0,0.18);
+}
+.bag-section-head {
+    margin-bottom: 1.25rem;
+    display: grid;
+    gap: 0.65rem;
+}
+.bag-section-headline {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.bag-section-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    background: rgba(0,182,133,0.14);
+    border: 1px solid rgba(0,182,133,0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+.bag-section-title {
+    margin: 0;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    color: var(--text-primary, #edf3f8);
+}
+.bag-section-summary {
+    margin: 0;
+    color: var(--text-secondary, #c8d2dc);
+    font-size: 0.94rem;
+    line-height: 1.6;
+}
+.bag-section-summary-label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.7rem;
+    color: #9ef8c7;
+    font-weight: 700;
+    margin-right: 0.25rem;
+}
+.bag-section-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 0.65rem;
+    border-top: 1px dashed rgba(148,163,184,0.18);
+}
+.bag-section-meta-block {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+.bag-section-meta-label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.7rem;
+    color: var(--text-muted, #8a98a8);
+    font-weight: 600;
+}
+.bag-chip-row {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+.bag-chip {
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(148,163,184,0.10);
+    border: 1px solid rgba(148,163,184,0.28);
+    color: var(--text-secondary, #c8d2dc);
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+.bag-docs-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(0,182,133,0.35);
+    background: rgba(0,182,133,0.10);
+    color: #9ef8c7;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.bag-docs-link:hover {
+    background: rgba(0,182,133,0.18);
+    border-color: rgba(0,182,133,0.6);
+}
+.bag-docs-icon {
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.bag-steps-head {
+    margin: 1rem 0 0.5rem;
+}
+.bag-steps-label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.7rem;
+    color: var(--text-muted, #8a98a8);
+    font-weight: 600;
+}
+
+.bag-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+}
+.bag-step {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: rgba(15,23,42,0.45);
+    border: 1px solid rgba(148,163,184,0.14);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.bag-step:hover {
+    border-color: rgba(0,182,133,0.35);
+    background: rgba(0,182,133,0.05);
+}
+.bag-step-number {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #00b685, #5eead4);
+    color: #02110b;
+    font-weight: 800;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 18px rgba(0,182,133,0.28);
+}
+.bag-step-body {
+    min-width: 0;
+}
+.bag-step-title {
+    display: block;
+    color: var(--text-primary, #edf3f8);
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+}
+.bag-step-text {
+    margin: 0;
+    color: var(--text-secondary, #c8d2dc);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.bag-security {
+    margin-top: 1.75rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid rgba(252,165,165,0.35);
+    background:
+        linear-gradient(180deg, rgba(252,165,165,0.10) 0%, rgba(252,165,165,0.04) 100%);
+    border-radius: 14px;
+}
+.bag-security-head {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.6rem;
+}
+.bag-security-icon {
+    font-size: 1.2rem;
+}
+.bag-security-title {
+    margin: 0;
+    color: #fca5a5;
+    font-size: 1.05rem;
+}
+.bag-security-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text-secondary, #c8d2dc);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    display: grid;
+    gap: 0.2rem;
+}
+
+.bag-footer {
+    margin-top: 1.5rem;
+    padding: 1rem 1.1rem;
+    border: 1px dashed rgba(148,163,184,0.25);
+    border-radius: 12px;
+    color: var(--text-muted, #8a98a8);
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+.bag-footer-link {
+    color: #9ef8c7;
+    text-decoration: none;
+}
+.bag-footer-link:hover { text-decoration: underline; }
+
+@media (max-width: 960px) {
+    .bag-shell { padding: 5rem 1rem 3.5rem; }
+    .bag-layout { grid-template-columns: 1fr; gap: 1.25rem; }
+    .bag-sidebar { display: none; }
+    .bag-pill-row { display: flex; }
+    .bag-section { padding: 1.1rem; }
+    .bag-section-meta { align-items: flex-start; }
+}
+
+@media (max-width: 540px) {
+    .bag-step { grid-template-columns: 1.9rem 1fr; padding: 0.75rem 0.85rem; }
+    .bag-step-number { width: 1.85rem; height: 1.85rem; font-size: 0.92rem; }
+    .bag-section-title { font-size: 1.1rem; }
+    .bag-docs-link { width: 100%; justify-content: center; }
+}
+<!--#--></style><div class="main-content bag-shell" data-node-hydration="83"><div class="bag-orb bag-orb-left" aria-hidden="true"></div><div class="bag-orb bag-orb-right" aria-hidden="true"></div><section class="bag-hero"><span class="bag-eyebrow"><!--node-id84-->Configuración de exchange<!--#--></span><h1 class="bag-title"><!--node-id85-->Conecta tu exchange (claves de API)<!--#--></h1><p class="bag-lede"><!--node-id86-->Para correr un bot o copiar un líder, la plataforma necesita una clave de API con permiso de lectura y trade en tu exchange. Nunca vemos tu contraseña y no podemos retirar fondos.<!--#--></p></section><div style="border: 1px solid rgba(0,182,133,0.35); background: rgba(0,182,133,0.08); padding: 0.85rem 1rem; border-radius: 10px; margin: 0.75rem 0;" data-node-hydration="87"><div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;"><span style="font-size: 1rem;">💡</span><strong style="color: #9ef8c7; font-size: 0.95rem;"><!--node-id88-->¿Por qué claves de API?<!--#--></strong></div><p style="margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--text-secondary);"><!--node-id89-->Una clave de API es una cadena larga y aleatoria que permite que una aplicación envíe órdenes por ti — pero solo las acciones que tú autorices. Desactiva siempre el permiso de retiro y, si puedes, configura lista blanca de IP.<!--#--></p></div><div class="bag-layout"><aside class="bag-sidebar"><p class="bag-sidebar-title"><!--node-id90-->Elige tu exchange<!--#--></p><nav class="bag-sidebar-nav"><button type="button" class="bag-sidebar-item bag-sidebar-item-active" data-node-hydration="91,click:1"><span class="bag-sidebar-icon"><!--node-id92-->🟡<!--#--></span><span class="bag-sidebar-label"><!--node-id93-->Binance Spot<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="94,click:1"><span class="bag-sidebar-icon"><!--node-id95-->🟠<!--#--></span><span class="bag-sidebar-label"><!--node-id96-->Binance Futures<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="97,click:1"><span class="bag-sidebar-icon"><!--node-id98-->⚫<!--#--></span><span class="bag-sidebar-label"><!--node-id99-->Bybit<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="100,click:1"><span class="bag-sidebar-icon"><!--node-id101-->⬛<!--#--></span><span class="bag-sidebar-label"><!--node-id102-->OKX<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="103,click:1"><span class="bag-sidebar-icon"><!--node-id104-->🔵<!--#--></span><span class="bag-sidebar-label"><!--node-id105-->Coinbase Advanced<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="106,click:1"><span class="bag-sidebar-icon"><!--node-id107-->🟣<!--#--></span><span class="bag-sidebar-label"><!--node-id108-->Kraken<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="109,click:1"><span class="bag-sidebar-icon"><!--node-id110-->🔮<!--#--></span><span class="bag-sidebar-label"><!--node-id111-->Kraken Futures<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="112,click:1"><span class="bag-sidebar-icon"><!--node-id113-->🟢<!--#--></span><span class="bag-sidebar-label"><!--node-id114-->KuCoin<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="115,click:1"><span class="bag-sidebar-icon"><!--node-id116-->🔷<!--#--></span><span class="bag-sidebar-label"><!--node-id117-->MEXC<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="118,click:1"><span class="bag-sidebar-icon"><!--node-id119-->🌀<!--#--></span><span class="bag-sidebar-label"><!--node-id120-->Bitget<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="121,click:1"><span class="bag-sidebar-icon"><!--node-id122-->🔺<!--#--></span><span class="bag-sidebar-label"><!--node-id123-->BloFin<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="124,click:1"><span class="bag-sidebar-icon"><!--node-id125-->💠<!--#--></span><span class="bag-sidebar-label"><!--node-id126-->CoinEx<!--#--></span></button><button type="button" class="bag-sidebar-item" data-node-hydration="127,click:1"><span class="bag-sidebar-icon"><!--node-id128-->⛓<!--#--></span><span class="bag-sidebar-label"><!--node-id129-->On-chain wallet<!--#--></span></button></nav></aside><div class="bag-content"><div class="bag-pill-row"><button type="button" class="bag-pill bag-pill-active" data-node-hydration="130,click:1"><!--node-id131-->Binance Spot<!--#--></button><button type="button" class="bag-pill" data-node-hydration="132,click:1"><!--node-id133-->Binance Futures<!--#--></button><button type="button" class="bag-pill" data-node-hydration="134,click:1"><!--node-id135-->Bybit<!--#--></button><button type="button" class="bag-pill" data-node-hydration="136,click:1"><!--node-id137-->OKX<!--#--></button><button type="button" class="bag-pill" data-node-hydration="138,click:1"><!--node-id139-->Coinbase Advanced<!--#--></button><button type="button" class="bag-pill" data-node-hydration="140,click:1"><!--node-id141-->Kraken<!--#--></button><button type="button" class="bag-pill" data-node-hydration="142,click:1"><!--node-id143-->Kraken Futures<!--#--></button><button type="button" class="bag-pill" data-node-hydration="144,click:1"><!--node-id145-->KuCoin<!--#--></button><button type="button" class="bag-pill" data-node-hydration="146,click:1"><!--node-id147-->MEXC<!--#--></button><button type="button" class="bag-pill" data-node-hydration="148,click:1"><!--node-id149-->Bitget<!--#--></button><button type="button" class="bag-pill" data-node-hydration="150,click:1"><!--node-id151-->BloFin<!--#--></button><button type="button" class="bag-pill" data-node-hydration="152,click:1"><!--node-id153-->CoinEx<!--#--></button><button type="button" class="bag-pill" data-node-hydration="154,click:1"><!--node-id155-->On-chain wallet<!--#--></button></div><section id="binance-spot" class="bag-section" data-node-hydration="156"><header class="bag-section-head"><div class="bag-section-headline"><span class="bag-section-icon"><!--node-id157-->🟡<!--#--></span><h2 class="bag-section-title"><!--node-id158-->Binance Spot — clave de API en 5 pasos<!--#--></h2></div><p class="bag-section-summary"><span class="bag-section-summary-label"><!--node-id159-->Resumen<!--#--></span> <!--node-id160-->Trading al contado en el exchange más grande del mundo. Combina una clave generada por el sistema con una lista de IPs para el setup más seguro.<!--#--></p><div class="bag-section-meta"><div class="bag-section-meta-block"><span class="bag-section-meta-label"><!--node-id161-->Lo que vas a necesitar<!--#--></span><div class="bag-chip-row"><span class="bag-chip" data-node-hydration="162"><!--node-id163-->API Key<!--#--></span><span class="bag-chip" data-node-hydration="164"><!--node-id165-->Secret Key<!--#--></span></div></div><a class="bag-docs-link" href="https://www.binance.com/en/support/faq/360002502072" target="_blank" rel="noopener noreferrer" data-node-hydration="166"><span class="bag-docs-icon">↗</span><span><!--node-id167-->Abrir documentación oficial<!--#--></span></a></div></header><div class="bag-steps-head"><span class="bag-steps-label"><!--node-id168-->Paso a paso<!--#--></span></div><ol class="bag-steps"><li class="bag-step" data-node-hydration="169"><div class="bag-step-number"><!--node-id170-->1<!--#--></div><div class="bag-step-body"><strong class="bag-step-title"><!--node-id171-->Inicia sesión en binance.com<!--#--></strong><p class="bag-step-text"><!--node-id172-->Usa la cuenta desde la que el bot va a operar. Para pruebas, crea primero una subcuenta en &#34;Cuenta → Subcuentas&#34;.<!--#--></p></div></li><li class="bag-step" data-node-hydration="173"><div class="bag-step-number"><!--node-id174-->2<!--#--></div><div class="bag-step-body"><strong class="bag-step-title"><!--node-id175-->Ve a Gestión de API<!--#--></strong><p class="bag-step-text"><!--node-id176-->Icono de perfil (arriba a la derecha) → &#34;API Management&#34;. Aprueba los chequeos de 2FA / email que pida Binance.<!--#--></p></div></li><li class="bag-step" data-node-hydration="177"><div class="bag-step-number"><!--node-id178-->3<!--#--></div><div class="bag-step-body"><strong class="bag-step-title"><!--node-id179-->Crea una nueva clave<!--#--></strong><p class="bag-step-text"><!--node-id180-->Elige &#34;System generated&#34;. Pon una etiqueta como &#34;EpochalQuant&#34;. Guarda la API Key y la Secret — la Secret solo se muestra una vez.<!--#--></p></div></li><li class="bag-step" data-node-hydration="181"><div class="bag-step-number"><!--node-id182-->4<!--#--></div><div class="bag-step-body"><strong class="bag-step-title"><!--node-id183-->Permisos<!--#--></strong><p class="bag-step-text"><!--node-id184-->Activa: ☑ &#34;Enable Reading&#34; y ☑ &#34;Enable Spot &#38; Margin Trading&#34;. Desactiva: ☐ &#34;Enable Withdrawals&#34;. Recomendado: añade una lista blanca de IP.<!--#--></p></div></li><li class="bag-step" data-node-hydration="185"><div class="bag-step-number"><!--node-id186-->5<!--#--></div><div class="bag-step-body"><strong class="bag-step-title"><!--node-id187-->Pega en EpochalQuant<!--#--></strong><p class="bag-step-text"><!--node-id188-->En el dashboard → &#34;Connect exchange&#34; → Binance Spot → pega API Key y Secret. Guarda. Listo.<!--#--></p></div></li></ol></section><section class="bag-security"><div class="bag-security-head"><span class="bag-security-icon">🛡</span><h2 class="bag-security-title"><!--node-id189-->Checklist de seguridad<!--#--></h2></div><ul class="bag-security-list"><li data-node-hydration="190"><!--node-id191-->Nunca actives el permiso de Retiro — solo Lectura y Trade.<!--#--></li><li data-node-hydration="192"><!--node-id193-->Configura lista blanca de IP si tu exchange lo permite; verás nuestras IPs de salida en la pantalla Conectar.<!--#--></li><li data-node-hydration="194"><!--node-id195-->Usa una subcuenta o portafolio dedicado al bot cuando el exchange lo soporte. Limita el alcance de errores.<!--#--></li><li data-node-hydration="196"><!--node-id197-->Rota las claves cada 60–90 días. Revócalas al instante si pierdes un dispositivo o sospechas de un compromiso.<!--#--></li><li data-node-hydration="198"><!--node-id199-->Guardamos las claves cifradas (AES-256-GCM). Tu Secret nunca se registra ni se muestra de nuevo tras guardarla.<!--#--></li></ul></section><div class="bag-footer"><!--node-id200-->¿Listo?<!--#--> <a href="/es/dashboard" class="bag-footer-link" data-node-hydration="201"><!--node-id202-->Añade tu clave en el dashboard<!--#--></a> · <a href="/es/trading-presets" class="bag-footer-link" data-node-hydration="203"><!--node-id204-->o elige un líder para copiar<!--#--></a>.</div></div></div></div></main><!--placeholder205--><!--placeholder206--><div style="position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 1100; display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; max-width: min(calc(100vw - 1.5rem), 22rem);" data-node-hydration="207"><!--placeholder208--><button type="button" style="display: inline-flex; align-items: center; gap: clamp(0.5rem, 2.2vw, 0.65rem); padding: clamp(0.72rem, 2.8vw, 0.85rem) clamp(1rem, 4vw, 1.25rem); border-radius: 999px; background: rgba(8, 15, 26, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: var(--text-light); font-size: clamp(0.9rem, 3vw, 1rem); font-weight: 700; cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); backdrop-filter: blur(12px);" data-node-hydration="209,click:1"><span style="display: inline-flex; align-items: center; justify-content: center; width: clamp(1.6rem, 5.8vw, 1.85rem); height: clamp(1.6rem, 5.8vw, 1.85rem); border-radius: 999px; background: rgba(0, 200, 150, 0.22); color: var(--accent-green);"><i class="fas fa-robot" style="font-size: clamp(0.82rem, 3vw, 0.95rem);"></i></span><!--node-id210-->Chatear con IA<!--#--></button></div><!--placeholder211--></div></div>
+    <div id="eq-client-root" data-eq-client-root></div>
+    <script src="/static/bootstrap_pre.js?v=wasm-a36f6b92d775a96e"></script>
+    <script type="module" src="/static/bootstrap.js?v=wasm-a36f6b92d775a96e"></script>
+</body>
+</html>

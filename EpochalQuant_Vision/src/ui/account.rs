@@ -7,6 +7,7 @@
 use dioxus::prelude::*;
 
 use crate::api;
+use crate::i18n::{Language, t};
 use crate::settings;
 use crate::ui::{Header, StatusBanner};
 use crate::{Status, Store};
@@ -108,6 +109,7 @@ fn SignedOut() -> Element {
             }
         }
 
+        LanguageCard {}
         PrivacyCard {}
         EndpointCard {}
     }
@@ -171,6 +173,8 @@ fn SignedIn() -> Element {
             }
         }
 
+        LanguageCard {}
+        WatchlistCard {}
         PrivacyCard {}
         EndpointCard {}
 
@@ -179,6 +183,99 @@ fn SignedIn() -> Element {
             style: "margin-top:0.85rem;",
             onclick: move |_| store.sign_out(),
             "Sign out"
+        }
+    }
+}
+
+/// Language picker.
+///
+/// Available before sign-in, because a first-run screen the user cannot read is
+/// a first-run screen they close. The choice is stored on the device and never
+/// sent anywhere: the server has no reason to know what language anybody reads.
+#[component]
+fn LanguageCard() -> Element {
+    let mut store = use_context::<Store>();
+    let current = store.language();
+
+    rsx! {
+        div { class: "card",
+            h3 { "{t(current, \"language\")}" }
+            div { class: "chips",
+                for language in Language::ALL {
+                    button {
+                        class: if language == current { "chip active" } else { "chip" },
+                        onclick: move |_| {
+                            let mut next = store.settings.read().clone();
+                            next.language = language;
+                            store.save_settings(next);
+                        },
+                        "{language.endonym()}"
+                    }
+                }
+            }
+            p { class: "tiny",
+                "Labels, pattern names and verdicts are translated on this device. The computed \
+                 sentences the server writes about your chart arrive in English — they are built \
+                 from measurements, and machine-translating a statement about somebody's money is \
+                 not something this app will do."
+            }
+        }
+    }
+}
+
+/// The watchlist the markets and news screens open on.
+#[component]
+fn WatchlistCard() -> Element {
+    let mut store = use_context::<Store>();
+    let language = store.language();
+    let mut entry = use_signal(String::new);
+    let watchlist = store.settings.read().watchlist.clone();
+
+    let add = move |_| {
+        let symbol = entry.read().clone();
+        let mut next = store.settings.read().clone();
+        if next.add_to_watchlist(&symbol) {
+            store.save_settings(next);
+            entry.set(String::new());
+        } else {
+            store.fail(
+                "That symbol is already on the list, is not a plain exchange symbol, or the list is full.",
+            );
+        }
+    };
+
+    rsx! {
+        div { class: "card",
+            h3 { "{t(language, \"watchlist\")}" }
+            div { class: "chips",
+                for symbol in watchlist.iter() {
+                    button {
+                        class: "chip",
+                        onclick: {
+                            let symbol = symbol.clone();
+                            move |_| {
+                                let mut next = store.settings.read().clone();
+                                next.remove_from_watchlist(&symbol);
+                                store.save_settings(next);
+                            }
+                        },
+                        "{symbol} ✕"
+                    }
+                }
+            }
+            div { class: "field",
+                input {
+                    r#type: "text",
+                    value: "{entry}",
+                    placeholder: "SOLUSDT",
+                    oninput: move |event| entry.set(event.value()),
+                }
+            }
+            button { class: "block", onclick: add, "Add symbol" }
+            p { class: "tiny",
+                "Up to {settings::MAX_WATCHLIST} symbols. The board-wide tools make one upstream \
+                 request per symbol, so a very long list is slow for you and rude to the exchanges."
+            }
         }
     }
 }

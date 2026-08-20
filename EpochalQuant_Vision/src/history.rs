@@ -6,7 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{AnalyzeResponse, ChartReading, ScannerReport};
+use crate::api::{AnalyzeResponse, ChartReading, PatternReport, ScannerReport, TradePlan};
 use crate::storage;
 
 const HISTORY_FILE: &str = "readings.json";
@@ -25,6 +25,12 @@ pub struct Entry {
     pub reading: ChartReading,
     #[serde(default)]
     pub scanner: ScannerReport,
+    /// Defaulted rather than required, so a history file written by an older
+    /// build still loads instead of the whole list disappearing.
+    #[serde(default)]
+    pub patterns: PatternReport,
+    #[serde(default)]
+    pub plan: TradePlan,
 }
 
 impl Entry {
@@ -65,17 +71,32 @@ impl History {
                 taken_at,
                 reading: response.reading.clone(),
                 scanner: response.scanner.clone(),
+                patterns: response.patterns.clone(),
+                plan: response.plan.clone(),
             },
         );
         self.entries.truncate(HISTORY_LIMIT);
         self.persist();
     }
 
-    /// Replace the newest entry's scanner report, after a re-scan with prices.
-    pub fn update_latest(&mut self, reading: ChartReading, scanner: ScannerReport) {
+    /// Replace the newest entry after a re-scan with prices.
+    ///
+    /// Takes all four pieces, not just the scanner report: calibration changes
+    /// what every level in the pattern layer and the plan *means*, so leaving
+    /// the old ones next to a rescaled indicator panel would show two price
+    /// bases on one screen.
+    pub fn update_latest(
+        &mut self,
+        reading: ChartReading,
+        scanner: ScannerReport,
+        patterns: PatternReport,
+        plan: TradePlan,
+    ) {
         if let Some(entry) = self.entries.first_mut() {
             entry.reading = reading;
             entry.scanner = scanner;
+            entry.patterns = patterns;
+            entry.plan = plan;
             self.persist();
         }
     }
@@ -109,7 +130,7 @@ mod tests {
                 ..ChartReading::default()
             },
             scanner: ScannerReport { bars_used: bars, ..ScannerReport::default() },
-            disclaimer: String::new(),
+            ..AnalyzeResponse::default()
         }
     }
 
@@ -140,7 +161,12 @@ mod tests {
         history.push(&response("BTCUSDT", 40), "second".into());
         let mut reading = history.entries[0].reading.clone();
         reading.price_basis = "absolute".into();
-        history.update_latest(reading, ScannerReport { bars_used: 99, ..ScannerReport::default() });
+        history.update_latest(
+            reading,
+            ScannerReport { bars_used: 99, ..ScannerReport::default() },
+            PatternReport::default(),
+            TradePlan::default(),
+        );
         assert_eq!(history.entries[0].scanner.bars_used, 99);
         assert_eq!(history.entries[1].scanner.bars_used, 30);
     }
@@ -148,7 +174,12 @@ mod tests {
     #[test]
     fn updating_an_empty_history_is_a_no_op() {
         let mut history = History::default();
-        history.update_latest(ChartReading::default(), ScannerReport::default());
+        history.update_latest(
+            ChartReading::default(),
+            ScannerReport::default(),
+            PatternReport::default(),
+            TradePlan::default(),
+        );
         assert!(history.entries.is_empty());
     }
 

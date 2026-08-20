@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+    <!-- Google Tag Manager (externalized so CSP can keep script-src 'self') -->
+    <script defer src="/static/gtm.js?v=wasm-a36f6b92d775a96e"></script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precios — EpochalQuant</title>
+    <meta name="description" content="Planes de suscripción transparentes para trading de cripto automatizado. Empieza gratis y escala a tu ritmo.">
+    <meta name="author" content="EpochalQuant Research Team">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#3fcf9b">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/EpochalQuantLogoV3(logo).svg">
+    <meta name="eq-turnstile-site-key" content="">
+    <link rel="canonical" href="https://epochalquant.cloud/es/pricing/">
+    <link rel="alternate" type="application/rss+xml" title="EpochalQuant Research RSS" href="/feed.xml">
+    <link rel="alternate" type="application/feed+json" title="EpochalQuant Research JSON Feed" href="/feed.json">
+    <link rel="alternate" hreflang="en-US" href="https://epochalquant.cloud/en-us/pricing/">
+    <link rel="alternate" hreflang="pt-BR" href="https://epochalquant.cloud/pt-br/pricing/">
+    <link rel="alternate" hreflang="es-ES" href="https://epochalquant.cloud/es/pricing/">
+    <link rel="alternate" hreflang="x-default" href="https://epochalquant.cloud/en-us/pricing/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="EpochalQuant Trading">
+    <meta property="og:title" content="Precios — EpochalQuant">
+    <meta property="og:description" content="Planes de suscripción transparentes para trading de cripto automatizado. Empieza gratis y escala a tu ritmo.">
+    <meta property="og:url" content="https://epochalquant.cloud/es/pricing/">
+    <meta property="og:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta property="og:image:alt" content="Precios — EpochalQuant">
+    <meta property="og:locale" content="es_ES">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Precios — EpochalQuant">
+    <meta name="twitter:description" content="Planes de suscripción transparentes para trading de cripto automatizado. Empieza gratis y escala a tu ritmo.">
+    <meta name="twitter:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta name="twitter:image:alt" content="Precios — EpochalQuant">
+    <meta name="eq-asset-version" content="wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/epochalquant_frontend.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preload" as="fetch" type="application/wasm" href="/epochalquant_frontend_bg.wasm?v=wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/static/bootstrap.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preconnect" href="https://api.binance.com" crossorigin>
+    <link rel="dns-prefetch" href="https://api.binance.com">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://epochalquant.cloud/#organization",
+      "@type": "Organization",
+      "description": "Crea, prueba y automatiza estrategias de trading de cripto. Valida cada bot con backtests, análisis walk-forward y trading en papel antes de arriesgar capital.",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://epochalquant.cloud/images/EpochalQuantLogoV2(nobg).svg"
+      },
+      "name": "EpochalQuant Trading",
+      "url": "https://epochalquant.cloud/"
+    },
+    {
+      "@id": "https://epochalquant.cloud/#website",
+      "@type": "WebSite",
+      "inLanguage": [
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ],
+      "name": "EpochalQuant Trading",
+      "publisher": {
+        "@id": "https://epochalquant.cloud/#organization"
+      },
+      "url": "https://epochalquant.cloud/"
+    }
+  ]
+}
+    </script>
+    <style>
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #030712 !important;
+}
+
+body {
+  color: #edf7f4;
+}
+
+#eq-cookie-banner:not(.eq-cookie-ready) {
+  display: none !important;
+}
+
+/* The SSR root is painted before the WASM client tree mounts, then hidden
+   once the client root has children. Suppress animations and transitions
+   inside it so the SSR shows the final state without animating — otherwise
+   the same animations would replay when the client tree mounts. */
+[data-eq-ssr-root],
+[data-eq-ssr-root] *,
+[data-eq-ssr-root] *::before,
+[data-eq-ssr-root] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Hard guarantee that the SSR snapshot and the live client tree are never on
+   screen at the same time. `bootstrap.js` hides the SSR root as soon as the
+   client root has children; this is the CSS backstop for when that script is
+   blocked, errors, or runs late. Without it a slow hydration paints the whole
+   page twice — including two `position: fixed` navbars stacked on top of each
+   other, which reads as the nav text overlapping the logo.
+
+   The `:not([data-eq-boot-failed])` guard matters: a client tree that gains a
+   child but then fails to render anything usable would otherwise hide the SSR
+   shell and leave a blank page with no way back. bootstrap.js sets that
+   attribute on its failure path (and also empties #eq-client-root), so either
+   condition alone restores the fallback. The anti-double-paint protection is
+   fully retained for the healthy case. */
+body:not([data-eq-boot-failed]):has(#eq-client-root > *) [data-eq-ssr-root] {
+  display: none !important;
+}
+
+/* Critical navbar layout — guarantees the fixed-top horizontal bar paints
+   correctly even before bootstrap.css applies, preventing the unstyled
+   vertical-list flash on heavy routes (e.g. /arbitrage). Mirrors bootstrap's
+   .navbar / .navbar-expand-lg so there is zero visual change once the external
+   stylesheets load. Kept in sync with the inline block in frontend/index.html. */
+#mainNav {
+  position: fixed;
+  /* `--eq-banner-h` is injected by the site banner while a strip is on screen.
+     This MUST read the variable rather than hardcode 0: an `#id` selector beats
+     the `.navbar.fixed-top` rule the banner ships, so a hardcoded `top: 0` here
+     pinned the navbar over the strip and the banner was never visible. */
+  top: var(--eq-banner-h, 0px);
+  right: 0;
+  left: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+}
+#mainNav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 auto;
+  /* The brand keeps its intrinsic width; the nav side absorbs the squeeze. Without
+     these the two flex children both refuse to shrink (everything inside is
+     `white-space: nowrap`) and the nav list runs back over the logo. */
+  column-gap: 1rem;
+  min-width: 0;
+}
+#mainNav .navbar-brand {
+  flex: 0 0 auto;
+}
+#mainNav .navbar-collapse {
+  min-width: 0;
+}
+#mainNav .navbar-nav {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+#mainNav .nav-item { list-style: none; }
+/* Horizontal nav only above 1200px. Below that a logged-in user's 8+ links plus the
+   account menu cannot fit on one row, so they used to overflow and paint ON TOP of the
+   account menu. At <1200 the whole thing collapses to the hamburger (clean vertical
+   list); at >=1200 the three zones below are bounded so nothing can overlap. */
+@media (min-width: 1200px) {
+  #mainNav,
+  #mainNav .container { flex-wrap: nowrap; }
+  #mainNav .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-items: center;
+    min-width: 0;
+  }
+  #mainNav .navbar-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  /* Links are the only zone allowed to shrink/scroll; the More menu and the account
+     actions keep their intrinsic width and sit AFTER the links, so an overlong link row
+     scrolls within itself instead of spilling over the account menu. */
+  #mainNav .nav-primary { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+  #mainNav .nav-secondary,
+  #mainNav .nav-actions { flex: 0 0 auto; }
+  #mainNav .navbar-toggler { display: none; }
+}
+@media (max-width: 1199.98px) {
+  #mainNav .navbar-collapse:not(.show) { display: none; }
+}
+</style>
+    <link rel="stylesheet" href="/css/bootstrap.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/font-awesome.min.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/style.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/responsive.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/landing.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/eq-system.css?v=wasm-a36f6b92d775a96e">
+    <style>
+:root {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  padding-left: var(--mobile-safe-left);
+  padding-right: var(--mobile-safe-right);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.app-root,
+.dashboard-page,
+.main-content {
+  min-width: 0;
+}
+
+.app-root {
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+#eq-cookie-banner {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition: opacity 360ms ease, transform 360ms ease;
+  will-change: opacity, transform;
+}
+
+#eq-cookie-banner.eq-cookie-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: eq-cookie-enter 360ms ease both;
+}
+
+@keyframes eq-cookie-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dashboard-page .main-content {
+  padding-bottom: calc(1.5rem + var(--mobile-safe-bottom));
+}
+
+@media (max-width: 991px) {
+  .navbar {
+    padding-top: calc(0.45rem + var(--mobile-safe-top));
+    padding-bottom: 0.45rem;
+  }
+
+  .navbar-compact .container {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: max(0.75rem, var(--mobile-safe-left));
+    padding-right: max(0.75rem, var(--mobile-safe-right));
+  }
+
+  .navbar-compact .navbar-brand {
+    min-width: 0;
+    max-width: calc(100% - 3.25rem);
+    font-size: 1.05rem;
+    gap: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .navbar-compact .navbar-brand i {
+    font-size: 1rem;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-brand span {
+    margin-left: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-compact .navbar-toggler {
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-left: auto;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-collapse {
+    flex-basis: 100%;
+    max-height: calc(100dvh - 4.35rem - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+    overflow-y: auto;
+    margin-top: 0.45rem;
+    padding: 0.55rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .navbar-compact .navbar-collapse:not(.show) {
+    display: none;
+  }
+
+  .navbar-compact .navbar-collapse.show {
+    display: flex;
+  }
+
+  .navbar-compact .nav-primary,
+  .navbar-compact .nav-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem !important;
+  }
+
+  .navbar-compact .nav-secondary {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar-compact .nav-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-left: 0;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    min-height: 2.35rem;
+    padding: 0.48rem 0.55rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .navbar-compact .nav-more-toggle {
+    justify-content: center;
+  }
+
+  .navbar-compact .nav-more-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .nav-more-panel {
+    min-width: 0;
+  }
+
+  .language-switch,
+  .language-select {
+    width: 100%;
+  }
+
+  .language-switch {
+    grid-column: 1 / -1;
+    min-height: 2.35rem;
+    padding: 0.25rem 0.45rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+  }
+
+  .language-select {
+    min-width: 0;
+    padding: 0.32rem 0.45rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-compact .navbar-brand {
+    font-size: 0.98rem;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    font-size: 0.72rem;
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-page .container {
+    width: min(100%, 100vw - 1rem - var(--mobile-safe-left) - var(--mobile-safe-right));
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-page .auth-form {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page .auth-form {
+    padding: 1.15rem;
+    border-radius: 18px;
+  }
+
+  .dashboard-page .auth-form.auth-form-register {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.15rem 0.95rem;
+  }
+
+  .dashboard-page .form-input,
+  .dashboard-page .btn,
+  .dashboard-page select.form-input {
+    min-height: 2.75rem;
+  }
+}
+</style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJ6DC968"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <noscript>This application requires JavaScript to run.</noscript>
+    <div id="main" data-eq-ssr-root><div class="app-root" data-node-hydration="4"><a class="eq-skip-link" href="#eq-main"><!--node-id5-->Saltar al contenido<!--#--></a><!--placeholder6--><nav class="navbar navbar-expand-xl fixed-top navbar-compact" id="mainNav" aria-label="Principal" data-node-hydration="7"><div class="container"><a href="/es" class="navbar-brand" data-node-hydration="8,click:1"><img src="/images/EpochalQuantLogoV3(nobg).svg" alt="EpochalQuant" style="height: 1.5rem; width: auto; flex: 0 0 auto; display: inline-block; vertical-align: middle;" data-node-hydration="9"/><span data-node-hydration="10"><!--node-id11-->EpochalQuant<!--#--></span></a><button class="navbar-toggler" data-node-hydration="12,click:1"><svg class="eq-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="13"><!--placeholder14--><line x1="4" y1="7" x2="20" y2="7" data-node-hydration="15"></line><line x1="4" y1="12" x2="20" y2="12" data-node-hydration="16"></line><line x1="4" y1="17" x2="20" y2="17" data-node-hydration="17"></line></svg></button><div class="collapse navbar-collapse " id="navbarNav" data-node-hydration="18"><ul class="navbar-nav nav-primary"><li class="nav-item" data-node-hydration="19"><a href="/es" class="nav-link" data-node-hydration="20,click:1"><!--node-id21-->Inicio<!--#--></a></li><li class="nav-item" data-node-hydration="22"><a href="/es/blog" class="nav-link" data-node-hydration="23,click:1"><!--node-id24-->Blog<!--#--></a></li><li class="nav-item" data-node-hydration="25"><a href="/es/news" class="nav-link" style="position: relative;" data-node-hydration="26,click:1"><!--node-id27-->News<!--#--><!--placeholder28--></a></li><li class="nav-item"><!--placeholder29--></li><li class="nav-item"><!--placeholder30--></li><li class="nav-item"><!--placeholder31--></li><li class="nav-item"><!--placeholder32--></li><li class="nav-item"><!--placeholder33--></li></ul><ul class="navbar-nav nav-secondary"><li class="nav-item nav-panel-item"><a href="/es/login" class="nav-link" data-node-hydration="34,click:1"><!--node-id35-->Panel<!--#--></a></li><li class="nav-item nav-more"><details class="nav-more-menu"><summary class="nav-link nav-more-toggle"><!--node-id36-->Más<!--#--></summary><div class="nav-more-panel"><a href="/es/beginner-guide" class="nav-link" data-node-hydration="37,click:1"><!--node-id38-->Guía para principiantes<!--#--></a><a href="/es/backtest" class="nav-link" data-node-hydration="39,click:1"><!--node-id40-->Backtest<!--#--></a><a href="/es/broker-api-guide" class="nav-link" data-node-hydration="41,click:1"><!--node-id42-->Configurar exchange<!--#--></a><a href="/es/bot-json-guide" class="nav-link" data-node-hydration="43,click:1"><!--node-id44-->Guía de JSON del bot<!--#--></a><a href="/es/download" class="nav-link" data-node-hydration="45,click:1"><!--node-id46-->Descargar app<!--#--></a><a href="/es/pricing" class="nav-link" aria-current="page" data-node-hydration="47,click:1"><!--node-id48-->Precios<!--#--></a><a href="/es/register" class="nav-link" data-node-hydration="49,click:1"><!--node-id50-->Registrar<!--#--></a><a href="/es/freebies" class="nav-link" data-node-hydration="51,click:1"><!--node-id52-->Guías<!--#--></a><a href="/es/affiliate" class="nav-link" data-node-hydration="53,click:1"><!--node-id54-->Afiliados<!--#--></a><a href="/es/reseller" class="nav-link" data-node-hydration="55,click:1"><!--node-id56-->Revendedores<!--#--></a><a href="/es/business" class="nav-link" data-node-hydration="57,click:1"><!--node-id58-->Empresas<!--#--></a><a href="/es/support" class="nav-link" data-node-hydration="59,click:1"><!--node-id60-->Soporte<!--#--></a><a href="/es/profile" class="nav-link" data-node-hydration="61,click:1"><!--node-id62-->Perfil<!--#--></a></div></details></li></ul><div class="nav-actions"><a href="/es/login" class="btn btn-outline-custom" data-node-hydration="63,click:1"><!--node-id64-->Ingresar<!--#--></a><a href="/es/register" class="btn btn-primary-custom nav-cta" data-node-hydration="65,click:1"><!--node-id66-->Crea un bot gratis<!--#--></a><div class="language-switch"><svg class="eq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="67"><!--placeholder68--><circle cx="12" cy="12" r="9" data-node-hydration="69"></circle><line x1="3" y1="12" x2="21" y2="12" data-node-hydration="70"></line><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18z" data-node-hydration="71"></path></svg><label class="sr-only" for="language-select"><!--node-id72-->Idioma<!--#--></label><select class="language-select" id="language-select" value="es" data-node-hydration="73,change:1"><option value="en-us" data-node-hydration="74"><!--node-id75-->English<!--#--></option><option value="pt-br" data-node-hydration="76"><!--node-id77-->Português (BR)<!--#--></option><option value="es" selected=true data-node-hydration="78"><!--node-id79-->Español<!--#--></option></select></div></div></div></div></nav><!--placeholder80--><main id="eq-main" tabindex="-1"><section class="gradient-bg legal-page" data-node-hydration="81"><div class="legal-bg-orb legal-bg-orb-left"></div><div class="legal-bg-orb legal-bg-orb-right"></div><div class="container legal-shell"><header class="legal-hero"><span class="legal-badge"><i class="fa fa-tags"></i><!--node-id82-->Precios<!--#--></span><h1 class="legal-title"><!--node-id83-->Precios simples y transparentes<!--#--></h1><p class="legal-subtitle"><!--node-id84-->Empieza gratis y escala a medida que crece tu trading. Todos los planes ejecutan las mismas estrategias validadas — los planes superiores amplían tus límites.<!--#--></p><div class="legal-notice"><!--node-id85-->Precios por mes, sin incluir los impuestos aplicables (IVA, GST o impuesto sobre las ventas), que se calculan y agregan en el checkout según tu ubicación. Facturación anual disponible en el checkout. Paga con tarjeta (Stripe) o cripto.<!--#--></div></header><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.1rem; margin-top: 2rem;"><div class="glass-card" style="position: relative; display: flex; flex-direction: column; gap: 0.65rem; padding: 1.5rem; border-radius: 18px; border: 1px solid rgba(125, 211, 252, 0.48); background: rgba(255,255,255,0.03);" data-node-hydration="86"><!--placeholder87--><strong style="font-size: 1.1rem; color: var(--text-light); padding-right: 4rem;"><!--node-id88-->Free<!--#--></strong><div style="font-size: 1.4rem; font-weight: 800; color: var(--text-light);"><!--node-id89-->$0<!--#--></div><div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; min-height: 2.4rem;"><!--node-id90-->Empieza gratis con trading real incluido — 3 bots y herramientas completas de investigación.<!--#--></div><ul style="list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-direction: column; gap: 0.5rem;"><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="91"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id92-->3 bots activos (2 en trading real)<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="93"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id94-->10 simulaciones Monte Carlo<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="95"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id96-->Volumen mensual de trading: $10.000<!--#--></span></li></ul><a href="/es/register" class="btn btn-outline-custom" style="margin-top: auto;" data-node-hydration="97,click:1"><!--node-id98-->Empezar<!--#--></a></div><div class="glass-card" style="position: relative; display: flex; flex-direction: column; gap: 0.65rem; padding: 1.5rem; border-radius: 18px; border: 1px solid rgba(96, 165, 250, 0.48); background: rgba(255,255,255,0.03);" data-node-hydration="99"><!--placeholder100--><strong style="font-size: 1.1rem; color: var(--text-light); padding-right: 4rem;"><!--node-id101-->Basic<!--#--></strong><div style="font-size: 1.4rem; font-weight: 800; color: var(--text-light);"><!--node-id102-->$14,70/mes<!--#--></div><div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; min-height: 2.4rem;"><!--node-id103-->Más bots, más profundidad de investigación y un salto claro desde Starter.<!--#--></div><ul style="list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-direction: column; gap: 0.5rem;"><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="104"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id105-->Hasta 6 bots (3 en trading real)<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="106"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id107-->25 simulaciones Monte Carlo<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="108"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id109-->Volumen mensual de trading: $25.000<!--#--></span></li></ul><a href="/es/register" class="btn btn-outline-custom" style="margin-top: auto;" data-node-hydration="110,click:1"><!--node-id111-->Empezar<!--#--></a></div><div class="glass-card" style="position: relative; display: flex; flex-direction: column; gap: 0.65rem; padding: 1.5rem; border-radius: 18px; border: 1px solid rgba(52, 211, 153, 0.72); background: linear-gradient(155deg, rgba(52, 211, 153, 0.28), rgba(7, 18, 21, 0.96));" data-node-hydration="112"><span style="position: absolute; top: 1rem; right: 1rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #052e22; background: var(--accent-green);" data-node-hydration="113"><!--node-id114-->Más popular<!--#--></span><strong style="font-size: 1.1rem; color: var(--text-light); padding-right: 4rem;"><!--node-id115-->Pro<!--#--></strong><div style="font-size: 1.4rem; font-weight: 800; color: var(--text-light);"><!--node-id116-->$34,70/mes<!--#--></div><div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; min-height: 2.4rem;"><!--node-id117-->Mejor equilibrio entre capacidad de bots, simulaciones y funciones de ejecución.<!--#--></div><ul style="list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-direction: column; gap: 0.5rem;"><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="118"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id119-->Hasta 15 bots (8 en trading real)<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="120"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id121-->100 simulaciones Monte Carlo<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="122"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id123-->Volumen mensual de trading: $100.000<!--#--></span></li></ul><a href="/es/register" class="btn btn-primary-custom" style="margin-top: auto;" data-node-hydration="124,click:1"><!--node-id125-->Empezar<!--#--></a></div><div class="glass-card" style="position: relative; display: flex; flex-direction: column; gap: 0.65rem; padding: 1.5rem; border-radius: 18px; border: 1px solid rgba(250, 204, 21, 0.48); background: rgba(255,255,255,0.03);" data-node-hydration="126"><!--placeholder127--><strong style="font-size: 1.1rem; color: var(--text-light); padding-right: 4rem;"><!--node-id128-->Advanced<!--#--></strong><div style="font-size: 1.4rem; font-weight: 800; color: var(--text-light);"><!--node-id129-->$69,70/mes<!--#--></div><div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; min-height: 2.4rem;"><!--node-id130-->Mayores límites y profundidad de investigación para operadores activos.<!--#--></div><ul style="list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-direction: column; gap: 0.5rem;"><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="131"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id132-->Hasta 40 bots (20 en trading real)<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="133"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id134-->250 simulaciones Monte Carlo<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="135"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id136-->Volumen mensual de trading: $250.000<!--#--></span></li></ul><a href="/es/register" class="btn btn-outline-custom" style="margin-top: auto;" data-node-hydration="137,click:1"><!--node-id138-->Empezar<!--#--></a></div><div class="glass-card" style="position: relative; display: flex; flex-direction: column; gap: 0.65rem; padding: 1.5rem; border-radius: 18px; border: 1px solid rgba(168, 85, 247, 0.48); background: rgba(255,255,255,0.03);" data-node-hydration="139"><!--placeholder140--><strong style="font-size: 1.1rem; color: var(--text-light); padding-right: 4rem;"><!--node-id141-->VIP<!--#--></strong><div style="font-size: 1.4rem; font-weight: 800; color: var(--text-light);"><!--node-id142-->$99,70/mes<!--#--></div><div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; min-height: 2.4rem;"><!--node-id143-->Acceso minorista a gran escala con límites premium y holgura operativa ampliada.<!--#--></div><ul style="list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-direction: column; gap: 0.5rem;"><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="144"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id145-->75 bots de trading (35 en trading real)<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="146"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id147-->1000 simulaciones Monte Carlo<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="148"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id149-->Volumen mensual de trading: $750.000<!--#--></span></li></ul><a href="/es/register" class="btn btn-outline-custom" style="margin-top: auto;" data-node-hydration="150,click:1"><!--node-id151-->Empezar<!--#--></a></div><div class="glass-card" style="position: relative; display: flex; flex-direction: column; gap: 0.65rem; padding: 1.5rem; border-radius: 18px; border: 1px solid rgba(244, 114, 182, 0.48); background: rgba(255,255,255,0.03);" data-node-hydration="152"><!--placeholder153--><strong style="font-size: 1.1rem; color: var(--text-light); padding-right: 4rem;"><!--node-id154-->Enterprise<!--#--></strong><div style="font-size: 1.4rem; font-weight: 800; color: var(--text-light);"><!--node-id155-->A medida<!--#--></div><div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; min-height: 2.4rem;"><!--node-id156-->Usa el motor con tu marca (white-label), con SSO, aislamiento por tenant, infraestructura dedicada y SLA.<!--#--></div><ul style="list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-direction: column; gap: 0.5rem;"><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="157"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id158-->Marca white-label + SAML SSO + RBAC<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="159"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id160-->Cifrado por tenant, registro de auditoría e infra dedicada<!--#--></span></li><li style="display: flex; gap: 0.5rem; align-items: flex-start; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;" data-node-hydration="161"><i class="fa fa-check" style="color: var(--accent-green); margin-top: 0.2rem;"></i><span><!--node-id162-->Límites ilimitados · tarifas negociadas · SLA<!--#--></span></li></ul><a href="/es/business/request" class="btn btn-primary-custom" style="margin-top: auto;" data-node-hydration="163,click:1"><!--node-id164-->Hablar con ventas<!--#--></a></div></div><div style="margin-top: 2.8rem;"><h2 class="legal-section-title" style="margin-bottom: 0.35rem;"><!--node-id165-->Compara todos los planes<!--#--></h2><p style="margin: 0 0 1.1rem; color: var(--text-muted); font-size: 0.9rem;"><!--node-id166-->Todo lo que desbloquea cada plan. La validación walk-forward y los veredictos honestos son gratuitos en todos los planes: pagas por capacidad y automatización, nunca por la prueba honesta.<!--#--></p><div style="overflow-x: auto; border: 1px solid rgba(148,163,184,0.18); border-radius: 14px;"><table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 0.86rem;"><thead><tr style="background: rgba(15,23,42,0.6);"><th style="text-align: left; padding: 0.75rem 0.9rem; color: var(--text-muted); font-weight: 600; position: sticky; left: 0; background: rgba(15,23,42,0.9);"><!--node-id167-->Función<!--#--></th><th style="text-align: center; padding: 0.75rem 0.9rem; color: var(--text-light); font-weight: 700; white-space: nowrap;" data-node-hydration="168"><!--node-id169-->Free<!--#--></th><th style="text-align: center; padding: 0.75rem 0.9rem; color: var(--text-light); font-weight: 700; white-space: nowrap;" data-node-hydration="170"><!--node-id171-->Basic<!--#--></th><th style="text-align: center; padding: 0.75rem 0.9rem; color: var(--text-light); font-weight: 700; white-space: nowrap;" data-node-hydration="172"><!--node-id173-->Pro<!--#--></th><th style="text-align: center; padding: 0.75rem 0.9rem; color: var(--text-light); font-weight: 700; white-space: nowrap;" data-node-hydration="174"><!--node-id175-->Advanced<!--#--></th><th style="text-align: center; padding: 0.75rem 0.9rem; color: var(--text-light); font-weight: 700; white-space: nowrap;" data-node-hydration="176"><!--node-id177-->VIP<!--#--></th><th style="text-align: center; padding: 0.75rem 0.9rem; color: var(--text-light); font-weight: 700; white-space: nowrap;" data-node-hydration="178"><!--node-id179-->Enterprise<!--#--></th></tr></thead><tbody><tr style="background: rgba(96,165,250,0.06);" data-node-hydration="180"><td colspan="7" style="padding: 0.6rem 0.9rem; color: #bfdbfe; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em;"><!--node-id181-->Bots y ejecución<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="182"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id183-->Mercados operables<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="184"><!--node-id185-->Top 20<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="186"><!--node-id187-->Top 32<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="188"><!--node-id189-->All<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="190"><!--node-id191-->All<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="192"><!--node-id193-->All<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="194"><!--node-id195-->All<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="196"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id197-->Bots de trading activos<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="198"><!--node-id199-->3<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="200"><!--node-id201-->6<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="202"><!--node-id203-->15<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="204"><!--node-id205-->40<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="206"><!--node-id207-->75<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="208"><!--node-id209-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="210"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id211-->Exchanges conectados<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="212"><!--node-id213-->1<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="214"><!--node-id215-->2<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="216"><!--node-id217-->3<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="218"><!--node-id219-->5<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="220"><!--node-id221-->8<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="222"><!--node-id223-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="224"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id225-->Carteras de copy-trading<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="226"><!--node-id227-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="228"><!--node-id229-->1<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="230"><!--node-id231-->4<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="232"><!--node-id233-->8<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="234"><!--node-id235-->20<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="236"><!--node-id237-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="238"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id239-->Estrategias Signal, Grid y Donchian<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="240"><!--node-id241-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="242"><!--node-id243-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="244"><!--node-id245-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="246"><!--node-id247-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="248"><!--node-id249-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="250"><!--node-id251-->✓<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="252"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id253-->Estrategia Funding-fade (edge validado por investigación)<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="254"><!--node-id255-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="256"><!--node-id257-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="258"><!--node-id259-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="260"><!--node-id261-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="262"><!--node-id263-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="264"><!--node-id265-->✓<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="266"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id267-->Estrategias Market-making y cash-carry<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="268"><!--node-id269-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="270"><!--node-id271-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="272"><!--node-id273-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="274"><!--node-id275-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="276"><!--node-id277-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="278"><!--node-id279-->✓<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="280"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id281-->Posiciones de opciones (abiertas a la vez)<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="282"><!--node-id283-->3<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="284"><!--node-id285-->10<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="286"><!--node-id287-->30<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="288"><!--node-id289-->100<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="290"><!--node-id291-->300<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="292"><!--node-id293-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="294"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id295-->Ejecución avanzada (MEV-aware, motor anti-slippage)<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="296"><!--node-id297-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="298"><!--node-id299-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="300"><!--node-id301-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="302"><!--node-id303-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="304"><!--node-id305-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="306"><!--node-id307-->✓<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="308"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id309-->Trading on-chain / DEX<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="310"><!--node-id311-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="312"><!--node-id313-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="314"><!--node-id315-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="316"><!--node-id317-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="318"><!--node-id319-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="320"><!--node-id321-->✓<!--#--></td></tr><tr style="background: rgba(96,165,250,0.06);" data-node-hydration="322"><td colspan="7" style="padding: 0.6rem 0.9rem; color: #bfdbfe; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em;"><!--node-id323-->Automatización y alertas<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="324"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id325-->Escáner de mercado (mercados por escaneo)<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="326"><!--node-id327-->10<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="328"><!--node-id329-->20<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="330"><!--node-id331-->30<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="332"><!--node-id333-->40<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="334"><!--node-id335-->40<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="336"><!--node-id337-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="338"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id339-->Alertas de eventos (disparadores de notificación)<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="340"><!--node-id341-->3<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="342"><!--node-id343-->10<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="344"><!--node-id345-->30<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="346"><!--node-id347-->75<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="348"><!--node-id349-->150<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="350"><!--node-id351-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="352"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id353-->Disparadores que ejecutan operaciones<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="354"><!--node-id355-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="356"><!--node-id357-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="358"><!--node-id359-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="360"><!--node-id361-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="362"><!--node-id363-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="364"><!--node-id365-->✓<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="366"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id367-->Alertas TradingView / webhook<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="368"><!--node-id369-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="370"><!--node-id371-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="372"><!--node-id373-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="374"><!--node-id375-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="376"><!--node-id377-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="378"><!--node-id379-->✓<!--#--></td></tr><tr style="background: rgba(96,165,250,0.06);" data-node-hydration="380"><td colspan="7" style="padding: 0.6rem 0.9rem; color: #bfdbfe; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em;"><!--node-id381-->Investigación y validación<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="382"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id383-->Validación walk-forward y veredictos honestos<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="384"><!--node-id385-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="386"><!--node-id387-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="388"><!--node-id389-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="390"><!--node-id391-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="392"><!--node-id393-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="394"><!--node-id395-->✓<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="396"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id397-->Backtests por día<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="398"><!--node-id399-->10<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="400"><!--node-id401-->25<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="402"><!--node-id403-->100<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="404"><!--node-id405-->250<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="406"><!--node-id407-->1000<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="408"><!--node-id409-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="410"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id411-->Simulaciones Monte Carlo por día<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="412"><!--node-id413-->10<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="414"><!--node-id415-->25<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="416"><!--node-id417-->100<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="418"><!--node-id419-->250<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="420"><!--node-id421-->1000<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="422"><!--node-id423-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="424"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id425-->Profundidad walk-forward (segmentos)<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="426"><!--node-id427-->5<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="428"><!--node-id429-->6<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="430"><!--node-id431-->8<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="432"><!--node-id433-->10<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="434"><!--node-id435-->12<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="436"><!--node-id437-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="438"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id439-->Cargas de datos propios<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="440"><!--node-id441-->1<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="442"><!--node-id443-->3<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="444"><!--node-id445-->10<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="446"><!--node-id447-->20<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="448"><!--node-id449-->20<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="450"><!--node-id451-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="452"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id453-->Señal de predicción de precio por ML<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="454"><!--node-id455-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="456"><!--node-id457-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="458"><!--node-id459-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="460"><!--node-id461-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="462"><!--node-id463-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="464"><!--node-id465-->✓<!--#--></td></tr><tr style="background: rgba(96,165,250,0.06);" data-node-hydration="466"><td colspan="7" style="padding: 0.6rem 0.9rem; color: #bfdbfe; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em;"><!--node-id467-->Límites y facturación<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="468"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id469-->Volumen de trading mensual incluido<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="470"><!--node-id471-->$10k<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="472"><!--node-id473-->$25k<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="474"><!--node-id475-->$100k<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="476"><!--node-id477-->$250k<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="478"><!--node-id479-->$750k<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--text-light);" data-node-hydration="480"><!--node-id481-->Custom<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="482"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id483-->Excedente de volumen (seguir operando tras el límite)<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="484"><!--node-id485-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="486"><!--node-id487-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="488"><!--node-id489-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="490"><!--node-id491-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="492"><!--node-id493-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="494"><!--node-id495-->✓<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="496"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id497-->Prueba Pro gratis de 7 días (cuentas nuevas)<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="498"><!--node-id499-->✓<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="500"><!--node-id501-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="502"><!--node-id503-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="504"><!--node-id505-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="506"><!--node-id507-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="508"><!--node-id509-->—<!--#--></td></tr><tr style="border-top: 1px solid rgba(148,163,184,0.1);" data-node-hydration="510"><td style="padding: 0.6rem 0.9rem; color: var(--text-muted); position: sticky; left: 0; background: rgba(7,18,21,0.92);"><!--node-id511-->White-label / organizaciones<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="512"><!--node-id513-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="514"><!--node-id515-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="516"><!--node-id517-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="518"><!--node-id519-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: rgba(148,163,184,0.5);" data-node-hydration="520"><!--node-id521-->—<!--#--></td><td style="text-align: center; padding: 0.6rem 0.9rem; white-space: nowrap; color: var(--accent-green); font-weight: 700;" data-node-hydration="522"><!--node-id523-->✓<!--#--></td></tr></tbody></table></div></div><div class="legal-sections" style="margin-top: 2.6rem;"><h2 class="legal-section-title" style="margin-bottom: 1rem;"><!--node-id524-->Preguntas sobre precios<!--#--></h2><article class="glass-card legal-section-card" data-node-hydration="525"><h3 class="legal-section-title"><!--node-id526-->¿Puedo empezar gratis?<!--#--></h3><p style="margin: 0.4rem 0 0; color: var(--text-muted); line-height: 1.6;"><!--node-id527-->Sí. El plan gratuito te permite ejecutar un bot y explorar la plataforma sin tarjeta. Mejora cuando quieras.<!--#--></p></article><article class="glass-card legal-section-card" data-node-hydration="528"><h3 class="legal-section-title"><!--node-id529-->¿Puedo cambiar o cancelar mi plan?<!--#--></h3><p style="margin: 0.4rem 0 0; color: var(--text-muted); line-height: 1.6;"><!--node-id530-->Puedes mejorar, bajar de plan o cancelar en cualquier momento. Los cambios se aplican desde tu próximo ciclo de facturación.<!--#--></p></article><article class="glass-card legal-section-card" data-node-hydration="531"><h3 class="legal-section-title"><!--node-id532-->¿Qué pasa si falla un pago?<!--#--></h3><p style="margin: 0.4rem 0 0; color: var(--text-muted); line-height: 1.6;"><!--node-id533-->Mantenemos tu acceso activo durante un breve período de gracia mientras se reintenta el pago. Si no se resuelve, la cuenta pasa al plan gratuito — tus datos y bots se conservan.<!--#--></p></article><article class="glass-card legal-section-card" data-node-hydration="534"><h3 class="legal-section-title"><!--node-id535-->¿Aceptan pagos en cripto?<!--#--></h3><p style="margin: 0.4rem 0 0; color: var(--text-muted); line-height: 1.6;"><!--node-id536-->Sí. Paga con tarjeta vía Stripe o con cripto. Las suscripciones en cripto se renuevan con un nuevo pago.<!--#--></p></article></div><div style="margin-top: 2.4rem; text-align: center; display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap;"><a href="/es/register" class="btn btn-primary-custom btn-lg" data-node-hydration="537,click:1"><!--node-id538-->Crear tu cuenta<!--#--></a><a href="/es/support" class="btn btn-outline-custom btn-lg" data-node-hydration="539,click:1"><!--node-id540-->Hablar con soporte<!--#--></a></div></div></section></main><!--placeholder541--><!--placeholder542--><div style="position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 1100; display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; max-width: min(calc(100vw - 1.5rem), 22rem);" data-node-hydration="543"><!--placeholder544--><button type="button" style="display: inline-flex; align-items: center; gap: clamp(0.5rem, 2.2vw, 0.65rem); padding: clamp(0.72rem, 2.8vw, 0.85rem) clamp(1rem, 4vw, 1.25rem); border-radius: 999px; background: rgba(8, 15, 26, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: var(--text-light); font-size: clamp(0.9rem, 3vw, 1rem); font-weight: 700; cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); backdrop-filter: blur(12px);" data-node-hydration="545,click:1"><span style="display: inline-flex; align-items: center; justify-content: center; width: clamp(1.6rem, 5.8vw, 1.85rem); height: clamp(1.6rem, 5.8vw, 1.85rem); border-radius: 999px; background: rgba(0, 200, 150, 0.22); color: var(--accent-green);"><i class="fas fa-robot" style="font-size: clamp(0.82rem, 3vw, 0.95rem);"></i></span><!--node-id546-->Chatear con IA<!--#--></button></div><!--placeholder547--></div></div>
+    <div id="eq-client-root" data-eq-client-root></div>
+    <script src="/static/bootstrap_pre.js?v=wasm-a36f6b92d775a96e"></script>
+    <script type="module" src="/static/bootstrap.js?v=wasm-a36f6b92d775a96e"></script>
+</body>
+</html>

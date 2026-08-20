@@ -152,12 +152,389 @@ pub struct ScannerReport {
     pub note: Option<String>,
 }
 
+
+// ---------------------------------------------------------------------------
+// Pattern layer
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct Pivot {
+    #[serde(default)]
+    pub index: usize,
+    #[serde(default)]
+    pub price: f64,
+    /// `high` or `low`.
+    #[serde(default)]
+    pub kind: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct PatternPoint {
+    #[serde(default)]
+    pub label: String,
+    #[serde(default)]
+    pub index: usize,
+    #[serde(default)]
+    pub price: f64,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct Line {
+    #[serde(default)]
+    pub intercept: f64,
+    #[serde(default)]
+    pub slope: f64,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct VolumeBehaviour {
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub change_pct: Option<f64>,
+    #[serde(default)]
+    pub matches_textbook: bool,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct ChartPattern {
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub label: String,
+    #[serde(default)]
+    pub direction: String,
+    /// `forming`, `confirmed` or `invalidated`.
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub family: String,
+    #[serde(default)]
+    pub start_index: usize,
+    #[serde(default)]
+    pub end_index: usize,
+    #[serde(default)]
+    pub bars_span: usize,
+    #[serde(default)]
+    pub fit_error_pct: f64,
+    #[serde(default)]
+    pub symmetry_pct: f64,
+    #[serde(default)]
+    pub volume: Option<VolumeBehaviour>,
+    #[serde(default)]
+    pub points: Vec<PatternPoint>,
+    #[serde(default)]
+    pub boundary: Option<Line>,
+    #[serde(default)]
+    pub boundary_secondary: Option<Line>,
+    #[serde(default)]
+    pub entry_style: String,
+    #[serde(default)]
+    pub trigger_price: f64,
+    #[serde(default)]
+    pub invalidation_price: f64,
+    #[serde(default)]
+    pub measured_target: Option<f64>,
+    #[serde(default)]
+    pub target_reward_risk: Option<f64>,
+    #[serde(default)]
+    pub scale_invariant: bool,
+    #[serde(default)]
+    pub explanation: String,
+    #[serde(default)]
+    pub what_would_invalidate: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct CandlePattern {
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub label: String,
+    #[serde(default)]
+    pub direction: String,
+    #[serde(default)]
+    pub bars: usize,
+    #[serde(default)]
+    pub start_index: usize,
+    #[serde(default)]
+    pub end_index: usize,
+    #[serde(default)]
+    pub bars_ago: usize,
+    #[serde(default)]
+    pub context_confirms: bool,
+    #[serde(default)]
+    pub context_note: String,
+    #[serde(default)]
+    pub explanation: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct Level {
+    #[serde(default)]
+    pub price: f64,
+    /// `support`, `resistance` or `pivot`.
+    #[serde(default)]
+    pub role: String,
+    #[serde(default)]
+    pub touches: usize,
+    #[serde(default)]
+    pub half_width: f64,
+    #[serde(default)]
+    pub last_touch_index: usize,
+    #[serde(default)]
+    pub age_bars: usize,
+    #[serde(default)]
+    pub distance_range_pct: f64,
+    #[serde(default)]
+    pub strength: f64,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct Trendline {
+    #[serde(default)]
+    pub role: String,
+    #[serde(default)]
+    pub line: Line,
+    #[serde(default)]
+    pub touches: usize,
+    #[serde(default)]
+    pub start_index: usize,
+    #[serde(default)]
+    pub end_index: usize,
+    #[serde(default)]
+    pub slope_range_pct: f64,
+    #[serde(default)]
+    pub fit_pct: f64,
+    #[serde(default)]
+    pub value_at_last_bar: f64,
+    #[serde(default)]
+    pub broken: bool,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct MarketStructure {
+    #[serde(default)]
+    pub trend: String,
+    #[serde(default)]
+    pub swing_sequence: String,
+    #[serde(default)]
+    pub higher_highs: usize,
+    #[serde(default)]
+    pub higher_lows: usize,
+    #[serde(default)]
+    pub lower_highs: usize,
+    #[serde(default)]
+    pub lower_lows: usize,
+    #[serde(default)]
+    pub range_position_pct: f64,
+    #[serde(default)]
+    pub time_above_midpoint_pct: f64,
+    #[serde(default)]
+    pub volatility_ratio: f64,
+    #[serde(default)]
+    pub volatility_percentile: f64,
+    #[serde(default)]
+    pub volume_ratio: Option<f64>,
+    #[serde(default)]
+    pub participation_pct: f64,
+    #[serde(default)]
+    pub balance_score: f64,
+    #[serde(default)]
+    pub summary: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct PatternReport {
+    #[serde(default)]
+    pub bars_used: usize,
+    #[serde(default)]
+    pub price_basis: String,
+    #[serde(default)]
+    pub pivot_strength: usize,
+    #[serde(default)]
+    pub pivots: Vec<Pivot>,
+    #[serde(default)]
+    pub chart_patterns: Vec<ChartPattern>,
+    #[serde(default)]
+    pub candlesticks: Vec<CandlePattern>,
+    #[serde(default)]
+    pub levels: Vec<Level>,
+    #[serde(default)]
+    pub trendlines: Vec<Trendline>,
+    #[serde(default)]
+    pub structure: MarketStructure,
+    #[serde(default)]
+    pub caveats: Vec<String>,
+}
+
+// ---------------------------------------------------------------------------
+// Trade plan
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct Observation {
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub detail: String,
+    #[serde(default)]
+    pub direction: String,
+    #[serde(default)]
+    pub weight: f64,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct EntryPlan {
+    #[serde(default)]
+    pub style: String,
+    #[serde(default)]
+    pub trigger_price: f64,
+    #[serde(default)]
+    pub reference_price: f64,
+    #[serde(default)]
+    pub tolerance: f64,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct StopPlan {
+    #[serde(default)]
+    pub price: f64,
+    #[serde(default)]
+    pub basis: String,
+    #[serde(default)]
+    pub noise_multiple: f64,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct PlanTarget {
+    #[serde(default)]
+    pub price: f64,
+    #[serde(default)]
+    pub basis: String,
+    #[serde(default)]
+    pub reward_risk: Option<f64>,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct SizingGuide {
+    #[serde(default)]
+    pub risk_per_unit: f64,
+    #[serde(default)]
+    pub risk_per_unit_is_currency: bool,
+    #[serde(default)]
+    pub formula: String,
+    #[serde(default)]
+    pub example: Option<String>,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct PlanCheck {
+    #[serde(default)]
+    pub key: String,
+    #[serde(default)]
+    pub passed: bool,
+    #[serde(default)]
+    pub detail: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct TradePlan {
+    /// `long`, `short` or `stand_aside`.
+    #[serde(default)]
+    pub bias: String,
+    /// `thin`, `moderate` or `aligned`.
+    #[serde(default)]
+    pub conviction: String,
+    #[serde(default)]
+    pub score: f64,
+    #[serde(default)]
+    pub sources_agreeing: usize,
+    #[serde(default)]
+    pub sources_disagreeing: usize,
+    #[serde(default)]
+    pub observations: Vec<Observation>,
+    #[serde(default)]
+    pub entry: Option<EntryPlan>,
+    #[serde(default)]
+    pub stop: Option<StopPlan>,
+    #[serde(default)]
+    pub targets: Vec<PlanTarget>,
+    #[serde(default)]
+    pub reward_risk: Option<f64>,
+    #[serde(default)]
+    pub best_reward_risk: Option<f64>,
+    #[serde(default)]
+    pub sizing: Option<SizingGuide>,
+    #[serde(default)]
+    pub checks: Vec<PlanCheck>,
+    #[serde(default)]
+    pub reasoning: Vec<String>,
+    #[serde(default)]
+    pub against: Vec<String>,
+    #[serde(default)]
+    pub invalidation_summary: String,
+    #[serde(default)]
+    pub caveats: Vec<String>,
+}
+
+impl TradePlan {
+    pub fn is_actionable(&self) -> bool {
+        self.bias == "long" || self.bias == "short"
+    }
+}
+
+/// One glossary entry, as `/api/chart-reader/education` returns it.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct GlossaryEntry {
+    #[serde(default)]
+    pub key: String,
+    #[serde(default)]
+    pub category: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub what_it_is: String,
+    #[serde(default)]
+    pub how_measured: String,
+    #[serde(default)]
+    pub what_it_is_not: String,
+    #[serde(default)]
+    pub failure_mode: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct GlossaryResponse {
+    #[serde(default)]
+    pub entries: Vec<GlossaryEntry>,
+}
+
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct AnalyzeResponse {
     #[serde(default)]
     pub reading: ChartReading,
     #[serde(default)]
     pub scanner: ScannerReport,
+    #[serde(default)]
+    pub patterns: PatternReport,
+    #[serde(default)]
+    pub plan: TradePlan,
+    /// Glossary entries for the labels used in this response, so the education
+    /// sheet opens without a network call.
+    #[serde(default)]
+    pub education: Vec<GlossaryEntry>,
     #[serde(default)]
     pub disclaimer: String,
 }
@@ -166,6 +543,12 @@ pub struct AnalyzeResponse {
 pub struct ScanResponse {
     #[serde(default)]
     pub scanner: ScannerReport,
+    #[serde(default)]
+    pub patterns: PatternReport,
+    #[serde(default)]
+    pub plan: TradePlan,
+    #[serde(default)]
+    pub education: Vec<GlossaryEntry>,
     #[serde(default)]
     pub rescaled: bool,
 }

@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <!-- Google Tag Manager (externalized so CSP can keep script-src 'self') -->
+    <script defer src="/static/gtm.js?v=wasm-a36f6b92d775a96e"></script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trade BTC on Binance — Automated Strategies | EpochalQuant</title>
+    <meta name="description" content="Automate BTC/USDT on your Binance account. Backtest it, validate it out-of-sample, paper trade it, then decide. Funds stay on Binance.">
+    <meta name="author" content="EpochalQuant Research Team">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#3fcf9b">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/EpochalQuantLogoV3(logo).svg">
+    <meta name="eq-turnstile-site-key" content="">
+    <link rel="canonical" href="https://epochalquant.cloud/en-us/trade/bitcoin/binance/">
+    <link rel="alternate" type="application/rss+xml" title="EpochalQuant Research RSS" href="/feed.xml">
+    <link rel="alternate" type="application/feed+json" title="EpochalQuant Research JSON Feed" href="/feed.json">
+    <link rel="alternate" hreflang="en-US" href="https://epochalquant.cloud/en-us/trade/bitcoin/binance/">
+    <link rel="alternate" hreflang="pt-BR" href="https://epochalquant.cloud/pt-br/trade/bitcoin/binance/">
+    <link rel="alternate" hreflang="es-ES" href="https://epochalquant.cloud/es/trade/bitcoin/binance/">
+    <link rel="alternate" hreflang="x-default" href="https://epochalquant.cloud/en-us/trade/bitcoin/binance/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="EpochalQuant Trading">
+    <meta property="og:title" content="Trade BTC on Binance — Automated Strategies | EpochalQuant">
+    <meta property="og:description" content="Automate BTC/USDT on your Binance account. Backtest it, validate it out-of-sample, paper trade it, then decide. Funds stay on Binance.">
+    <meta property="og:url" content="https://epochalquant.cloud/en-us/trade/bitcoin/binance/">
+    <meta property="og:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta property="og:image:alt" content="Trade BTC on Binance — Automated Strategies | EpochalQuant">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Trade BTC on Binance — Automated Strategies | EpochalQuant">
+    <meta name="twitter:description" content="Automate BTC/USDT on your Binance account. Backtest it, validate it out-of-sample, paper trade it, then decide. Funds stay on Binance.">
+    <meta name="twitter:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta name="twitter:image:alt" content="Trade BTC on Binance — Automated Strategies | EpochalQuant">
+    <meta name="eq-asset-version" content="wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/epochalquant_frontend.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preload" as="fetch" type="application/wasm" href="/epochalquant_frontend_bg.wasm?v=wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/static/bootstrap.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preconnect" href="https://api.binance.com" crossorigin>
+    <link rel="dns-prefetch" href="https://api.binance.com">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "about": [
+    {
+      "@type": "Thing",
+      "alternateName": "BTC",
+      "name": "Bitcoin (BTC)"
+    },
+    {
+      "@type": "Organization",
+      "name": "Binance",
+      "url": "https://www.binance.com/en/support/faq/360002502072"
+    }
+  ],
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "item": "https://epochalquant.cloud/en-us/trade/",
+        "name": "Trade",
+        "position": 1
+      },
+      {
+        "@type": "ListItem",
+        "item": "https://epochalquant.cloud/en-us/trade/bitcoin/",
+        "name": "BTC",
+        "position": 2
+      },
+      {
+        "@type": "ListItem",
+        "item": "https://epochalquant.cloud/en-us/trade/bitcoin/binance/",
+        "name": "BTC on Binance",
+        "position": 3
+      }
+    ]
+  },
+  "description": "Automate BTC/USDT on your Binance account. Backtest it, validate it out-of-sample, paper trade it, then decide. Funds stay on Binance.",
+  "inLanguage": "en-US",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "EpochalQuant Trading",
+    "url": "https://epochalquant.cloud/"
+  },
+  "mainEntity": {
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, if Binance lists the market in your region. EpochalQuant places orders through the Binance trading API using a trade-only API key you control. On Binance the supported markets are: Spot. Order size is expressed in: Base asset quantity."
+        },
+        "name": "Can I automate BTC trading on Binance?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Create the key with trading permission only and leave withdrawals disabled. Binance issues these fields: API Key, Secret Key. Credentials are stored encrypted and are only decrypted to sign a request. Never share a wallet seed phrase or private key with any trading platform, including this one."
+        },
+        "name": "Is it safe to connect my Binance account to trade BTC?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The rejection is read back from Binance and recorded as a rejection rather than assumed to be a fill, so your trade history and analytics do not count failed orders as executed ones."
+        },
+        "name": "What happens if Binance rejects a BTC order?"
+      }
+    ]
+  },
+  "name": "Trade BTC on Binance — Automated Strategies | EpochalQuant",
+  "url": "https://epochalquant.cloud/en-us/trade/bitcoin/binance/"
+}
+    </script>
+    <style>
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #030712 !important;
+}
+
+body {
+  color: #edf7f4;
+}
+
+#eq-cookie-banner:not(.eq-cookie-ready) {
+  display: none !important;
+}
+
+/* The SSR root is painted before the WASM client tree mounts, then hidden
+   once the client root has children. Suppress animations and transitions
+   inside it so the SSR shows the final state without animating — otherwise
+   the same animations would replay when the client tree mounts. */
+[data-eq-ssr-root],
+[data-eq-ssr-root] *,
+[data-eq-ssr-root] *::before,
+[data-eq-ssr-root] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Hard guarantee that the SSR snapshot and the live client tree are never on
+   screen at the same time. `bootstrap.js` hides the SSR root as soon as the
+   client root has children; this is the CSS backstop for when that script is
+   blocked, errors, or runs late. Without it a slow hydration paints the whole
+   page twice — including two `position: fixed` navbars stacked on top of each
+   other, which reads as the nav text overlapping the logo.
+
+   The `:not([data-eq-boot-failed])` guard matters: a client tree that gains a
+   child but then fails to render anything usable would otherwise hide the SSR
+   shell and leave a blank page with no way back. bootstrap.js sets that
+   attribute on its failure path (and also empties #eq-client-root), so either
+   condition alone restores the fallback. The anti-double-paint protection is
+   fully retained for the healthy case. */
+body:not([data-eq-boot-failed]):has(#eq-client-root > *) [data-eq-ssr-root] {
+  display: none !important;
+}
+
+/* Critical navbar layout — guarantees the fixed-top horizontal bar paints
+   correctly even before bootstrap.css applies, preventing the unstyled
+   vertical-list flash on heavy routes (e.g. /arbitrage). Mirrors bootstrap's
+   .navbar / .navbar-expand-lg so there is zero visual change once the external
+   stylesheets load. Kept in sync with the inline block in frontend/index.html. */
+#mainNav {
+  position: fixed;
+  /* `--eq-banner-h` is injected by the site banner while a strip is on screen.
+     This MUST read the variable rather than hardcode 0: an `#id` selector beats
+     the `.navbar.fixed-top` rule the banner ships, so a hardcoded `top: 0` here
+     pinned the navbar over the strip and the banner was never visible. */
+  top: var(--eq-banner-h, 0px);
+  right: 0;
+  left: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+}
+#mainNav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 auto;
+  /* The brand keeps its intrinsic width; the nav side absorbs the squeeze. Without
+     these the two flex children both refuse to shrink (everything inside is
+     `white-space: nowrap`) and the nav list runs back over the logo. */
+  column-gap: 1rem;
+  min-width: 0;
+}
+#mainNav .navbar-brand {
+  flex: 0 0 auto;
+}
+#mainNav .navbar-collapse {
+  min-width: 0;
+}
+#mainNav .navbar-nav {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+#mainNav .nav-item { list-style: none; }
+/* Horizontal nav only above 1200px. Below that a logged-in user's 8+ links plus the
+   account menu cannot fit on one row, so they used to overflow and paint ON TOP of the
+   account menu. At <1200 the whole thing collapses to the hamburger (clean vertical
+   list); at >=1200 the three zones below are bounded so nothing can overlap. */
+@media (min-width: 1200px) {
+  #mainNav,
+  #mainNav .container { flex-wrap: nowrap; }
+  #mainNav .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-items: center;
+    min-width: 0;
+  }
+  #mainNav .navbar-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  /* Links are the only zone allowed to shrink/scroll; the More menu and the account
+     actions keep their intrinsic width and sit AFTER the links, so an overlong link row
+     scrolls within itself instead of spilling over the account menu. */
+  #mainNav .nav-primary { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+  #mainNav .nav-secondary,
+  #mainNav .nav-actions { flex: 0 0 auto; }
+  #mainNav .navbar-toggler { display: none; }
+}
+@media (max-width: 1199.98px) {
+  #mainNav .navbar-collapse:not(.show) { display: none; }
+}
+</style>
+    <link rel="stylesheet" href="/css/bootstrap.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/font-awesome.min.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/style.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/responsive.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/landing.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/eq-system.css?v=wasm-a36f6b92d775a96e">
+    <style>
+:root {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  padding-left: var(--mobile-safe-left);
+  padding-right: var(--mobile-safe-right);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.app-root,
+.dashboard-page,
+.main-content {
+  min-width: 0;
+}
+
+.app-root {
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+#eq-cookie-banner {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition: opacity 360ms ease, transform 360ms ease;
+  will-change: opacity, transform;
+}
+
+#eq-cookie-banner.eq-cookie-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: eq-cookie-enter 360ms ease both;
+}
+
+@keyframes eq-cookie-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dashboard-page .main-content {
+  padding-bottom: calc(1.5rem + var(--mobile-safe-bottom));
+}
+
+@media (max-width: 991px) {
+  .navbar {
+    padding-top: calc(0.45rem + var(--mobile-safe-top));
+    padding-bottom: 0.45rem;
+  }
+
+  .navbar-compact .container {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: max(0.75rem, var(--mobile-safe-left));
+    padding-right: max(0.75rem, var(--mobile-safe-right));
+  }
+
+  .navbar-compact .navbar-brand {
+    min-width: 0;
+    max-width: calc(100% - 3.25rem);
+    font-size: 1.05rem;
+    gap: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .navbar-compact .navbar-brand i {
+    font-size: 1rem;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-brand span {
+    margin-left: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-compact .navbar-toggler {
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-left: auto;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-collapse {
+    flex-basis: 100%;
+    max-height: calc(100dvh - 4.35rem - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+    overflow-y: auto;
+    margin-top: 0.45rem;
+    padding: 0.55rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .navbar-compact .navbar-collapse:not(.show) {
+    display: none;
+  }
+
+  .navbar-compact .navbar-collapse.show {
+    display: flex;
+  }
+
+  .navbar-compact .nav-primary,
+  .navbar-compact .nav-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem !important;
+  }
+
+  .navbar-compact .nav-secondary {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar-compact .nav-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-left: 0;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    min-height: 2.35rem;
+    padding: 0.48rem 0.55rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .navbar-compact .nav-more-toggle {
+    justify-content: center;
+  }
+
+  .navbar-compact .nav-more-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .nav-more-panel {
+    min-width: 0;
+  }
+
+  .language-switch,
+  .language-select {
+    width: 100%;
+  }
+
+  .language-switch {
+    grid-column: 1 / -1;
+    min-height: 2.35rem;
+    padding: 0.25rem 0.45rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+  }
+
+  .language-select {
+    min-width: 0;
+    padding: 0.32rem 0.45rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-compact .navbar-brand {
+    font-size: 0.98rem;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    font-size: 0.72rem;
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-page .container {
+    width: min(100%, 100vw - 1rem - var(--mobile-safe-left) - var(--mobile-safe-right));
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-page .auth-form {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page .auth-form {
+    padding: 1.15rem;
+    border-radius: 18px;
+  }
+
+  .dashboard-page .auth-form.auth-form-register {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.15rem 0.95rem;
+  }
+
+  .dashboard-page .form-input,
+  .dashboard-page .btn,
+  .dashboard-page select.form-input {
+    min-height: 2.75rem;
+  }
+}
+</style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJ6DC968"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <noscript>This application requires JavaScript to run.</noscript>
+    <div id="main" data-eq-ssr-root><div class="app-root" data-node-hydration="4"><a class="eq-skip-link" href="#eq-main"><!--node-id5-->Skip to content<!--#--></a><!--placeholder6--><nav class="navbar navbar-expand-xl fixed-top navbar-compact" id="mainNav" aria-label="Main" data-node-hydration="7"><div class="container"><a href="/en-us" class="navbar-brand" data-node-hydration="8,click:1"><img src="/images/EpochalQuantLogoV3(nobg).svg" alt="EpochalQuant" style="height: 1.5rem; width: auto; flex: 0 0 auto; display: inline-block; vertical-align: middle;" data-node-hydration="9"/><span data-node-hydration="10"><!--node-id11-->EpochalQuant<!--#--></span></a><button class="navbar-toggler" data-node-hydration="12,click:1"><svg class="eq-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="13"><!--placeholder14--><line x1="4" y1="7" x2="20" y2="7" data-node-hydration="15"></line><line x1="4" y1="12" x2="20" y2="12" data-node-hydration="16"></line><line x1="4" y1="17" x2="20" y2="17" data-node-hydration="17"></line></svg></button><div class="collapse navbar-collapse " id="navbarNav" data-node-hydration="18"><ul class="navbar-nav nav-primary"><li class="nav-item" data-node-hydration="19"><a href="/en-us" class="nav-link" data-node-hydration="20,click:1"><!--node-id21-->Home<!--#--></a></li><li class="nav-item" data-node-hydration="22"><a href="/en-us/blog" class="nav-link" data-node-hydration="23,click:1"><!--node-id24-->Blog<!--#--></a></li><li class="nav-item" data-node-hydration="25"><a href="/en-us/news" class="nav-link" style="position: relative;" data-node-hydration="26,click:1"><!--node-id27-->News<!--#--><!--placeholder28--></a></li><li class="nav-item"><!--placeholder29--></li><li class="nav-item"><!--placeholder30--></li><li class="nav-item"><!--placeholder31--></li><li class="nav-item"><!--placeholder32--></li><li class="nav-item"><!--placeholder33--></li></ul><ul class="navbar-nav nav-secondary"><li class="nav-item nav-panel-item"><a href="/en-us/login" class="nav-link" data-node-hydration="34,click:1"><!--node-id35-->Dashboard<!--#--></a></li><li class="nav-item nav-more"><details class="nav-more-menu"><summary class="nav-link nav-more-toggle"><!--node-id36-->More<!--#--></summary><div class="nav-more-panel"><a href="/en-us/beginner-guide" class="nav-link" data-node-hydration="37,click:1"><!--node-id38-->Beginner guide<!--#--></a><a href="/en-us/backtest" class="nav-link" data-node-hydration="39,click:1"><!--node-id40-->Backtest<!--#--></a><a href="/en-us/broker-api-guide" class="nav-link" data-node-hydration="41,click:1"><!--node-id42-->Broker setup<!--#--></a><a href="/en-us/bot-json-guide" class="nav-link" data-node-hydration="43,click:1"><!--node-id44-->Bot JSON guide<!--#--></a><a href="/en-us/download" class="nav-link" data-node-hydration="45,click:1"><!--node-id46-->Download app<!--#--></a><a href="/en-us/pricing" class="nav-link" data-node-hydration="47,click:1"><!--node-id48-->Pricing<!--#--></a><a href="/en-us/register" class="nav-link" data-node-hydration="49,click:1"><!--node-id50-->Register<!--#--></a><a href="/en-us/freebies" class="nav-link" data-node-hydration="51,click:1"><!--node-id52-->Guides<!--#--></a><a href="/en-us/affiliate" class="nav-link" data-node-hydration="53,click:1"><!--node-id54-->Affiliates<!--#--></a><a href="/en-us/reseller" class="nav-link" data-node-hydration="55,click:1"><!--node-id56-->Resellers<!--#--></a><a href="/en-us/business" class="nav-link" data-node-hydration="57,click:1"><!--node-id58-->Business<!--#--></a><a href="/en-us/support" class="nav-link" data-node-hydration="59,click:1"><!--node-id60-->Support<!--#--></a><a href="/en-us/profile" class="nav-link" data-node-hydration="61,click:1"><!--node-id62-->Profile<!--#--></a></div></details></li></ul><div class="nav-actions"><a href="/en-us/login" class="btn btn-outline-custom" data-node-hydration="63,click:1"><!--node-id64-->Login<!--#--></a><a href="/en-us/register" class="btn btn-primary-custom nav-cta" data-node-hydration="65,click:1"><!--node-id66-->Build a bot free<!--#--></a><div class="language-switch"><svg class="eq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="67"><!--placeholder68--><circle cx="12" cy="12" r="9" data-node-hydration="69"></circle><line x1="3" y1="12" x2="21" y2="12" data-node-hydration="70"></line><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18z" data-node-hydration="71"></path></svg><label class="sr-only" for="language-select"><!--node-id72-->Language<!--#--></label><select class="language-select" id="language-select" value="en-us" data-node-hydration="73,change:1"><option value="en-us" selected=true data-node-hydration="74"><!--node-id75-->English<!--#--></option><option value="pt-br" data-node-hydration="76"><!--node-id77-->Português (BR)<!--#--></option><option value="es" data-node-hydration="78"><!--node-id79-->Español<!--#--></option></select></div></div></div></div></nav><!--placeholder80--><main id="eq-main" tabindex="-1"><style data-node-hydration="81"><!--node-id82-->
+    .eq-seo-shell { position: relative; overflow: hidden; padding: 6.5rem 0 5rem; }
+    .eq-seo-inner { position: relative; z-index: 1; max-width: 1080px; }
+    .eq-seo-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: var(--accent-green-light); background: rgba(0,182,133,.12); border: 1px solid rgba(0,182,133,.3); padding: .35rem .8rem; border-radius: 999px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .75rem; }
+    .eq-seo-h1 { color: var(--text-light); font-weight: 800; font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: 1.06; margin: 1rem 0 .85rem; }
+    .eq-seo-lede { color: var(--text-muted); font-size: 1.08rem; line-height: 1.7; max-width: 60rem; }
+    .eq-seo-h2 { color: var(--text-light); font-weight: 700; font-size: clamp(1.4rem, 2.2vw, 1.85rem); margin: 2.75rem 0 .9rem; }
+    .eq-seo-p { color: var(--text-muted); line-height: 1.75; max-width: 60rem; }
+    .eq-seo-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; margin-top: 1.35rem; }
+    .eq-seo-fact { background: rgba(255,255,255,.03); border: 1px solid var(--glass-border); border-radius: 12px; padding: .8rem .95rem; }
+    .eq-seo-fact dt { color: rgba(255,255,255,.55); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; margin: 0; }
+    .eq-seo-fact dd { color: var(--text-light); margin: .35rem 0 0; font-weight: 600; line-height: 1.45; }
+    .eq-seo-fact a { color: var(--accent-green-light); text-decoration: none; }
+    .eq-seo-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+    .eq-seo-chip { display: inline-flex; align-items: center; gap: .4rem; color: var(--text-light); background: rgba(255,255,255,.04); border: 1px solid var(--glass-border); border-radius: 999px; padding: .42rem .85rem; font-size: .85rem; font-weight: 600; text-decoration: none; transition: border-color .15s ease, color .15s ease; }
+    .eq-seo-chip:hover { color: var(--accent-green-light); border-color: rgba(0,182,133,.45); }
+    .eq-seo-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.6rem; }
+    .eq-seo-pillar h3 { color: var(--text-light); font-size: 1.02rem; font-weight: 700; margin: 0 0 .4rem; }
+    .eq-seo-pillar p { color: var(--text-muted); line-height: 1.65; margin: 0; font-size: .95rem; }
+    .eq-seo-steps { color: var(--text-muted); line-height: 1.8; max-width: 60rem; padding-left: 1.15rem; }
+    .eq-seo-steps li { margin-bottom: .5rem; }
+    .eq-seo-verdicts { list-style: none; padding: 0; margin: 1.1rem 0 0; display: grid; gap: .7rem; }
+    .eq-seo-verdicts li { color: var(--text-muted); line-height: 1.7; background: rgba(255,255,255,.025); border: 1px solid var(--glass-border); border-left: 3px solid rgba(0,182,133,.5); border-radius: 10px; padding: .8rem 1rem; }
+    .eq-seo-faq { border: 1px solid var(--glass-border); border-radius: 12px; padding: .85rem 1rem; margin-bottom: .7rem; background: rgba(255,255,255,.02); }
+    .eq-seo-faq summary { color: var(--text-light); font-weight: 700; cursor: pointer; }
+    .eq-seo-faq p { color: var(--text-muted); line-height: 1.7; margin: .65rem 0 0; }
+    .eq-seo-cta { display: flex; gap: .8rem; flex-wrap: wrap; margin: 1.8rem 0 0; }
+    .eq-seo-note { color: rgba(255,255,255,.55); font-size: .86rem; line-height: 1.65; margin-top: 2.5rem; border-top: 1px solid var(--glass-border); padding-top: 1.1rem; max-width: 60rem; }
+    .eq-seo-table { width: 100%; border-collapse: collapse; margin-top: 1.3rem; }
+    .eq-seo-table th, .eq-seo-table td { text-align: left; padding: .75rem .85rem; border-bottom: 1px solid var(--glass-border); vertical-align: top; line-height: 1.6; }
+    .eq-seo-table th { color: var(--text-light); font-weight: 700; font-size: .9rem; }
+    .eq-seo-table td { color: var(--text-muted); font-size: .93rem; }
+    .eq-seo-table td:first-child { color: var(--text-light); font-weight: 600; }
+<!--#--></style><section class="gradient-bg eq-seo-shell" data-node-hydration="83"><div class="legal-bg-orb legal-bg-orb-left"></div><div class="legal-bg-orb legal-bg-orb-right"></div><div class="container eq-seo-inner"><span class="eq-seo-eyebrow"><!--node-id84-->Automated crypto trading<!--#--></span><h1 class="eq-seo-h1"><!--node-id85-->Trade BTC on Binance<!--#--></h1><p class="eq-seo-lede"><!--node-id86-->Automate a Bitcoin (BTC) strategy on your Binance account. Backtest it, run it in paper mode, then decide whether it earns real capital.<!--#--></p><div class="eq-seo-pillars" data-node-hydration="87"><div class="eq-seo-pillar"><h3><!--node-id88-->Test before you risk<!--#--></h3><p><!--node-id89-->Backtest and paper trade every configuration first. Walk-forward validation is on every plan, including free.<!--#--></p></div><div class="eq-seo-pillar"><h3><!--node-id90-->Keep custody<!--#--></h3><p><!--node-id91-->Your coins never leave your exchange account. Connect a trade-only API key with withdrawals disabled.<!--#--></p></div><div class="eq-seo-pillar"><h3><!--node-id92-->Control risk<!--#--></h3><p><!--node-id93-->Position caps, drawdown breakers, stop-losses and a paper-first default before anything touches live capital.<!--#--></p></div></div><h2 class="eq-seo-h2" data-node-hydration="94"><!--node-id95-->BTC on Binance<!--#--></h2><dl class="eq-seo-facts" data-node-hydration="96"><div class="eq-seo-fact" data-node-hydration="97"><dt><!--node-id98-->Typical symbol<!--#--></dt><dd><!--node-id99-->BTC/USDT<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="100"><dt><!--node-id101-->Markets supported<!--#--></dt><dd><!--node-id102-->Spot<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="103"><dt><!--node-id104-->Credentials required<!--#--></dt><dd><!--node-id105-->API Key · Secret Key<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="106"><dt><!--node-id107-->Order size unit<!--#--></dt><dd><!--node-id108-->Base asset quantity<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="109"><dt><!--node-id110-->Asset class<!--#--></dt><dd><!--node-id111-->Proof-of-work store of value<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="112"><dt><!--node-id113-->Official API docs<!--#--></dt><dd><a href="https://www.binance.com/en/support/faq/360002502072" rel="nofollow noopener" target="_blank" data-node-hydration="114"><!--node-id115-->Binance<!--#--></a></dd></div></dl><p class="eq-seo-p" style="margin-top: 1.1rem;" data-node-hydration="116"><!--node-id117-->A high-volume venue with broad listings and deep books on the majors. Good default liquidity for spot strategies.<!--#--></p><h2 class="eq-seo-h2" data-node-hydration="118"><!--node-id119-->How to automate BTC step by step<!--#--></h2><ol class="eq-seo-steps" data-node-hydration="120"><li><!--node-id121-->Create a Binance API key with trading enabled and withdrawals disabled, then add it to your encrypted EpochalQuant vault.<!--#--></li><li><!--node-id122-->Pick the BTC/USDT market and configure a strategy — grid, breakout, funding fade or your own indicator rules.<!--#--></li><li><!--node-id123-->Backtest it, then run rolling walk-forward validation. If the strategy only worked on the data it was tuned on, the verdict says so.<!--#--></li><li><!--node-id124-->Run it in paper mode against live prices. Promote it to live capital only once you have seen how it behaves — and start small.<!--#--></li></ol><h2 class="eq-seo-h2" data-node-hydration="125"><!--node-id126-->What our own research says about BTC strategies<!--#--></h2><p class="eq-seo-p" data-node-hydration="127"><!--node-id128-->We ran roughly 3.5 million backtests and published the failures alongside the one result that survived. These verdicts apply to the strategy families you can run here, and none of them is a forecast.<!--#--></p><ul class="eq-seo-verdicts" data-node-hydration="129"><li><!--node-id130-->This is the most efficiently priced corner of crypto. Spreads are tight enough that execution cost is rarely the reason a strategy fails here — the reason is that the inefficiency you found was noise. Expect walk-forward to be harsh, and treat it as the feature rather than the bug.<!--#--></li><!--placeholder131--><li><!--node-id132-->Price-indicator strategies — no configuration we tested survived rolling multi-fold walk-forward validation. Single flattering backtests are exactly what walk-forward is there to catch.<!--#--></li><li><!--node-id133-->Drawdown Shield — a trend filter plus volatility targeting cut maximum drawdown by roughly 35-40% in backtests. It is a risk tool, it is backtest-only today, and it is not an alpha claim.<!--#--></li></ul><p class="eq-seo-p" style="margin-top: .9rem;" data-node-hydration="134"><!--node-id135-->Grid, Donchian breakout and market making were tested too. See every verdict, including the ones that failed.<!--#--> <a href="/en-us/trade" style="color: var(--accent-green-light); text-decoration: none; font-weight: 600;" data-node-hydration="136,click:1"><!--node-id137-->Browse all markets<!--#--></a></p><h2 class="eq-seo-h2" data-node-hydration="138"><!--node-id139-->BTC: common questions<!--#--></h2><details class="eq-seo-faq" data-node-hydration="140"><summary><!--node-id141-->Can I automate BTC trading on Binance?<!--#--></summary><p><!--node-id142-->Yes, if Binance lists the market in your region. EpochalQuant places orders through the Binance trading API using a trade-only API key you control. On Binance the supported markets are: Spot. Order size is expressed in: Base asset quantity.<!--#--></p></details><details class="eq-seo-faq" data-node-hydration="143"><summary><!--node-id144-->Is it safe to connect my Binance account to trade BTC?<!--#--></summary><p><!--node-id145-->Create the key with trading permission only and leave withdrawals disabled. Binance issues these fields: API Key, Secret Key. Credentials are stored encrypted and are only decrypted to sign a request. Never share a wallet seed phrase or private key with any trading platform, including this one.<!--#--></p></details><details class="eq-seo-faq" data-node-hydration="146"><summary><!--node-id147-->What happens if Binance rejects a BTC order?<!--#--></summary><p><!--node-id148-->The rejection is read back from Binance and recorded as a rejection rather than assumed to be a fill, so your trade history and analytics do not count failed orders as executed ones.<!--#--></p></details><h2 class="eq-seo-h2" data-node-hydration="149"><!--node-id150-->Related pages<!--#--></h2><div class="eq-seo-chips" data-node-hydration="151"><a href="/en-us/trade/bitcoin" class="eq-seo-chip" data-node-hydration="152,click:1"><!--node-id153-->BTC<!--#--></a><a href="/en-us/trade-on/binance" class="eq-seo-chip" data-node-hydration="154,click:1"><!--node-id155-->Binance<!--#--></a><a href="/en-us/trade/bitcoin/coinbase" class="eq-seo-chip" data-node-hydration="156,click:1"><!--node-id157-->BTC · Coinbase Advanced<!--#--></a><a href="/en-us/trade/bitcoin/kraken" class="eq-seo-chip" data-node-hydration="158,click:1"><!--node-id159-->BTC · Kraken<!--#--></a><a href="/en-us/trade/bitcoin/bybit" class="eq-seo-chip" data-node-hydration="160,click:1"><!--node-id161-->BTC · Bybit<!--#--></a><a href="/en-us/trade/bitcoin/okx" class="eq-seo-chip" data-node-hydration="162,click:1"><!--node-id163-->BTC · OKX<!--#--></a><a href="/en-us/trade/bitcoin/bitget" class="eq-seo-chip" data-node-hydration="164,click:1"><!--node-id165-->BTC · Bitget<!--#--></a><a href="/en-us/trade/bitcoin/kucoin" class="eq-seo-chip" data-node-hydration="166,click:1"><!--node-id167-->BTC · KuCoin<!--#--></a><a href="/en-us/trade/bitcoin/mexc" class="eq-seo-chip" data-node-hydration="168,click:1"><!--node-id169-->BTC · MEXC<!--#--></a></div><div class="eq-seo-cta" data-node-hydration="170"><a href="/en-us/register" class="btn btn-primary" data-node-hydration="171,click:1"><!--node-id172-->Start building a strategy<!--#--></a><a href="/en-us/broker-api-guide" class="btn btn-outline-custom" data-node-hydration="173,click:1"><!--node-id174-->API key setup guide<!--#--></a><a href="/en-us/pricing" class="btn btn-outline-custom" data-node-hydration="175,click:1"><!--node-id176-->See pricing<!--#--></a></div><p class="eq-seo-note" data-node-hydration="177"><!--node-id178-->EpochalQuant is trading software, not financial advice, and we do not promise returns. Backtests are hypothetical and past performance does not predict future results. Market availability, order types, API permissions and listings depend on your exchange and jurisdiction and change without notice.<!--#--></p></div></section></main><!--placeholder179--><!--placeholder180--><div style="position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 1100; display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; max-width: min(calc(100vw - 1.5rem), 22rem);" data-node-hydration="181"><!--placeholder182--><button type="button" style="display: inline-flex; align-items: center; gap: clamp(0.5rem, 2.2vw, 0.65rem); padding: clamp(0.72rem, 2.8vw, 0.85rem) clamp(1rem, 4vw, 1.25rem); border-radius: 999px; background: rgba(8, 15, 26, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: var(--text-light); font-size: clamp(0.9rem, 3vw, 1rem); font-weight: 700; cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); backdrop-filter: blur(12px);" data-node-hydration="183,click:1"><span style="display: inline-flex; align-items: center; justify-content: center; width: clamp(1.6rem, 5.8vw, 1.85rem); height: clamp(1.6rem, 5.8vw, 1.85rem); border-radius: 999px; background: rgba(0, 200, 150, 0.22); color: var(--accent-green);"><i class="fas fa-robot" style="font-size: clamp(0.82rem, 3vw, 0.95rem);"></i></span><!--node-id184-->Chat with AI<!--#--></button></div><!--placeholder185--></div></div>
+    <div id="eq-client-root" data-eq-client-root></div>
+    <script src="/static/bootstrap_pre.js?v=wasm-a36f6b92d775a96e"></script>
+    <script type="module" src="/static/bootstrap.js?v=wasm-a36f6b92d775a96e"></script>
+</body>
+</html>

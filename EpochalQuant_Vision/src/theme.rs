@@ -211,4 +211,97 @@ th { color: var(--muted); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation: none; }
 }
+
+/* --- Analytics catalogue ------------------------------------------------ */
+
+.tool-grid { display: flex; flex-direction: column; gap: 0.4rem; }
+.tool {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  background: var(--surface-2);
+}
+.tool-label { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.6rem 0; }
+.chip {
+  min-height: 38px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* --- Plan checks -------------------------------------------------------- */
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--line);
+}
+.check .pill { flex: 0 0 auto; }
+
+/* --- Tappable glossary terms -------------------------------------------
+
+   Underlined rather than coloured: the accent colour already means "action"
+   in the tab bar and on the primary button, and a third meaning for it would
+   make none of them legible. The question mark is what says "this explains
+   itself", and it is inside the tap target rather than beside it so a thumb
+   cannot miss.                                                            */
+
+.explain {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.explain-mark {
+  display: inline-block;
+  margin-left: 0.3rem;
+  width: 1rem;
+  height: 1rem;
+  line-height: 1rem;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  font-weight: 800;
+  background: var(--surface-2);
+  color: var(--muted);
+  vertical-align: 1px;
+}
+
+/* --- Explanation sheet -------------------------------------------------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 8, 15, 0.72);
+  z-index: 20;
+}
+.sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 21;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px)) 1rem;
+}
+.sheet h3 { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
 "#;

@@ -19,6 +19,7 @@ matter while you're still on a single VPS.
 | Container limits | [`dokploy/`](dokploy/) | `cpus:` / `mem_limit:` per service |
 | Edge rate limiting | [`dokploy/backend.compose.yml`](dokploy/backend.compose.yml) | Traefik per-IP limiter |
 | App rate limiting | [`EpochalQuant_Frontend/backend/src/main.rs`](EpochalQuant_Frontend/backend/src/main.rs) | Governor on `/api/auth/*` etc. |
+| Bandwidth accounting | [`scripts/vps_bandwidth_report.sh`](../scripts/vps_bandwidth_report.sh) | Public NIC separate from Docker bridge traffic |
 
 ## First-time setup on a fresh VPS
 
@@ -65,6 +66,40 @@ deployment. If any of them are "I don't know," fix that first.
    under normal load.
 5. **Does the stack recover from a spike?** Run `loadtest/spike.js`,
    check that p95 returns to baseline within 30s after the spike ends.
+
+## Bandwidth budget
+
+Use the public NIC—not `docker stats`—to decide whether the VPS transfer
+allowance is at risk. Container Net I/O includes traffic over Docker's private
+bridge, which is why Valkey and Cassandra can look huge despite not receiving
+internet traffic.
+
+```bash
+sudo apt-get install -y vnstat   # once; retains daily/monthly interface history
+sudo ./scripts/vps_bandwidth_report.sh
+```
+
+Normal production deploys intentionally leave all forward-market research off:
+
+| Workload | Profile / setting | Default |
+| --- | --- | --- |
+| Binance/Bybit full tick L2 | `l2-research` | off |
+| OI + all-market liquidations | `research-oi` | off |
+| Deribit options snapshots | `research-options` | off |
+| Stablecoin multi-venue scanner | `STABLECOIN_SCREENER_ENABLED` | off |
+
+Enable one workload only for a deliberate capture window, then stop it again.
+For example: `COMPOSE_PROFILES=l2-research docker compose -f docker-compose.dokploy.yml up -d`.
+The L2 sample interval only reduces local writes; reducing its public ingress
+requires fewer symbols or stopping the collector.
+
+The Compose default reuses locally present images (`pull_policy: missing`). For
+a planned release, set `EPOCHALQUANT_IMAGE_PULL_POLICY=always` for that one
+deployment, preferably with immutable image tags; reset it to `missing`
+afterward. This prevents routine reconciliations from downloading updated
+`:latest` layers unexpectedly. The backend also never seeds historical market
+data during startup; use `EPOCHALQUANT_SEED_PAST_DATA=1` only for a one-off,
+operator-approved bootstrap.
 
 ## Defense layers (already in place)
 

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <!-- Google Tag Manager (externalized so CSP can keep script-src 'self') -->
+    <script defer src="/static/gtm.js?v=wasm-a36f6b92d775a96e"></script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Is Overfitting in Algorithmic Trading? | EpochalQuant Research</title>
+    <meta name="description" content="How attractive historical results turn into fragile strategies—and the safeguards that expose them.">
+    <meta name="author" content="EpochalQuant Research Team">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#3fcf9b">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/EpochalQuantLogoV3(logo).svg">
+    <meta name="eq-turnstile-site-key" content="">
+    <link rel="canonical" href="https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading/">
+    <link rel="alternate" type="application/rss+xml" title="EpochalQuant Research RSS" href="/feed.xml">
+    <link rel="alternate" type="application/feed+json" title="EpochalQuant Research JSON Feed" href="/feed.json">
+    <link rel="alternate" hreflang="en-US" href="https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading/">
+    <link rel="alternate" hreflang="x-default" href="https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="EpochalQuant Trading">
+    <meta property="og:title" content="What Is Overfitting in Algorithmic Trading? | EpochalQuant Research">
+    <meta property="og:description" content="How attractive historical results turn into fragile strategies—and the safeguards that expose them.">
+    <meta property="og:url" content="https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading/">
+    <meta property="og:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta property="og:image:alt" content="What Is Overfitting in Algorithmic Trading? | EpochalQuant Research">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="What Is Overfitting in Algorithmic Trading? | EpochalQuant Research">
+    <meta name="twitter:description" content="How attractive historical results turn into fragile strategies—and the safeguards that expose them.">
+    <meta name="twitter:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta name="twitter:image:alt" content="What Is Overfitting in Algorithmic Trading? | EpochalQuant Research">
+    <meta name="eq-asset-version" content="wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/epochalquant_frontend.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preload" as="fetch" type="application/wasm" href="/epochalquant_frontend_bg.wasm?v=wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/static/bootstrap.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preconnect" href="https://api.binance.com" crossorigin>
+    <link rel="dns-prefetch" href="https://api.binance.com">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://epochalquant.cloud/#organization",
+      "@type": "Organization",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://epochalquant.cloud/images/EpochalQuantLogoV2(nobg).svg"
+      },
+      "name": "EpochalQuant Trading",
+      "url": "https://epochalquant.cloud/"
+    },
+    {
+      "@id": "https://epochalquant.cloud/#website",
+      "@type": "WebSite",
+      "name": "EpochalQuant Trading",
+      "publisher": {
+        "@id": "https://epochalquant.cloud/#organization"
+      },
+      "url": "https://epochalquant.cloud/"
+    },
+    {
+      "@id": "https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading#webpage",
+      "@type": "WebPage",
+      "breadcrumb": {
+        "@id": "https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading#breadcrumb"
+      },
+      "description": "How attractive historical results turn into fragile strategies—and the safeguards that expose them.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://epochalquant.cloud/#website"
+      },
+      "name": "What Is Overfitting in Algorithmic Trading?",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://epochalquant.cloud/images/TradingUpscaled.jpeg"
+      },
+      "url": "https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading"
+    },
+    {
+      "@id": "https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading#article",
+      "@type": "BlogPosting",
+      "author": {
+        "@id": "https://epochalquant.cloud/#organization"
+      },
+      "copyrightHolder": {
+        "@id": "https://epochalquant.cloud/#organization"
+      },
+      "dateModified": "2026-08-07",
+      "datePublished": "2026-08-07",
+      "description": "How attractive historical results turn into fragile strategies—and the safeguards that expose them.",
+      "headline": "What Is Overfitting in Algorithmic Trading?",
+      "image": "https://epochalquant.cloud/images/TradingUpscaled.jpeg",
+      "inLanguage": "en-US",
+      "isAccessibleForFree": true,
+      "keywords": "Algorithmic Trading, Overfitting",
+      "mainEntityOfPage": {
+        "@id": "https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading#webpage"
+      },
+      "publisher": {
+        "@id": "https://epochalquant.cloud/#organization"
+      },
+      "timeRequired": "PT6M",
+      "url": "https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading"
+    },
+    {
+      "@id": "https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading#breadcrumb",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "item": "https://epochalquant.cloud/en-us/",
+          "name": "Home",
+          "position": 1
+        },
+        {
+          "@type": "ListItem",
+          "item": "https://epochalquant.cloud/en-us/blog/",
+          "name": "Research",
+          "position": 2
+        },
+        {
+          "@type": "ListItem",
+          "item": "https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading",
+          "name": "What Is Overfitting in Algorithmic Trading?",
+          "position": 3
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <style>
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #030712 !important;
+}
+
+body {
+  color: #edf7f4;
+}
+
+#eq-cookie-banner:not(.eq-cookie-ready) {
+  display: none !important;
+}
+
+/* The SSR root is painted before the WASM client tree mounts, then hidden
+   once the client root has children. Suppress animations and transitions
+   inside it so the SSR shows the final state without animating — otherwise
+   the same animations would replay when the client tree mounts. */
+[data-eq-ssr-root],
+[data-eq-ssr-root] *,
+[data-eq-ssr-root] *::before,
+[data-eq-ssr-root] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Hard guarantee that the SSR snapshot and the live client tree are never on
+   screen at the same time. `bootstrap.js` hides the SSR root as soon as the
+   client root has children; this is the CSS backstop for when that script is
+   blocked, errors, or runs late. Without it a slow hydration paints the whole
+   page twice — including two `position: fixed` navbars stacked on top of each
+   other, which reads as the nav text overlapping the logo.
+
+   The `:not([data-eq-boot-failed])` guard matters: a client tree that gains a
+   child but then fails to render anything usable would otherwise hide the SSR
+   shell and leave a blank page with no way back. bootstrap.js sets that
+   attribute on its failure path (and also empties #eq-client-root), so either
+   condition alone restores the fallback. The anti-double-paint protection is
+   fully retained for the healthy case. */
+body:not([data-eq-boot-failed]):has(#eq-client-root > *) [data-eq-ssr-root] {
+  display: none !important;
+}
+
+/* Critical navbar layout — guarantees the fixed-top horizontal bar paints
+   correctly even before bootstrap.css applies, preventing the unstyled
+   vertical-list flash on heavy routes (e.g. /arbitrage). Mirrors bootstrap's
+   .navbar / .navbar-expand-lg so there is zero visual change once the external
+   stylesheets load. Kept in sync with the inline block in frontend/index.html. */
+#mainNav {
+  position: fixed;
+  /* `--eq-banner-h` is injected by the site banner while a strip is on screen.
+     This MUST read the variable rather than hardcode 0: an `#id` selector beats
+     the `.navbar.fixed-top` rule the banner ships, so a hardcoded `top: 0` here
+     pinned the navbar over the strip and the banner was never visible. */
+  top: var(--eq-banner-h, 0px);
+  right: 0;
+  left: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+}
+#mainNav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 auto;
+  /* The brand keeps its intrinsic width; the nav side absorbs the squeeze. Without
+     these the two flex children both refuse to shrink (everything inside is
+     `white-space: nowrap`) and the nav list runs back over the logo. */
+  column-gap: 1rem;
+  min-width: 0;
+}
+#mainNav .navbar-brand {
+  flex: 0 0 auto;
+}
+#mainNav .navbar-collapse {
+  min-width: 0;
+}
+#mainNav .navbar-nav {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+#mainNav .nav-item { list-style: none; }
+/* Horizontal nav only above 1200px. Below that a logged-in user's 8+ links plus the
+   account menu cannot fit on one row, so they used to overflow and paint ON TOP of the
+   account menu. At <1200 the whole thing collapses to the hamburger (clean vertical
+   list); at >=1200 the three zones below are bounded so nothing can overlap. */
+@media (min-width: 1200px) {
+  #mainNav,
+  #mainNav .container { flex-wrap: nowrap; }
+  #mainNav .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-items: center;
+    min-width: 0;
+  }
+  #mainNav .navbar-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  /* Links are the only zone allowed to shrink/scroll; the More menu and the account
+     actions keep their intrinsic width and sit AFTER the links, so an overlong link row
+     scrolls within itself instead of spilling over the account menu. */
+  #mainNav .nav-primary { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+  #mainNav .nav-secondary,
+  #mainNav .nav-actions { flex: 0 0 auto; }
+  #mainNav .navbar-toggler { display: none; }
+}
+@media (max-width: 1199.98px) {
+  #mainNav .navbar-collapse:not(.show) { display: none; }
+}
+</style>
+    <link rel="stylesheet" href="/css/bootstrap.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/font-awesome.min.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/style.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/responsive.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/landing.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/eq-system.css?v=wasm-a36f6b92d775a96e">
+    <style>
+:root {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  padding-left: var(--mobile-safe-left);
+  padding-right: var(--mobile-safe-right);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.app-root,
+.dashboard-page,
+.main-content {
+  min-width: 0;
+}
+
+.app-root {
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+#eq-cookie-banner {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition: opacity 360ms ease, transform 360ms ease;
+  will-change: opacity, transform;
+}
+
+#eq-cookie-banner.eq-cookie-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: eq-cookie-enter 360ms ease both;
+}
+
+@keyframes eq-cookie-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dashboard-page .main-content {
+  padding-bottom: calc(1.5rem + var(--mobile-safe-bottom));
+}
+
+@media (max-width: 991px) {
+  .navbar {
+    padding-top: calc(0.45rem + var(--mobile-safe-top));
+    padding-bottom: 0.45rem;
+  }
+
+  .navbar-compact .container {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: max(0.75rem, var(--mobile-safe-left));
+    padding-right: max(0.75rem, var(--mobile-safe-right));
+  }
+
+  .navbar-compact .navbar-brand {
+    min-width: 0;
+    max-width: calc(100% - 3.25rem);
+    font-size: 1.05rem;
+    gap: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .navbar-compact .navbar-brand i {
+    font-size: 1rem;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-brand span {
+    margin-left: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-compact .navbar-toggler {
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-left: auto;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-collapse {
+    flex-basis: 100%;
+    max-height: calc(100dvh - 4.35rem - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+    overflow-y: auto;
+    margin-top: 0.45rem;
+    padding: 0.55rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .navbar-compact .navbar-collapse:not(.show) {
+    display: none;
+  }
+
+  .navbar-compact .navbar-collapse.show {
+    display: flex;
+  }
+
+  .navbar-compact .nav-primary,
+  .navbar-compact .nav-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem !important;
+  }
+
+  .navbar-compact .nav-secondary {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar-compact .nav-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-left: 0;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    min-height: 2.35rem;
+    padding: 0.48rem 0.55rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .navbar-compact .nav-more-toggle {
+    justify-content: center;
+  }
+
+  .navbar-compact .nav-more-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .nav-more-panel {
+    min-width: 0;
+  }
+
+  .language-switch,
+  .language-select {
+    width: 100%;
+  }
+
+  .language-switch {
+    grid-column: 1 / -1;
+    min-height: 2.35rem;
+    padding: 0.25rem 0.45rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+  }
+
+  .language-select {
+    min-width: 0;
+    padding: 0.32rem 0.45rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-compact .navbar-brand {
+    font-size: 0.98rem;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    font-size: 0.72rem;
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-page .container {
+    width: min(100%, 100vw - 1rem - var(--mobile-safe-left) - var(--mobile-safe-right));
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-page .auth-form {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page .auth-form {
+    padding: 1.15rem;
+    border-radius: 18px;
+  }
+
+  .dashboard-page .auth-form.auth-form-register {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.15rem 0.95rem;
+  }
+
+  .dashboard-page .form-input,
+  .dashboard-page .btn,
+  .dashboard-page select.form-input {
+    min-height: 2.75rem;
+  }
+}
+</style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJ6DC968"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <noscript>This application requires JavaScript to run.</noscript>
+    <div id="main" data-eq-ssr-root><div class="app-root" data-node-hydration="4"><a class="eq-skip-link" href="#eq-main"><!--node-id5-->Skip to content<!--#--></a><!--placeholder6--><nav class="navbar navbar-expand-xl fixed-top navbar-compact" id="mainNav" aria-label="Main" data-node-hydration="7"><div class="container"><a href="/en-us" class="navbar-brand" data-node-hydration="8,click:1"><img src="/images/EpochalQuantLogoV3(nobg).svg" alt="EpochalQuant" style="height: 1.5rem; width: auto; flex: 0 0 auto; display: inline-block; vertical-align: middle;" data-node-hydration="9"/><span data-node-hydration="10"><!--node-id11-->EpochalQuant<!--#--></span></a><button class="navbar-toggler" data-node-hydration="12,click:1"><svg class="eq-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="13"><!--placeholder14--><line x1="4" y1="7" x2="20" y2="7" data-node-hydration="15"></line><line x1="4" y1="12" x2="20" y2="12" data-node-hydration="16"></line><line x1="4" y1="17" x2="20" y2="17" data-node-hydration="17"></line></svg></button><div class="collapse navbar-collapse " id="navbarNav" data-node-hydration="18"><ul class="navbar-nav nav-primary"><li class="nav-item" data-node-hydration="19"><a href="/en-us" class="nav-link" data-node-hydration="20,click:1"><!--node-id21-->Home<!--#--></a></li><li class="nav-item" data-node-hydration="22"><a href="/en-us/blog" class="nav-link" data-node-hydration="23,click:1"><!--node-id24-->Blog<!--#--></a></li><li class="nav-item" data-node-hydration="25"><a href="/en-us/news" class="nav-link" style="position: relative;" data-node-hydration="26,click:1"><!--node-id27-->News<!--#--><!--placeholder28--></a></li><li class="nav-item"><!--placeholder29--></li><li class="nav-item"><!--placeholder30--></li><li class="nav-item"><!--placeholder31--></li><li class="nav-item"><!--placeholder32--></li><li class="nav-item"><!--placeholder33--></li></ul><ul class="navbar-nav nav-secondary"><li class="nav-item nav-panel-item"><a href="/en-us/login" class="nav-link" data-node-hydration="34,click:1"><!--node-id35-->Dashboard<!--#--></a></li><li class="nav-item nav-more"><details class="nav-more-menu"><summary class="nav-link nav-more-toggle"><!--node-id36-->More<!--#--></summary><div class="nav-more-panel"><a href="/en-us/beginner-guide" class="nav-link" data-node-hydration="37,click:1"><!--node-id38-->Beginner guide<!--#--></a><a href="/en-us/backtest" class="nav-link" data-node-hydration="39,click:1"><!--node-id40-->Backtest<!--#--></a><a href="/en-us/broker-api-guide" class="nav-link" data-node-hydration="41,click:1"><!--node-id42-->Broker setup<!--#--></a><a href="/en-us/bot-json-guide" class="nav-link" data-node-hydration="43,click:1"><!--node-id44-->Bot JSON guide<!--#--></a><a href="/en-us/download" class="nav-link" data-node-hydration="45,click:1"><!--node-id46-->Download app<!--#--></a><a href="/en-us/pricing" class="nav-link" data-node-hydration="47,click:1"><!--node-id48-->Pricing<!--#--></a><a href="/en-us/register" class="nav-link" data-node-hydration="49,click:1"><!--node-id50-->Register<!--#--></a><a href="/en-us/freebies" class="nav-link" data-node-hydration="51,click:1"><!--node-id52-->Guides<!--#--></a><a href="/en-us/affiliate" class="nav-link" data-node-hydration="53,click:1"><!--node-id54-->Affiliates<!--#--></a><a href="/en-us/reseller" class="nav-link" data-node-hydration="55,click:1"><!--node-id56-->Resellers<!--#--></a><a href="/en-us/business" class="nav-link" data-node-hydration="57,click:1"><!--node-id58-->Business<!--#--></a><a href="/en-us/support" class="nav-link" data-node-hydration="59,click:1"><!--node-id60-->Support<!--#--></a><a href="/en-us/profile" class="nav-link" data-node-hydration="61,click:1"><!--node-id62-->Profile<!--#--></a></div></details></li></ul><div class="nav-actions"><a href="/en-us/login" class="btn btn-outline-custom" data-node-hydration="63,click:1"><!--node-id64-->Login<!--#--></a><a href="/en-us/register" class="btn btn-primary-custom nav-cta" data-node-hydration="65,click:1"><!--node-id66-->Build a bot free<!--#--></a><div class="language-switch"><svg class="eq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="67"><!--placeholder68--><circle cx="12" cy="12" r="9" data-node-hydration="69"></circle><line x1="3" y1="12" x2="21" y2="12" data-node-hydration="70"></line><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18z" data-node-hydration="71"></path></svg><label class="sr-only" for="language-select"><!--node-id72-->Language<!--#--></label><select class="language-select" id="language-select" value="en-us" data-node-hydration="73,change:1"><option value="en-us" selected=true data-node-hydration="74"><!--node-id75-->English<!--#--></option><option value="pt-br" data-node-hydration="76"><!--node-id77-->Português (BR)<!--#--></option><option value="es" data-node-hydration="78"><!--node-id79-->Español<!--#--></option></select></div></div></div></div></nav><!--placeholder80--><main id="eq-main" tabindex="-1"><div class="gradient-bg eq-blog-shell eq-blog-shell--read" data-node-hydration="81"><div class="container eq-blog-container"><article class="eq-blog-read" data-node-hydration="82"><header class="eq-blog-read-head"><a class="eq-blog-back" href="/en-us/blog" data-node-hydration="83"><svg class="eq-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="84"><!--placeholder85--><line x1="20" y1="12" x2="5" y2="12" data-node-hydration="86"></line><polyline points="11 6 5 12 11 18" data-node-hydration="87"></polyline></svg><!--node-id88-->Back to Blog<!--#--></a><ul class="eq-blog-tag-row" data-node-hydration="89"><li class="eq-blog-tag" data-node-hydration="90"><!--node-id91-->Algorithmic Trading<!--#--></li><li class="eq-blog-tag" data-node-hydration="92"><!--node-id93-->Overfitting<!--#--></li></ul><h1 class="eq-blog-read-title"><!--node-id94-->What Is Overfitting in Algorithmic Trading?<!--#--></h1><p class="eq-blog-read-standfirst"><!--node-id95-->How attractive historical results turn into fragile strategies—and the safeguards that expose them.<!--#--></p><div class="eq-blog-meta eq-blog-read-meta"><span class="eq-blog-meta-item">EpochalQuant Research Team</span><time class="eq-blog-meta-item" datetime="2026-08-07" data-node-hydration="96"><!--node-id97-->2026-08-07<!--#--></time><span class="eq-blog-meta-item eq-blog-meta-item--accent" data-node-hydration="98"><!--node-id99-->6 min read<!--#--></span></div></header><div class="eq-blog-read-media"><div class="eq-blog-cover eq-blog-cover--drawn" data-node-hydration="100"><svg viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-node-hydration="101"><rect class="eq-blog-cover-bar" x="18.0" y="85.1" width="10.1" height="64.9" rx="1.2" opacity="0.505" data-node-hydration="102"></rect><rect class="eq-blog-cover-bar" x="30.5" y="78.4" width="10.1" height="71.6" rx="1.2" opacity="0.552" data-node-hydration="103"></rect><rect class="eq-blog-cover-bar" x="42.9" y="67.5" width="10.1" height="82.5" rx="1.2" opacity="0.599" data-node-hydration="104"></rect><rect class="eq-blog-cover-bar" x="55.4" y="59.7" width="10.1" height="90.3" rx="1.2" opacity="0.645" data-node-hydration="105"></rect><rect class="eq-blog-cover-bar" x="67.8" y="54.0" width="10.1" height="96.0" rx="1.2" opacity="0.690" data-node-hydration="106"></rect><rect class="eq-blog-cover-bar" x="80.3" y="34.5" width="10.1" height="115.5" rx="1.2" opacity="0.730" data-node-hydration="107"></rect><rect class="eq-blog-cover-bar" x="92.7" y="40.9" width="10.1" height="109.1" rx="1.2" opacity="0.765" data-node-hydration="108"></rect><rect class="eq-blog-cover-bar" x="105.2" y="38.7" width="10.1" height="111.3" rx="1.2" opacity="0.794" data-node-hydration="109"></rect><rect class="eq-blog-cover-bar" x="117.6" y="34.8" width="10.1" height="115.2" rx="1.2" opacity="0.813" data-node-hydration="110"></rect><rect class="eq-blog-cover-bar" x="130.1" y="35.2" width="10.1" height="114.8" rx="1.2" opacity="0.824" data-node-hydration="111"></rect><rect class="eq-blog-cover-bar" x="142.5" y="30.0" width="10.1" height="120.0" rx="1.2" opacity="0.825" data-node-hydration="112"></rect><rect class="eq-blog-cover-bar" x="155.0" y="30.0" width="10.1" height="120.0" rx="1.2" opacity="0.820" data-node-hydration="113"></rect><rect class="eq-blog-cover-bar" x="167.4" y="30.0" width="10.1" height="120.0" rx="1.2" opacity="0.812" data-node-hydration="114"></rect><rect class="eq-blog-cover-bar" x="179.9" y="30.0" width="10.1" height="120.0" rx="1.2" opacity="0.796" data-node-hydration="115"></rect><rect class="eq-blog-cover-bar" x="192.3" y="39.1" width="10.1" height="110.9" rx="1.2" opacity="0.771" data-node-hydration="116"></rect><rect class="eq-blog-cover-bar" x="204.8" y="52.2" width="10.1" height="97.8" rx="1.2" opacity="0.739" data-node-hydration="117"></rect><rect class="eq-blog-cover-bar" x="217.2" y="61.1" width="10.1" height="88.9" rx="1.2" opacity="0.701" data-node-hydration="118"></rect><rect class="eq-blog-cover-bar" x="229.7" y="71.4" width="10.1" height="78.6" rx="1.2" opacity="0.659" data-node-hydration="119"></rect><rect class="eq-blog-cover-bar" x="242.1" y="79.9" width="10.1" height="70.1" rx="1.2" opacity="0.614" data-node-hydration="120"></rect><rect class="eq-blog-cover-bar" x="254.6" y="76.5" width="10.1" height="73.5" rx="1.2" opacity="0.567" data-node-hydration="121"></rect><rect class="eq-blog-cover-bar" x="267.0" y="93.4" width="10.1" height="56.6" rx="1.2" opacity="0.521" data-node-hydration="122"></rect><rect class="eq-blog-cover-bar" x="279.5" y="101.5" width="10.1" height="48.5" rx="1.2" opacity="0.477" data-node-hydration="123"></rect><rect class="eq-blog-cover-bar" x="291.9" y="104.1" width="10.1" height="45.9" rx="1.2" opacity="0.435" data-node-hydration="124"></rect><path class="eq-blog-cover-fit" d="M 23.0 90.9 L 35.5 81.9 L 47.9 72.8 L 60.4 63.8 L 72.8 55.2 L 85.3 47.3 L 97.7 40.5 L 110.2 35.1 L 122.6 31.3 L 135.1 29.2 L 147.5 29.0 L 160.0 30.1 L 172.5 31.5 L 184.9 34.7 L 197.4 39.5 L 209.8 45.7 L 222.3 53.0 L 234.7 61.2 L 247.2 69.9 L 259.6 78.9 L 272.1 87.8 L 284.5 96.5 L 297.0 104.6" data-node-hydration="125"></path><line class="eq-blog-cover-rule" x1="14" y1="150.0" x2="306.0" y2="150.0" data-node-hydration="126"></line></svg></div></div><div class="blog-content eq-blog-article" data-node-hydration="127"><p><strong>Overfitting is what happens when a trading rule learns the quirks of its historical sample instead of a repeatable market relationship.</strong></p>
+<p>It rarely looks like an obvious mistake. More often it looks like careful work: more data, more parameters, a clean equity curve, and a sensible story after the fact. The warning sign is not that a model has parameters; it is that its result depends heavily on the exact sample, seed, timeframe, or small implementation choices that produced it.</p>
+<h2>A concrete example</h2><p>One configuration in our search showed +63.2% in the development search. When tested once on locked data, it lost 42% to 49%. That gap is the practical cost of overfitting. The strategy had selected itself because it matched a past sequence unusually well, not because it had captured an enduring rule.</p>
+<h2>Common sources</h2><ul><li>Trying many parameters and reporting only the winner.</li><li>Tuning after viewing out-of-sample performance.</li><li>Ignoring fees, funding, slippage, and delisting effects.</li><li>Using a period that omits the event the strategy is designed to survive.</li><li>Claiming a regime switch without testing the switch itself out of sample.</li></ul>
+<h2>How to respond</h2><p>Pre-commit the evaluation, test across time and assets, lock the final holdout, and compare against a simple benchmark. Prefer strategies whose logic survives a modest perturbation of inputs. Most importantly, let a failed test retire an idea. A research process that can say no is more valuable than a catalog that never does.</p>
+<p><em>Research, not investment advice.</em></p><!-- expanded-2026-08 -->
+<hr><h2>Putting Overfitting Algorithmic Trading into practice</h2>
+<p>The useful question is not whether this idea sounds plausible in isolation, but whether it can survive a complete decision process. That process includes the information available at the time, the action taken, the cost of taking it, the risks carried between decisions, and the conditions that invalidate the premise. Keeping those pieces together turns a market opinion into something that can be examined, improved, or rejected.</p>
+<h2>What a serious implementation should include</h2>
+<p>A credible test starts with a written hypothesis and a precise decision rule. Define the universe, observation frequency, entry and exit timing, position-sizing rule, rebalance schedule, and failure condition before looking at the final performance curve. This prevents a familiar pattern from being quietly rewritten after the result is known.</p><p>The evaluation should separate discovery from confirmation. Use an in-sample period to develop the idea, a validation period to compare a small number of variants, and a genuinely untouched holdout for the final question. Keep a dated research log so that every tested variant, discarded idea, and change in assumptions remains visible. A holdout that influences selection is no longer a holdout.</p>
+<h2>How to evaluate the result</h2>
+<p>Report more than a headline return: include annualized return, volatility, maximum drawdown, time to recovery, turnover, exposure, losing streaks, and performance by market regime. Show how the result changes after fees, spread, slippage, funding, and conservative fill assumptions. If a small number of trades or one extreme event explains most of the result, say so plainly.</p><p>Useful robustness checks include nearby parameters, alternative data vendors, delayed execution, different asset subsets, and a second out-of-sample window. These checks do not prove that an edge will persist; they reveal which assumptions the conclusion depends on. The goal is not to find a perfect historical curve, but to understand the range of plausible outcomes.</p>
+<h2>A practical review checklist</h2>
+<ul><li>Write the hypothesis, eligible markets, timing, sizing rule, and exit conditions before reviewing the final result.</li><li>Compare with a simple, relevant benchmark and separate development, validation, and locked evaluation data.</li><li>Include fees, spread, slippage, funding, liquidity limits, and operational failures in the base case.</li><li>Review return, drawdown, recovery time, turnover, concentration, exposure, and performance across market regimes.</li><li>Define what would make you reduce risk, pause the process, or conclude that the original hypothesis no longer holds.</li></ul>
+<p><strong>Bottom line:</strong> Overfitting Algorithmic Trading is best treated as one input to a disciplined research and risk process. More detail can improve a decision, but it cannot turn uncertain evidence into a guarantee. Preserve the assumptions, test the uncomfortable scenarios, and let the size of the position reflect how much uncertainty remains.</p>
+<p><em>Research, not investment advice.</em></p><!-- expanded-2026-08-more -->
+<h2>A deeper decision framework</h2>
+<p>A useful way to deepen the analysis is to separate three questions: did the pattern exist in the historical sample, could it have been identified without hindsight, and is there a reasonable mechanism for it to persist? These are different questions. A statistically unusual result answers only part of the first one. The second requires a faithful information timeline, while the third requires an explanation grounded in behavior, incentives, liquidity, or risk transfer.</p><p>For example, if a signal appears strongest at one exact lookback, test a neighborhood around it rather than reporting only the winning value. If nearby values perform similarly, the result is less dependent on precision. If performance vanishes immediately outside the chosen value, treat the parameter as a warning sign. The same principle applies to asset selection, entry delay, rebalance frequency, and the exact start and end dates of the sample.</p><p>After publication or deployment, preserve a forecast record. Store what the strategy expected, what actually happened, and which assumptions were active at the time. This allows a later review to distinguish normal variance from a broken mechanism. A losing period is not automatically evidence of failure, but unexplained drift, rising costs, changing exposure, or a broken data relationship deserves investigation before more tuning.</p>
+<h2>Questions to revisit over time</h2>
+<p>Overfitting Algorithmic Trading should not be treated as a one-time conclusion. Revisit the original hypothesis when the market universe, venue, data source, fee schedule, leverage, or operating process changes. Ask whether the mechanism is still present, whether the risk has moved to a different part of the system, and whether a simpler alternative now achieves the same objective. Historical evidence remains useful context, but it does not exempt a live process from continuous review.</p>
+<ol><li>What assumption contributes most to the expected result?</li><li>What observation would make that assumption less credible?</li><li>Which cost, delay, or failure mode is least well measured?</li><li>What is the smallest safe experiment that could answer the next question?</li></ol>
+<p><strong>Practical takeaway:</strong> The value of a longer analysis is not more confident language; it is a clearer map of decisions, trade-offs, and uncertainty. Use the additional detail to decide what to measure next, what to limit, and what evidence would justify changing course.</p>
+</div></article><section class="eq-blog-related" aria-labelledby="eq-blog-related-title" data-node-hydration="128"><h2 id="eq-blog-related-title" class="eq-blog-section-title"><!--node-id129-->From the research floor<!--#--></h2><div class="eq-blog-related-grid"><article class="eq-blog-post-card" data-node-hydration="130"><div class="eq-blog-cover eq-blog-cover--drawn" data-node-hydration="131"><svg viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-node-hydration="132"><rect class="eq-blog-cover-bar" x="17.0" y="16.0" width="140.0" height="9.0" rx="1" opacity="0.300" data-node-hydration="133"></rect><rect class="eq-blog-cover-bar" x="163.0" y="16.0" width="84.9" height="9.0" rx="1" opacity="0.300" data-node-hydration="134"></rect><rect class="eq-blog-cover-bar" x="23.8" y="27.6" width="133.2" height="9.0" rx="1" opacity="0.360" data-node-hydration="135"></rect><rect class="eq-blog-cover-bar" x="163.0" y="27.6" width="71.1" height="9.0" rx="1" opacity="0.360" data-node-hydration="136"></rect><rect class="eq-blog-cover-bar" x="63.4" y="39.2" width="93.6" height="9.0" rx="1" opacity="0.420" data-node-hydration="137"></rect><rect class="eq-blog-cover-bar" x="163.0" y="39.2" width="80.8" height="9.0" rx="1" opacity="0.420" data-node-hydration="138"></rect><rect class="eq-blog-cover-bar" x="52.7" y="50.8" width="104.3" height="9.0" rx="1" opacity="0.480" data-node-hydration="139"></rect><rect class="eq-blog-cover-bar" x="163.0" y="50.8" width="69.4" height="9.0" rx="1" opacity="0.480" data-node-hydration="140"></rect><rect class="eq-blog-cover-bar" x="96.1" y="62.3" width="60.9" height="9.0" rx="1" opacity="0.540" data-node-hydration="141"></rect><rect class="eq-blog-cover-bar" x="163.0" y="62.3" width="59.4" height="9.0" rx="1" opacity="0.540" data-node-hydration="142"></rect><rect class="eq-blog-cover-bar" x="105.3" y="73.9" width="51.7" height="9.0" rx="1" opacity="0.600" data-node-hydration="143"></rect><rect class="eq-blog-cover-bar" x="163.0" y="73.9" width="27.7" height="9.0" rx="1" opacity="0.600" data-node-hydration="144"></rect><rect class="eq-blog-cover-bar" x="143.0" y="85.5" width="14.0" height="9.0" rx="1" opacity="0.660" data-node-hydration="145"></rect><rect class="eq-blog-cover-bar" x="163.0" y="85.5" width="14.6" height="9.0" rx="1" opacity="0.660" data-node-hydration="146"></rect><rect class="eq-blog-cover-bar" x="101.1" y="97.1" width="55.9" height="9.0" rx="1" opacity="0.600" data-node-hydration="147"></rect><rect class="eq-blog-cover-bar" x="163.0" y="97.1" width="26.9" height="9.0" rx="1" opacity="0.600" data-node-hydration="148"></rect><rect class="eq-blog-cover-bar" x="81.6" y="108.7" width="75.4" height="9.0" rx="1" opacity="0.540" data-node-hydration="149"></rect><rect class="eq-blog-cover-bar" x="163.0" y="108.7" width="59.7" height="9.0" rx="1" opacity="0.540" data-node-hydration="150"></rect><rect class="eq-blog-cover-bar" x="78.8" y="120.3" width="78.2" height="9.0" rx="1" opacity="0.480" data-node-hydration="151"></rect><rect class="eq-blog-cover-bar" x="163.0" y="120.3" width="65.2" height="9.0" rx="1" opacity="0.480" data-node-hydration="152"></rect><rect class="eq-blog-cover-bar" x="73.6" y="131.8" width="83.4" height="9.0" rx="1" opacity="0.420" data-node-hydration="153"></rect><rect class="eq-blog-cover-bar" x="163.0" y="131.8" width="77.8" height="9.0" rx="1" opacity="0.420" data-node-hydration="154"></rect><rect class="eq-blog-cover-bar" x="28.9" y="143.4" width="128.1" height="9.0" rx="1" opacity="0.360" data-node-hydration="155"></rect><rect class="eq-blog-cover-bar" x="163.0" y="143.4" width="88.0" height="9.0" rx="1" opacity="0.360" data-node-hydration="156"></rect><rect class="eq-blog-cover-bar" x="17.0" y="155.0" width="140.0" height="9.0" rx="1" opacity="0.300" data-node-hydration="157"></rect><rect class="eq-blog-cover-bar" x="163.0" y="155.0" width="91.8" height="9.0" rx="1" opacity="0.300" data-node-hydration="158"></rect><line class="eq-blog-cover-rule" x1="160.0" y1="14" x2="160.0" y2="166.0" data-node-hydration="159"></line></svg></div><div class="eq-blog-post-text"><ul class="eq-blog-tag-row" data-node-hydration="160"><li class="eq-blog-tag" data-node-hydration="161"><!--node-id162-->Backtesting<!--#--></li></ul><h3 class="eq-blog-post-title"><a class="eq-blog-cover-link" href="/en-us/blog/locked-holdout-backtesting" data-node-hydration="163"><!--node-id164-->The Biggest Backtesting Mistake: Looking at Your Holdout Twice<!--#--></a></h3><p class="eq-blog-post-copy"><!--node-id165-->Why a test period becomes unreliable the moment it influences strategy selection.<!--#--></p></div><div class="eq-blog-meta eq-blog-post-footer"><span class="eq-blog-meta-item eq-blog-meta-item--accent"><!--node-id166-->6 min read<!--#--></span></div></article><article class="eq-blog-post-card" data-node-hydration="167"><div class="eq-blog-cover eq-blog-cover--drawn" data-node-hydration="168"><svg viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-node-hydration="169"><path class="eq-blog-cover-area" d="M 18.0 120.9 C 19.4 120.5, 23.7 120.5, 26.6 118.8 C 29.5 117.0, 32.3 112.7, 35.2 110.2 C 38.1 107.7, 40.9 107.1, 43.8 103.9 C 46.7 100.6, 49.6 94.6, 52.4 91.0 C 55.3 87.3, 58.2 84.7, 61.0 81.8 C 63.9 78.8, 66.8 75.2, 69.6 73.3 C 72.5 71.4, 75.4 72.8, 78.2 70.3 C 81.1 67.7, 84.0 60.7, 86.8 58.2 C 89.7 55.6, 92.6 57.0, 95.5 55.0 C 98.3 52.9, 101.2 47.8, 104.1 45.9 C 106.9 44.1, 109.8 45.1, 112.7 43.8 C 115.5 42.4, 118.4 41.0, 121.3 37.7 C 124.1 34.4, 127.0 22.4, 129.9 24.0 C 132.7 25.6, 135.6 41.0, 138.5 47.3 C 141.4 53.7, 144.2 55.9, 147.1 62.1 C 150.0 68.3, 152.8 78.9, 155.7 84.4 C 158.6 90.0, 161.4 90.4, 164.3 95.5 C 167.2 100.7, 170.0 110.0, 172.9 115.3 C 175.8 120.5, 178.6 122.2, 181.5 127.0 C 184.4 131.8, 187.3 139.5, 190.1 144.3 C 193.0 149.1, 195.9 156.7, 198.7 156.0 C 201.6 155.3, 204.5 143.4, 207.3 140.0 C 210.2 136.6, 213.1 138.2, 215.9 135.9 C 218.8 133.5, 221.7 129.8, 224.5 125.8 C 227.4 121.8, 230.3 115.7, 233.2 111.9 C 236.0 108.2, 238.9 105.5, 241.8 103.2 C 244.6 100.9, 247.5 101.6, 250.4 98.1 C 253.2 94.6, 256.1 85.8, 259.0 82.1 C 261.8 78.4, 264.7 79.9, 267.6 76.0 C 270.4 72.2, 273.3 63.4, 276.2 59.1 C 279.1 54.9, 281.9 54.6, 284.8 50.6 C 287.7 46.5, 290.5 39.1, 293.4 34.9 C 296.3 30.7, 300.6 27.1, 302.0 25.5 L 302.0 180 L 18 180 Z" data-node-hydration="170"></path><path class="eq-blog-cover-line" d="M 18.0 120.9 C 19.4 120.5, 23.7 120.5, 26.6 118.8 C 29.5 117.0, 32.3 112.7, 35.2 110.2 C 38.1 107.7, 40.9 107.1, 43.8 103.9 C 46.7 100.6, 49.6 94.6, 52.4 91.0 C 55.3 87.3, 58.2 84.7, 61.0 81.8 C 63.9 78.8, 66.8 75.2, 69.6 73.3 C 72.5 71.4, 75.4 72.8, 78.2 70.3 C 81.1 67.7, 84.0 60.7, 86.8 58.2 C 89.7 55.6, 92.6 57.0, 95.5 55.0 C 98.3 52.9, 101.2 47.8, 104.1 45.9 C 106.9 44.1, 109.8 45.1, 112.7 43.8 C 115.5 42.4, 118.4 41.0, 121.3 37.7 C 124.1 34.4, 127.0 22.4, 129.9 24.0 C 132.7 25.6, 135.6 41.0, 138.5 47.3 C 141.4 53.7, 144.2 55.9, 147.1 62.1 C 150.0 68.3, 152.8 78.9, 155.7 84.4 C 158.6 90.0, 161.4 90.4, 164.3 95.5 C 167.2 100.7, 170.0 110.0, 172.9 115.3 C 175.8 120.5, 178.6 122.2, 181.5 127.0 C 184.4 131.8, 187.3 139.5, 190.1 144.3 C 193.0 149.1, 195.9 156.7, 198.7 156.0 C 201.6 155.3, 204.5 143.4, 207.3 140.0 C 210.2 136.6, 213.1 138.2, 215.9 135.9 C 218.8 133.5, 221.7 129.8, 224.5 125.8 C 227.4 121.8, 230.3 115.7, 233.2 111.9 C 236.0 108.2, 238.9 105.5, 241.8 103.2 C 244.6 100.9, 247.5 101.6, 250.4 98.1 C 253.2 94.6, 256.1 85.8, 259.0 82.1 C 261.8 78.4, 264.7 79.9, 267.6 76.0 C 270.4 72.2, 273.3 63.4, 276.2 59.1 C 279.1 54.9, 281.9 54.6, 284.8 50.6 C 287.7 46.5, 290.5 39.1, 293.4 34.9 C 296.3 30.7, 300.6 27.1, 302.0 25.5" data-node-hydration="171"></path><circle class="eq-blog-cover-mark" cx="302.0" cy="25.5" r="3.4" data-node-hydration="172"></circle></svg></div><div class="eq-blog-post-text"><ul class="eq-blog-tag-row" data-node-hydration="173"><li class="eq-blog-tag" data-node-hydration="174"><!--node-id175-->Quantitative Trading<!--#--></li></ul><h3 class="eq-blog-post-title"><a class="eq-blog-cover-link" href="/en-us/blog/3-5-million-crypto-backtests" data-node-hydration="176"><!--node-id177-->We Tested 3.5 Million Crypto Strategies. Here Is What Actually Survived<!--#--></a></h3><p class="eq-blog-post-copy"><!--node-id178-->Our GPU search found impressive backtests—and a locked holdout showed why most of them were noise.<!--#--></p></div><div class="eq-blog-meta eq-blog-post-footer"><span class="eq-blog-meta-item eq-blog-meta-item--accent"><!--node-id179-->6 min read<!--#--></span></div></article><article class="eq-blog-post-card" data-node-hydration="180"><div class="eq-blog-cover eq-blog-cover--drawn" data-node-hydration="181"><svg viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-node-hydration="182"><path class="eq-blog-cover-area" d="M 18.0 119.7 C 19.4 114.7, 23.7 89.6, 26.6 89.9 C 29.5 90.1, 32.3 111.1, 35.2 121.3 C 38.1 131.5, 40.9 148.8, 43.8 151.0 C 46.7 153.2, 49.6 133.8, 52.4 134.7 C 55.3 135.5, 58.2 158.4, 61.0 156.0 C 63.9 153.6, 66.8 129.0, 69.6 120.1 C 72.5 111.3, 75.4 106.2, 78.2 103.0 C 81.1 99.8, 84.0 97.5, 86.8 100.9 C 89.7 104.4, 92.6 119.8, 95.5 123.7 C 98.3 127.5, 101.2 126.4, 104.1 123.9 C 106.9 121.3, 109.8 113.2, 112.7 108.1 C 115.5 103.1, 118.4 92.6, 121.3 93.6 C 124.1 94.5, 127.0 109.7, 129.9 113.9 C 132.7 118.1, 135.6 116.1, 138.5 118.9 C 141.4 121.7, 144.2 133.6, 147.1 130.7 C 150.0 127.9, 152.8 105.5, 155.7 101.8 C 158.6 98.2, 161.4 113.3, 164.3 108.9 C 167.2 104.5, 170.0 76.9, 172.9 75.4 C 175.8 73.9, 178.6 96.4, 181.5 99.9 C 184.4 103.3, 187.3 101.3, 190.1 95.8 C 193.0 90.4, 195.9 73.3, 198.7 67.3 C 201.6 61.3, 204.5 59.0, 207.3 59.8 C 210.2 60.6, 213.1 65.7, 215.9 72.3 C 218.8 78.8, 221.7 93.4, 224.5 99.0 C 227.4 104.6, 230.3 107.7, 233.2 105.9 C 236.0 104.2, 238.9 97.4, 241.8 88.7 C 244.6 79.9, 247.5 64.0, 250.4 53.2 C 253.2 42.4, 256.1 27.2, 259.0 24.0 C 261.8 20.8, 264.7 30.6, 267.6 34.3 C 270.4 38.1, 273.3 41.2, 276.2 46.4 C 279.1 51.7, 281.9 64.8, 284.8 65.8 C 287.7 66.9, 290.5 57.8, 293.4 52.7 C 296.3 47.7, 300.6 38.4, 302.0 35.5 L 302.0 180 L 18 180 Z" data-node-hydration="183"></path><path class="eq-blog-cover-line" d="M 18.0 119.7 C 19.4 114.7, 23.7 89.6, 26.6 89.9 C 29.5 90.1, 32.3 111.1, 35.2 121.3 C 38.1 131.5, 40.9 148.8, 43.8 151.0 C 46.7 153.2, 49.6 133.8, 52.4 134.7 C 55.3 135.5, 58.2 158.4, 61.0 156.0 C 63.9 153.6, 66.8 129.0, 69.6 120.1 C 72.5 111.3, 75.4 106.2, 78.2 103.0 C 81.1 99.8, 84.0 97.5, 86.8 100.9 C 89.7 104.4, 92.6 119.8, 95.5 123.7 C 98.3 127.5, 101.2 126.4, 104.1 123.9 C 106.9 121.3, 109.8 113.2, 112.7 108.1 C 115.5 103.1, 118.4 92.6, 121.3 93.6 C 124.1 94.5, 127.0 109.7, 129.9 113.9 C 132.7 118.1, 135.6 116.1, 138.5 118.9 C 141.4 121.7, 144.2 133.6, 147.1 130.7 C 150.0 127.9, 152.8 105.5, 155.7 101.8 C 158.6 98.2, 161.4 113.3, 164.3 108.9 C 167.2 104.5, 170.0 76.9, 172.9 75.4 C 175.8 73.9, 178.6 96.4, 181.5 99.9 C 184.4 103.3, 187.3 101.3, 190.1 95.8 C 193.0 90.4, 195.9 73.3, 198.7 67.3 C 201.6 61.3, 204.5 59.0, 207.3 59.8 C 210.2 60.6, 213.1 65.7, 215.9 72.3 C 218.8 78.8, 221.7 93.4, 224.5 99.0 C 227.4 104.6, 230.3 107.7, 233.2 105.9 C 236.0 104.2, 238.9 97.4, 241.8 88.7 C 244.6 79.9, 247.5 64.0, 250.4 53.2 C 253.2 42.4, 256.1 27.2, 259.0 24.0 C 261.8 20.8, 264.7 30.6, 267.6 34.3 C 270.4 38.1, 273.3 41.2, 276.2 46.4 C 279.1 51.7, 281.9 64.8, 284.8 65.8 C 287.7 66.9, 290.5 57.8, 293.4 52.7 C 296.3 47.7, 300.6 38.4, 302.0 35.5" data-node-hydration="184"></path><circle class="eq-blog-cover-mark" cx="302.0" cy="35.5" r="3.4" data-node-hydration="185"></circle></svg></div><div class="eq-blog-post-text"><ul class="eq-blog-tag-row" data-node-hydration="186"><li class="eq-blog-tag" data-node-hydration="187"><!--node-id188-->Quantitative Trading<!--#--></li></ul><h3 class="eq-blog-post-title"><a class="eq-blog-cover-link" href="/en-us/blog/deflated-sharpe-ratio" data-node-hydration="189"><!--node-id190-->Deflated Sharpe Ratio: Why a Great Backtest Score Can Mean Nothing<!--#--></a></h3><p class="eq-blog-post-copy"><!--node-id191-->A practical explanation of multiple testing and the statistic that discounts lucky winners.<!--#--></p></div><div class="eq-blog-meta eq-blog-post-footer"><span class="eq-blog-meta-item eq-blog-meta-item--accent"><!--node-id192-->5 min read<!--#--></span></div></article></div></section><section class="eq-blog-newsletter" aria-labelledby="eq-blog-newsletter-title" data-node-hydration="193"><div class="eq-blog-newsletter-copyblock"><h2 id="eq-blog-newsletter-title" class="eq-blog-newsletter-title"><!--node-id194-->Stay Updated<!--#--></h2><p class="eq-blog-newsletter-copy"><!--node-id195-->Subscribe to our newsletter to receive the latest trading insights, platform updates, and market analysis directly in your inbox.<!--#--></p></div><div class="eq-blog-newsletter-action"><form class="eq-blog-newsletter-form" data-node-hydration="196,submit:1"><label class="eq-sr-only" for="eq-blog-newsletter-email"><!--node-id197-->Enter your email address<!--#--></label><input id="eq-blog-newsletter-email" name="email" type="email" autocomplete="email" value="" placeholder="Enter your email address" class="eq-blog-input" data-node-hydration="198,input:1"/><button type="submit" class="btn btn-primary-custom eq-blog-newsletter-submit" data-node-hydration="199"><!--node-id200-->Subscribe<!--#--></button></form><div class="eq-blog-newsletter-status" role="status" aria-live="polite"><!--placeholder201--></div></div></section></div></div></main><!--placeholder202--><!--placeholder203--><div style="position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 1100; display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; max-width: min(calc(100vw - 1.5rem), 22rem);" data-node-hydration="204"><!--placeholder205--><button type="button" style="display: inline-flex; align-items: center; gap: clamp(0.5rem, 2.2vw, 0.65rem); padding: clamp(0.72rem, 2.8vw, 0.85rem) clamp(1rem, 4vw, 1.25rem); border-radius: 999px; background: rgba(8, 15, 26, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: var(--text-light); font-size: clamp(0.9rem, 3vw, 1rem); font-weight: 700; cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); backdrop-filter: blur(12px);" data-node-hydration="206,click:1"><span style="display: inline-flex; align-items: center; justify-content: center; width: clamp(1.6rem, 5.8vw, 1.85rem); height: clamp(1.6rem, 5.8vw, 1.85rem); border-radius: 999px; background: rgba(0, 200, 150, 0.22); color: var(--accent-green);"><i class="fas fa-robot" style="font-size: clamp(0.82rem, 3vw, 0.95rem);"></i></span><!--node-id207-->Chat with AI<!--#--></button></div><!--placeholder208--></div></div>
+    <div id="eq-client-root" data-eq-client-root></div>
+    <script src="/static/bootstrap_pre.js?v=wasm-a36f6b92d775a96e"></script>
+    <script type="module" src="/static/bootstrap.js?v=wasm-a36f6b92d775a96e"></script>
+</body>
+</html>

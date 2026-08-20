@@ -4,7 +4,10 @@ services:
   # -------------------------
   frontend:
     image: ${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
-    pull_policy: always
+    # Do not re-download images on every Dokploy reconciliation. Release
+    # deployments explicitly set EPOCHALQUANT_IMAGE_PULL_POLICY=always once;
+    # normal restarts/redeploys reuse the already verified local image.
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - APP_ENV=${FRONTEND_APP_ENV:-production}
       - EPOCHALQUANT_BACKEND_URL=http://backend:5000
@@ -88,7 +91,7 @@ services:
   # -------------------------
   backend:
     image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
       - APP_ENV=${BACKEND_APP_ENV:-production}
@@ -150,6 +153,9 @@ services:
       # (broker, symbol) at the finest active timeframe and synthesizes
       # higher timeframes locally. See docs/TIMEFRAME_AGGREGATION.md.
       - TIMEFRAME_AGGREGATION_ENABLED=${TIMEFRAME_AGGREGATION_ENABLED:-false}
+      # Never download a multi-year market-history archive while deploying.
+      # Set this to 1 only for a one-off, operator-approved bootstrap.
+      - EPOCHALQUANT_SEED_PAST_DATA=${EPOCHALQUANT_SEED_PAST_DATA:-0}
       - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud,https://epochalquant.trading,https://www.epochalquant.trading,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
@@ -162,9 +168,9 @@ services:
       # which cannot carry the unauthenticated, cookie-setting ACS callback.
       - SAML_ISSUER_BASE_URL=${SAML_ISSUER_BASE_URL:-https://api.epochalquant.cloud}
 
-    ports:
-      - "5000:5000"
-      - "5001:5001"
+    # Backend ports are intentionally not published on the host. Frontend and
+    # internal services use the default Docker network; the SAML endpoint is
+    # exposed only through the authenticated/rate-limited Traefik router below.
     labels:
       # --- Enterprise SAML SSO public routing ---------------------------------
       # The 4 SAML browser-flow paths must reach the backend's HTTP listener
@@ -186,8 +192,8 @@ services:
       # past_data CSVs (Binance public klines) used by the featured
       # leaders recompute worker. Used to be baked into the image
       # (~742 MB); now in a named docker volume that persists across
-      # deploys. The bot's entrypoint seeds the volume on first boot
-      # and skips the download on subsequent boots.
+      # deploys. It stays empty unless an operator explicitly requests a
+      # one-off EPOCHALQUANT_SEED_PAST_DATA=1 bootstrap.
       - past_data:/app/past_data
     depends_on:
       postgres:
@@ -219,7 +225,10 @@ services:
   # only outbound internet (no DB/Cassandra/Valkey), so no depends_on.
   collector:
     image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    # Forward OI/liquidation capture is research ingestion, not a production
+    # dependency. It keeps an all-market WebSocket open, so make it explicit.
+    profiles: ["research-oi"]
     environment:
       - RUST_LOG=info
     # Bypass the bot entrypoint (which seeds past_data + execs the API); run the
@@ -249,7 +258,15 @@ services:
   # Outbound internet only — no depends_on. Uptime is the point — restart always.
   l2-collector:
     image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    # Full tick capture is intentionally opt-in. It receives every Binance
+    # aggTrade for every configured market, which is material public ingress
+    # (and the Docker network counters also show its local volume traffic).
+    # Enable only while actively building a maker-research dataset:
+    #   COMPOSE_PROFILES=l2-research docker compose -f docker-compose.dokploy.yml up -d
+    # A normal application deployment must not silently consume the VPS's
+    # monthly transfer allocation for forward research data.
+    profiles: ["l2-research"]
     environment:
       - RUST_LOG=info
     entrypoint: ["/app/l2_collector"]
@@ -269,7 +286,11 @@ services:
   # the existing Binance paths are untouched.
   bybit-l2-collector:
     image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    # Keep the second-venue full-tick stream behind the same explicit research
+    # profile as Binance. Its sample interval reduces disk writes, not the
+    # inbound WebSocket feed: aggTrades still arrive in full.
+    profiles: ["l2-research"]
     environment:
       - RUST_LOG=info
     entrypoint: ["/app/bybit_l2_collector"]
@@ -286,7 +307,10 @@ services:
   # full chain, so the shared research volume stays small.
   options-surface-collector:
     image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    # Options snapshots are compact but still continuous external polling.
+    # Collect them only during a defined research window.
+    profiles: ["research-options"]
     environment:
       - RUST_LOG=info
     entrypoint: ["/app/options_surface_collector"]
@@ -303,7 +327,7 @@ services:
   # -------------------------
   agent:
     image: ${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - RUST_LOG=info
       - PORT=3000
@@ -355,7 +379,7 @@ services:
     # `build:` present alongside a stale local `:local` tag is precisely how a
     # deploy ends up running old code.
     image: ${EPOCHALQUANT_ARBITRAGE_IMAGE:-docker.io/kunhah/epochalquant-arbitrage:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - RUST_LOG=epochalquant_arbitrage=info
       - ARB_RUN_MODE=service
@@ -385,8 +409,11 @@ services:
       - ARB_CORS_ORIGINS=${ARBITRAGE_CORS_ORIGINS:-https://epochalquant.trading,https://epochalquant.cloud,http://localhost:8080}
       # Explicitly forward stablecoin scanner settings into the service
       # container; setting them only in Dokploy is otherwise insufficient.
-      - STABLECOIN_SCREENER_ENABLED=${STABLECOIN_SCREENER_ENABLED:-true}
-      - STABLECOIN_SCREENER_INTERVAL_SECS=${STABLECOIN_SCREENER_INTERVAL_SECS:-60}
+      # This fan-outs to public APIs across every venue and can additionally
+      # fetch candle history. Keep it disabled until the dashboard feature is
+      # needed; when enabled, use a five-minute cadence by default.
+      - STABLECOIN_SCREENER_ENABLED=${STABLECOIN_SCREENER_ENABLED:-false}
+      - STABLECOIN_SCREENER_INTERVAL_SECS=${STABLECOIN_SCREENER_INTERVAL_SECS:-300}
       # Venues polled per cycle (blank = all eight). KuCoin and CoinEx publish
       # a per-symbol fee rate that overrides the venue defaults below.
       - STABLECOIN_SCREENER_VENUES=${STABLECOIN_SCREENER_VENUES:-}
@@ -407,7 +434,7 @@ services:
       # Markets whose candles are downloaded per cycle, and how long they are
       # kept. The budget goes to markets not already cached, so coverage of the
       # universe grows cycle by cycle rather than re-reading the same top rows.
-      - STABLECOIN_GRID_HISTORY_ENRICHMENT_LIMIT=${STABLECOIN_GRID_HISTORY_ENRICHMENT_LIMIT:-25}
+      - STABLECOIN_GRID_HISTORY_ENRICHMENT_LIMIT=${STABLECOIN_GRID_HISTORY_ENRICHMENT_LIMIT:-5}
       - STABLECOIN_GRID_HISTORY_CACHE_SECS=${STABLECOIN_GRID_HISTORY_CACHE_SECS:-43200}
       # Range that must survive one round trip (maker entry + taker exit +
       # margin). A pair that moves less than it costs to trade is not tradeable.
@@ -491,7 +518,7 @@ services:
   # ARB_RECORD_PROFILE preset's universe.
   recorder:
     image: ${EPOCHALQUANT_ARBITRAGE_IMAGE:-docker.io/kunhah/epochalquant-arbitrage:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     profiles: ["recorder"]
     environment:
       - RUST_LOG=epochalquant_arbitrage=info
@@ -651,7 +678,7 @@ services:
   # -------------------------
   telegram:
     image: ${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?set_your_telegram_bot_token}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042

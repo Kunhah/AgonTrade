@@ -255,8 +255,8 @@ unaudited is not the same as qualified.
 Relevant optional environment variables:
 
 ```text
-STABLECOIN_SCREENER_ENABLED=true
-STABLECOIN_SCREENER_INTERVAL_SECS=60
+STABLECOIN_SCREENER_ENABLED=false  # opt in only when the dashboard needs it
+STABLECOIN_SCREENER_INTERVAL_SECS=300
 STABLECOIN_SCREENER_VENUES=binance,bybit,mexc,okx,gate,kucoin,kraken,coinex
 STABLECOIN_SCREENER_INCLUDE_FIAT_USD=true
 STABLECOIN_SCREENER_MIN_DISCOUNT_BPS=25

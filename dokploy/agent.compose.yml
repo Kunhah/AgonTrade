@@ -17,7 +17,8 @@
 services:
   agent:
     image: ${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
-    pull_policy: always
+    # Pull a new image only when a release explicitly opts in.
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - RUST_LOG=info
       - PORT=3000

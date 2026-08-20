@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <!-- Google Tag Manager (externalized so CSP can keep script-src 'self') -->
+    <script defer src="/static/gtm.js?v=wasm-a36f6b92d775a96e"></script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Markets &amp; Exchanges We Automate | EpochalQuant</title>
+    <meta name="description" content="Every asset and exchange EpochalQuant connects to, with the credentials, market types and order-sizing rules that apply to each.">
+    <meta name="author" content="EpochalQuant Research Team">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#3fcf9b">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/EpochalQuantLogoV3(logo).svg">
+    <meta name="eq-turnstile-site-key" content="">
+    <link rel="canonical" href="https://epochalquant.cloud/en-us/trade/">
+    <link rel="alternate" type="application/rss+xml" title="EpochalQuant Research RSS" href="/feed.xml">
+    <link rel="alternate" type="application/feed+json" title="EpochalQuant Research JSON Feed" href="/feed.json">
+    <link rel="alternate" hreflang="en-US" href="https://epochalquant.cloud/en-us/trade/">
+    <link rel="alternate" hreflang="pt-BR" href="https://epochalquant.cloud/pt-br/trade/">
+    <link rel="alternate" hreflang="es-ES" href="https://epochalquant.cloud/es/trade/">
+    <link rel="alternate" hreflang="x-default" href="https://epochalquant.cloud/en-us/trade/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="EpochalQuant Trading">
+    <meta property="og:title" content="Crypto Markets &amp; Exchanges We Automate | EpochalQuant">
+    <meta property="og:description" content="Every asset and exchange EpochalQuant connects to, with the credentials, market types and order-sizing rules that apply to each.">
+    <meta property="og:url" content="https://epochalquant.cloud/en-us/trade/">
+    <meta property="og:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta property="og:image:alt" content="Crypto Markets &amp; Exchanges We Automate | EpochalQuant">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Crypto Markets &amp; Exchanges We Automate | EpochalQuant">
+    <meta name="twitter:description" content="Every asset and exchange EpochalQuant connects to, with the credentials, market types and order-sizing rules that apply to each.">
+    <meta name="twitter:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta name="twitter:image:alt" content="Crypto Markets &amp; Exchanges We Automate | EpochalQuant">
+    <meta name="eq-asset-version" content="wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/epochalquant_frontend.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preload" as="fetch" type="application/wasm" href="/epochalquant_frontend_bg.wasm?v=wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/static/bootstrap.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preconnect" href="https://api.binance.com" crossorigin>
+    <link rel="dns-prefetch" href="https://api.binance.com">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "about": [
+    {
+      "@type": "Thing",
+      "name": "Automated cryptocurrency trading"
+    }
+  ],
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "item": "https://epochalquant.cloud/en-us/trade/",
+        "name": "Trade",
+        "position": 1
+      }
+    ]
+  },
+  "description": "Every asset and exchange EpochalQuant connects to, with the credentials, market types and order-sizing rules that apply to each.",
+  "inLanguage": "en-US",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "EpochalQuant Trading",
+    "url": "https://epochalquant.cloud/"
+  },
+  "name": "Crypto Markets & Exchanges We Automate | EpochalQuant",
+  "url": "https://epochalquant.cloud/en-us/trade/"
+}
+    </script>
+    <style>
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #030712 !important;
+}
+
+body {
+  color: #edf7f4;
+}
+
+#eq-cookie-banner:not(.eq-cookie-ready) {
+  display: none !important;
+}
+
+/* The SSR root is painted before the WASM client tree mounts, then hidden
+   once the client root has children. Suppress animations and transitions
+   inside it so the SSR shows the final state without animating — otherwise
+   the same animations would replay when the client tree mounts. */
+[data-eq-ssr-root],
+[data-eq-ssr-root] *,
+[data-eq-ssr-root] *::before,
+[data-eq-ssr-root] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Hard guarantee that the SSR snapshot and the live client tree are never on
+   screen at the same time. `bootstrap.js` hides the SSR root as soon as the
+   client root has children; this is the CSS backstop for when that script is
+   blocked, errors, or runs late. Without it a slow hydration paints the whole
+   page twice — including two `position: fixed` navbars stacked on top of each
+   other, which reads as the nav text overlapping the logo.
+
+   The `:not([data-eq-boot-failed])` guard matters: a client tree that gains a
+   child but then fails to render anything usable would otherwise hide the SSR
+   shell and leave a blank page with no way back. bootstrap.js sets that
+   attribute on its failure path (and also empties #eq-client-root), so either
+   condition alone restores the fallback. The anti-double-paint protection is
+   fully retained for the healthy case. */
+body:not([data-eq-boot-failed]):has(#eq-client-root > *) [data-eq-ssr-root] {
+  display: none !important;
+}
+
+/* Critical navbar layout — guarantees the fixed-top horizontal bar paints
+   correctly even before bootstrap.css applies, preventing the unstyled
+   vertical-list flash on heavy routes (e.g. /arbitrage). Mirrors bootstrap's
+   .navbar / .navbar-expand-lg so there is zero visual change once the external
+   stylesheets load. Kept in sync with the inline block in frontend/index.html. */
+#mainNav {
+  position: fixed;
+  /* `--eq-banner-h` is injected by the site banner while a strip is on screen.
+     This MUST read the variable rather than hardcode 0: an `#id` selector beats
+     the `.navbar.fixed-top` rule the banner ships, so a hardcoded `top: 0` here
+     pinned the navbar over the strip and the banner was never visible. */
+  top: var(--eq-banner-h, 0px);
+  right: 0;
+  left: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+}
+#mainNav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 auto;
+  /* The brand keeps its intrinsic width; the nav side absorbs the squeeze. Without
+     these the two flex children both refuse to shrink (everything inside is
+     `white-space: nowrap`) and the nav list runs back over the logo. */
+  column-gap: 1rem;
+  min-width: 0;
+}
+#mainNav .navbar-brand {
+  flex: 0 0 auto;
+}
+#mainNav .navbar-collapse {
+  min-width: 0;
+}
+#mainNav .navbar-nav {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+#mainNav .nav-item { list-style: none; }
+/* Horizontal nav only above 1200px. Below that a logged-in user's 8+ links plus the
+   account menu cannot fit on one row, so they used to overflow and paint ON TOP of the
+   account menu. At <1200 the whole thing collapses to the hamburger (clean vertical
+   list); at >=1200 the three zones below are bounded so nothing can overlap. */
+@media (min-width: 1200px) {
+  #mainNav,
+  #mainNav .container { flex-wrap: nowrap; }
+  #mainNav .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-items: center;
+    min-width: 0;
+  }
+  #mainNav .navbar-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  /* Links are the only zone allowed to shrink/scroll; the More menu and the account
+     actions keep their intrinsic width and sit AFTER the links, so an overlong link row
+     scrolls within itself instead of spilling over the account menu. */
+  #mainNav .nav-primary { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+  #mainNav .nav-secondary,
+  #mainNav .nav-actions { flex: 0 0 auto; }
+  #mainNav .navbar-toggler { display: none; }
+}
+@media (max-width: 1199.98px) {
+  #mainNav .navbar-collapse:not(.show) { display: none; }
+}
+</style>
+    <link rel="stylesheet" href="/css/bootstrap.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/font-awesome.min.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/style.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/responsive.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/landing.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/eq-system.css?v=wasm-a36f6b92d775a96e">
+    <style>
+:root {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  padding-left: var(--mobile-safe-left);
+  padding-right: var(--mobile-safe-right);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.app-root,
+.dashboard-page,
+.main-content {
+  min-width: 0;
+}
+
+.app-root {
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+#eq-cookie-banner {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition: opacity 360ms ease, transform 360ms ease;
+  will-change: opacity, transform;
+}
+
+#eq-cookie-banner.eq-cookie-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: eq-cookie-enter 360ms ease both;
+}
+
+@keyframes eq-cookie-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dashboard-page .main-content {
+  padding-bottom: calc(1.5rem + var(--mobile-safe-bottom));
+}
+
+@media (max-width: 991px) {
+  .navbar {
+    padding-top: calc(0.45rem + var(--mobile-safe-top));
+    padding-bottom: 0.45rem;
+  }
+
+  .navbar-compact .container {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: max(0.75rem, var(--mobile-safe-left));
+    padding-right: max(0.75rem, var(--mobile-safe-right));
+  }
+
+  .navbar-compact .navbar-brand {
+    min-width: 0;
+    max-width: calc(100% - 3.25rem);
+    font-size: 1.05rem;
+    gap: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .navbar-compact .navbar-brand i {
+    font-size: 1rem;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-brand span {
+    margin-left: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-compact .navbar-toggler {
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-left: auto;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-collapse {
+    flex-basis: 100%;
+    max-height: calc(100dvh - 4.35rem - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+    overflow-y: auto;
+    margin-top: 0.45rem;
+    padding: 0.55rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .navbar-compact .navbar-collapse:not(.show) {
+    display: none;
+  }
+
+  .navbar-compact .navbar-collapse.show {
+    display: flex;
+  }
+
+  .navbar-compact .nav-primary,
+  .navbar-compact .nav-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem !important;
+  }
+
+  .navbar-compact .nav-secondary {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar-compact .nav-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-left: 0;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    min-height: 2.35rem;
+    padding: 0.48rem 0.55rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .navbar-compact .nav-more-toggle {
+    justify-content: center;
+  }
+
+  .navbar-compact .nav-more-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .nav-more-panel {
+    min-width: 0;
+  }
+
+  .language-switch,
+  .language-select {
+    width: 100%;
+  }
+
+  .language-switch {
+    grid-column: 1 / -1;
+    min-height: 2.35rem;
+    padding: 0.25rem 0.45rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+  }
+
+  .language-select {
+    min-width: 0;
+    padding: 0.32rem 0.45rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-compact .navbar-brand {
+    font-size: 0.98rem;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    font-size: 0.72rem;
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-page .container {
+    width: min(100%, 100vw - 1rem - var(--mobile-safe-left) - var(--mobile-safe-right));
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-page .auth-form {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page .auth-form {
+    padding: 1.15rem;
+    border-radius: 18px;
+  }
+
+  .dashboard-page .auth-form.auth-form-register {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.15rem 0.95rem;
+  }
+
+  .dashboard-page .form-input,
+  .dashboard-page .btn,
+  .dashboard-page select.form-input {
+    min-height: 2.75rem;
+  }
+}
+</style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJ6DC968"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <noscript>This application requires JavaScript to run.</noscript>
+    <div id="main" data-eq-ssr-root><div class="app-root" data-node-hydration="4"><a class="eq-skip-link" href="#eq-main"><!--node-id5-->Skip to content<!--#--></a><!--placeholder6--><nav class="navbar navbar-expand-xl fixed-top navbar-compact" id="mainNav" aria-label="Main" data-node-hydration="7"><div class="container"><a href="/en-us" class="navbar-brand" data-node-hydration="8,click:1"><img src="/images/EpochalQuantLogoV3(nobg).svg" alt="EpochalQuant" style="height: 1.5rem; width: auto; flex: 0 0 auto; display: inline-block; vertical-align: middle;" data-node-hydration="9"/><span data-node-hydration="10"><!--node-id11-->EpochalQuant<!--#--></span></a><button class="navbar-toggler" data-node-hydration="12,click:1"><svg class="eq-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="13"><!--placeholder14--><line x1="4" y1="7" x2="20" y2="7" data-node-hydration="15"></line><line x1="4" y1="12" x2="20" y2="12" data-node-hydration="16"></line><line x1="4" y1="17" x2="20" y2="17" data-node-hydration="17"></line></svg></button><div class="collapse navbar-collapse " id="navbarNav" data-node-hydration="18"><ul class="navbar-nav nav-primary"><li class="nav-item" data-node-hydration="19"><a href="/en-us" class="nav-link" data-node-hydration="20,click:1"><!--node-id21-->Home<!--#--></a></li><li class="nav-item" data-node-hydration="22"><a href="/en-us/blog" class="nav-link" data-node-hydration="23,click:1"><!--node-id24-->Blog<!--#--></a></li><li class="nav-item" data-node-hydration="25"><a href="/en-us/news" class="nav-link" style="position: relative;" data-node-hydration="26,click:1"><!--node-id27-->News<!--#--><!--placeholder28--></a></li><li class="nav-item"><!--placeholder29--></li><li class="nav-item"><!--placeholder30--></li><li class="nav-item"><!--placeholder31--></li><li class="nav-item"><!--placeholder32--></li><li class="nav-item"><!--placeholder33--></li></ul><ul class="navbar-nav nav-secondary"><li class="nav-item nav-panel-item"><a href="/en-us/login" class="nav-link" data-node-hydration="34,click:1"><!--node-id35-->Dashboard<!--#--></a></li><li class="nav-item nav-more"><details class="nav-more-menu"><summary class="nav-link nav-more-toggle"><!--node-id36-->More<!--#--></summary><div class="nav-more-panel"><a href="/en-us/beginner-guide" class="nav-link" data-node-hydration="37,click:1"><!--node-id38-->Beginner guide<!--#--></a><a href="/en-us/backtest" class="nav-link" data-node-hydration="39,click:1"><!--node-id40-->Backtest<!--#--></a><a href="/en-us/broker-api-guide" class="nav-link" data-node-hydration="41,click:1"><!--node-id42-->Broker setup<!--#--></a><a href="/en-us/bot-json-guide" class="nav-link" data-node-hydration="43,click:1"><!--node-id44-->Bot JSON guide<!--#--></a><a href="/en-us/download" class="nav-link" data-node-hydration="45,click:1"><!--node-id46-->Download app<!--#--></a><a href="/en-us/pricing" class="nav-link" data-node-hydration="47,click:1"><!--node-id48-->Pricing<!--#--></a><a href="/en-us/register" class="nav-link" data-node-hydration="49,click:1"><!--node-id50-->Register<!--#--></a><a href="/en-us/freebies" class="nav-link" data-node-hydration="51,click:1"><!--node-id52-->Guides<!--#--></a><a href="/en-us/affiliate" class="nav-link" data-node-hydration="53,click:1"><!--node-id54-->Affiliates<!--#--></a><a href="/en-us/reseller" class="nav-link" data-node-hydration="55,click:1"><!--node-id56-->Resellers<!--#--></a><a href="/en-us/business" class="nav-link" data-node-hydration="57,click:1"><!--node-id58-->Business<!--#--></a><a href="/en-us/support" class="nav-link" data-node-hydration="59,click:1"><!--node-id60-->Support<!--#--></a><a href="/en-us/profile" class="nav-link" data-node-hydration="61,click:1"><!--node-id62-->Profile<!--#--></a></div></details></li></ul><div class="nav-actions"><a href="/en-us/login" class="btn btn-outline-custom" data-node-hydration="63,click:1"><!--node-id64-->Login<!--#--></a><a href="/en-us/register" class="btn btn-primary-custom nav-cta" data-node-hydration="65,click:1"><!--node-id66-->Build a bot free<!--#--></a><div class="language-switch"><svg class="eq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="67"><!--placeholder68--><circle cx="12" cy="12" r="9" data-node-hydration="69"></circle><line x1="3" y1="12" x2="21" y2="12" data-node-hydration="70"></line><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18z" data-node-hydration="71"></path></svg><label class="sr-only" for="language-select"><!--node-id72-->Language<!--#--></label><select class="language-select" id="language-select" value="en-us" data-node-hydration="73,change:1"><option value="en-us" selected=true data-node-hydration="74"><!--node-id75-->English<!--#--></option><option value="pt-br" data-node-hydration="76"><!--node-id77-->Português (BR)<!--#--></option><option value="es" data-node-hydration="78"><!--node-id79-->Español<!--#--></option></select></div></div></div></div></nav><!--placeholder80--><main id="eq-main" tabindex="-1"><style data-node-hydration="81"><!--node-id82-->
+    .eq-seo-shell { position: relative; overflow: hidden; padding: 6.5rem 0 5rem; }
+    .eq-seo-inner { position: relative; z-index: 1; max-width: 1080px; }
+    .eq-seo-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: var(--accent-green-light); background: rgba(0,182,133,.12); border: 1px solid rgba(0,182,133,.3); padding: .35rem .8rem; border-radius: 999px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .75rem; }
+    .eq-seo-h1 { color: var(--text-light); font-weight: 800; font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: 1.06; margin: 1rem 0 .85rem; }
+    .eq-seo-lede { color: var(--text-muted); font-size: 1.08rem; line-height: 1.7; max-width: 60rem; }
+    .eq-seo-h2 { color: var(--text-light); font-weight: 700; font-size: clamp(1.4rem, 2.2vw, 1.85rem); margin: 2.75rem 0 .9rem; }
+    .eq-seo-p { color: var(--text-muted); line-height: 1.75; max-width: 60rem; }
+    .eq-seo-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; margin-top: 1.35rem; }
+    .eq-seo-fact { background: rgba(255,255,255,.03); border: 1px solid var(--glass-border); border-radius: 12px; padding: .8rem .95rem; }
+    .eq-seo-fact dt { color: rgba(255,255,255,.55); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; margin: 0; }
+    .eq-seo-fact dd { color: var(--text-light); margin: .35rem 0 0; font-weight: 600; line-height: 1.45; }
+    .eq-seo-fact a { color: var(--accent-green-light); text-decoration: none; }
+    .eq-seo-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+    .eq-seo-chip { display: inline-flex; align-items: center; gap: .4rem; color: var(--text-light); background: rgba(255,255,255,.04); border: 1px solid var(--glass-border); border-radius: 999px; padding: .42rem .85rem; font-size: .85rem; font-weight: 600; text-decoration: none; transition: border-color .15s ease, color .15s ease; }
+    .eq-seo-chip:hover { color: var(--accent-green-light); border-color: rgba(0,182,133,.45); }
+    .eq-seo-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.6rem; }
+    .eq-seo-pillar h3 { color: var(--text-light); font-size: 1.02rem; font-weight: 700; margin: 0 0 .4rem; }
+    .eq-seo-pillar p { color: var(--text-muted); line-height: 1.65; margin: 0; font-size: .95rem; }
+    .eq-seo-steps { color: var(--text-muted); line-height: 1.8; max-width: 60rem; padding-left: 1.15rem; }
+    .eq-seo-steps li { margin-bottom: .5rem; }
+    .eq-seo-verdicts { list-style: none; padding: 0; margin: 1.1rem 0 0; display: grid; gap: .7rem; }
+    .eq-seo-verdicts li { color: var(--text-muted); line-height: 1.7; background: rgba(255,255,255,.025); border: 1px solid var(--glass-border); border-left: 3px solid rgba(0,182,133,.5); border-radius: 10px; padding: .8rem 1rem; }
+    .eq-seo-faq { border: 1px solid var(--glass-border); border-radius: 12px; padding: .85rem 1rem; margin-bottom: .7rem; background: rgba(255,255,255,.02); }
+    .eq-seo-faq summary { color: var(--text-light); font-weight: 700; cursor: pointer; }
+    .eq-seo-faq p { color: var(--text-muted); line-height: 1.7; margin: .65rem 0 0; }
+    .eq-seo-cta { display: flex; gap: .8rem; flex-wrap: wrap; margin: 1.8rem 0 0; }
+    .eq-seo-note { color: rgba(255,255,255,.55); font-size: .86rem; line-height: 1.65; margin-top: 2.5rem; border-top: 1px solid var(--glass-border); padding-top: 1.1rem; max-width: 60rem; }
+    .eq-seo-table { width: 100%; border-collapse: collapse; margin-top: 1.3rem; }
+    .eq-seo-table th, .eq-seo-table td { text-align: left; padding: .75rem .85rem; border-bottom: 1px solid var(--glass-border); vertical-align: top; line-height: 1.6; }
+    .eq-seo-table th { color: var(--text-light); font-weight: 700; font-size: .9rem; }
+    .eq-seo-table td { color: var(--text-muted); font-size: .93rem; }
+    .eq-seo-table td:first-child { color: var(--text-light); font-weight: 600; }
+<!--#--></style><section class="gradient-bg eq-seo-shell" data-node-hydration="83"><div class="legal-bg-orb legal-bg-orb-left"></div><div class="legal-bg-orb legal-bg-orb-right"></div><div class="container eq-seo-inner"><span class="eq-seo-eyebrow"><!--node-id84-->Markets &#38; exchanges<!--#--></span><h1 class="eq-seo-h1"><!--node-id85-->Every market and exchange EpochalQuant automates<!--#--></h1><p class="eq-seo-lede"><!--node-id86-->One page per asset and per exchange, each with the credentials, market type and order-sizing rules that actually apply. Start from the coin you trade or the venue you hold it on.<!--#--></p><div class="eq-seo-pillars" data-node-hydration="87"><div class="eq-seo-pillar"><h3><!--node-id88-->Test before you risk<!--#--></h3><p><!--node-id89-->Backtest and paper trade every configuration first. Walk-forward validation is on every plan, including free.<!--#--></p></div><div class="eq-seo-pillar"><h3><!--node-id90-->Keep custody<!--#--></h3><p><!--node-id91-->Your coins never leave your exchange account. Connect a trade-only API key with withdrawals disabled.<!--#--></p></div><div class="eq-seo-pillar"><h3><!--node-id92-->Control risk<!--#--></h3><p><!--node-id93-->Position caps, drawdown breakers, stop-losses and a paper-first default before anything touches live capital.<!--#--></p></div></div><h2 class="eq-seo-h2" data-node-hydration="94"><!--node-id95-->Assets<!--#--></h2><div class="eq-seo-chips" data-node-hydration="96"><a href="/en-us/trade/bitcoin" class="eq-seo-chip" data-node-hydration="97,click:1"><!--node-id98-->BTC · Bitcoin<!--#--></a><a href="/en-us/trade/ethereum" class="eq-seo-chip" data-node-hydration="99,click:1"><!--node-id100-->ETH · Ethereum<!--#--></a><a href="/en-us/trade/solana" class="eq-seo-chip" data-node-hydration="101,click:1"><!--node-id102-->SOL · Solana<!--#--></a><a href="/en-us/trade/xrp" class="eq-seo-chip" data-node-hydration="103,click:1"><!--node-id104-->XRP · XRP<!--#--></a><a href="/en-us/trade/cardano" class="eq-seo-chip" data-node-hydration="105,click:1"><!--node-id106-->ADA · Cardano<!--#--></a><a href="/en-us/trade/dogecoin" class="eq-seo-chip" data-node-hydration="107,click:1"><!--node-id108-->DOGE · Dogecoin<!--#--></a><a href="/en-us/trade/bnb" class="eq-seo-chip" data-node-hydration="109,click:1"><!--node-id110-->BNB · BNB<!--#--></a><a href="/en-us/trade/avalanche" class="eq-seo-chip" data-node-hydration="111,click:1"><!--node-id112-->AVAX · Avalanche<!--#--></a><a href="/en-us/trade/chainlink" class="eq-seo-chip" data-node-hydration="113,click:1"><!--node-id114-->LINK · Chainlink<!--#--></a><a href="/en-us/trade/polkadot" class="eq-seo-chip" data-node-hydration="115,click:1"><!--node-id116-->DOT · Polkadot<!--#--></a><a href="/en-us/trade/litecoin" class="eq-seo-chip" data-node-hydration="117,click:1"><!--node-id118-->LTC · Litecoin<!--#--></a><a href="/en-us/trade/stellar" class="eq-seo-chip" data-node-hydration="119,click:1"><!--node-id120-->XLM · Stellar<!--#--></a><a href="/en-us/trade/tron" class="eq-seo-chip" data-node-hydration="121,click:1"><!--node-id122-->TRX · TRON<!--#--></a><a href="/en-us/trade/polygon" class="eq-seo-chip" data-node-hydration="123,click:1"><!--node-id124-->POL · Polygon<!--#--></a><a href="/en-us/trade/bitcoin-cash" class="eq-seo-chip" data-node-hydration="125,click:1"><!--node-id126-->BCH · Bitcoin Cash<!--#--></a><a href="/en-us/trade/cosmos" class="eq-seo-chip" data-node-hydration="127,click:1"><!--node-id128-->ATOM · Cosmos<!--#--></a><a href="/en-us/trade/algorand" class="eq-seo-chip" data-node-hydration="129,click:1"><!--node-id130-->ALGO · Algorand<!--#--></a><a href="/en-us/trade/uniswap" class="eq-seo-chip" data-node-hydration="131,click:1"><!--node-id132-->UNI · Uniswap<!--#--></a><a href="/en-us/trade/aave" class="eq-seo-chip" data-node-hydration="133,click:1"><!--node-id134-->AAVE · Aave<!--#--></a><a href="/en-us/trade/near" class="eq-seo-chip" data-node-hydration="135,click:1"><!--node-id136-->NEAR · NEAR Protocol<!--#--></a><a href="/en-us/trade/filecoin" class="eq-seo-chip" data-node-hydration="137,click:1"><!--node-id138-->FIL · Filecoin<!--#--></a><a href="/en-us/trade/ethereum-classic" class="eq-seo-chip" data-node-hydration="139,click:1"><!--node-id140-->ETC · Ethereum Classic<!--#--></a><a href="/en-us/trade/shiba-inu" class="eq-seo-chip" data-node-hydration="141,click:1"><!--node-id142-->SHIB · Shiba Inu<!--#--></a><a href="/en-us/trade/pepe" class="eq-seo-chip" data-node-hydration="143,click:1"><!--node-id144-->PEPE · Pepe<!--#--></a><a href="/en-us/trade/dogwifhat" class="eq-seo-chip" data-node-hydration="145,click:1"><!--node-id146-->WIF · dogwifhat<!--#--></a><a href="/en-us/trade/bonk" class="eq-seo-chip" data-node-hydration="147,click:1"><!--node-id148-->BONK · Bonk<!--#--></a><a href="/en-us/trade/arbitrum" class="eq-seo-chip" data-node-hydration="149,click:1"><!--node-id150-->ARB · Arbitrum<!--#--></a><a href="/en-us/trade/optimism" class="eq-seo-chip" data-node-hydration="151,click:1"><!--node-id152-->OP · Optimism<!--#--></a><a href="/en-us/trade/sui" class="eq-seo-chip" data-node-hydration="153,click:1"><!--node-id154-->SUI · Sui<!--#--></a><a href="/en-us/trade/aptos" class="eq-seo-chip" data-node-hydration="155,click:1"><!--node-id156-->APT · Aptos<!--#--></a><a href="/en-us/trade/sei" class="eq-seo-chip" data-node-hydration="157,click:1"><!--node-id158-->SEI · Sei<!--#--></a><a href="/en-us/trade/celestia" class="eq-seo-chip" data-node-hydration="159,click:1"><!--node-id160-->TIA · Celestia<!--#--></a><a href="/en-us/trade/injective" class="eq-seo-chip" data-node-hydration="161,click:1"><!--node-id162-->INJ · Injective<!--#--></a><a href="/en-us/trade/immutable" class="eq-seo-chip" data-node-hydration="163,click:1"><!--node-id164-->IMX · Immutable<!--#--></a><a href="/en-us/trade/stacks" class="eq-seo-chip" data-node-hydration="165,click:1"><!--node-id166-->STX · Stacks<!--#--></a><a href="/en-us/trade/render" class="eq-seo-chip" data-node-hydration="167,click:1"><!--node-id168-->RENDER · Render<!--#--></a><a href="/en-us/trade/lido-dao" class="eq-seo-chip" data-node-hydration="169,click:1"><!--node-id170-->LDO · Lido DAO<!--#--></a><a href="/en-us/trade/the-graph" class="eq-seo-chip" data-node-hydration="171,click:1"><!--node-id172-->GRT · The Graph<!--#--></a><a href="/en-us/trade/hedera" class="eq-seo-chip" data-node-hydration="173,click:1"><!--node-id174-->HBAR · Hedera<!--#--></a><a href="/en-us/trade/internet-computer" class="eq-seo-chip" data-node-hydration="175,click:1"><!--node-id176-->ICP · Internet Computer<!--#--></a><a href="/en-us/trade/toncoin" class="eq-seo-chip" data-node-hydration="177,click:1"><!--node-id178-->TON · Toncoin<!--#--></a><a href="/en-us/trade/vechain" class="eq-seo-chip" data-node-hydration="179,click:1"><!--node-id180-->VET · VeChain<!--#--></a><a href="/en-us/trade/tezos" class="eq-seo-chip" data-node-hydration="181,click:1"><!--node-id182-->XTZ · Tezos<!--#--></a></div><h2 class="eq-seo-h2" data-node-hydration="183"><!--node-id184-->Exchanges<!--#--></h2><div class="eq-seo-chips" data-node-hydration="185"><a href="/en-us/trade-on/binance" class="eq-seo-chip" data-node-hydration="186,click:1"><!--node-id187-->Binance<!--#--></a><a href="/en-us/trade-on/binance-futures" class="eq-seo-chip" data-node-hydration="188,click:1"><!--node-id189-->Binance Futures<!--#--></a><a href="/en-us/trade-on/coinbase" class="eq-seo-chip" data-node-hydration="190,click:1"><!--node-id191-->Coinbase Advanced<!--#--></a><a href="/en-us/trade-on/kraken" class="eq-seo-chip" data-node-hydration="192,click:1"><!--node-id193-->Kraken<!--#--></a><a href="/en-us/trade-on/kraken-futures" class="eq-seo-chip" data-node-hydration="194,click:1"><!--node-id195-->Kraken Futures<!--#--></a><a href="/en-us/trade-on/bybit" class="eq-seo-chip" data-node-hydration="196,click:1"><!--node-id197-->Bybit<!--#--></a><a href="/en-us/trade-on/okx" class="eq-seo-chip" data-node-hydration="198,click:1"><!--node-id199-->OKX<!--#--></a><a href="/en-us/trade-on/bitget" class="eq-seo-chip" data-node-hydration="200,click:1"><!--node-id201-->Bitget<!--#--></a><a href="/en-us/trade-on/kucoin" class="eq-seo-chip" data-node-hydration="202,click:1"><!--node-id203-->KuCoin<!--#--></a><a href="/en-us/trade-on/mexc" class="eq-seo-chip" data-node-hydration="204,click:1"><!--node-id205-->MEXC<!--#--></a><a href="/en-us/trade-on/coinex" class="eq-seo-chip" data-node-hydration="206,click:1"><!--node-id207-->CoinEx<!--#--></a><a href="/en-us/trade-on/blofin" class="eq-seo-chip" data-node-hydration="208,click:1"><!--node-id209-->BloFin<!--#--></a></div><h2 class="eq-seo-h2" data-node-hydration="210"><!--node-id211-->Popular asset + exchange combinations<!--#--></h2><div class="eq-seo-chips" data-node-hydration="212"><a href="/en-us/trade/bitcoin/binance" class="eq-seo-chip" data-node-hydration="213,click:1"><!--node-id214-->BTC · Binance<!--#--></a><a href="/en-us/trade/bitcoin/coinbase" class="eq-seo-chip" data-node-hydration="215,click:1"><!--node-id216-->BTC · Coinbase Advanced<!--#--></a><a href="/en-us/trade/bitcoin/kraken" class="eq-seo-chip" data-node-hydration="217,click:1"><!--node-id218-->BTC · Kraken<!--#--></a><a href="/en-us/trade/bitcoin/bybit" class="eq-seo-chip" data-node-hydration="219,click:1"><!--node-id220-->BTC · Bybit<!--#--></a><a href="/en-us/trade/bitcoin/okx" class="eq-seo-chip" data-node-hydration="221,click:1"><!--node-id222-->BTC · OKX<!--#--></a><a href="/en-us/trade/bitcoin/bitget" class="eq-seo-chip" data-node-hydration="223,click:1"><!--node-id224-->BTC · Bitget<!--#--></a><a href="/en-us/trade/bitcoin/kucoin" class="eq-seo-chip" data-node-hydration="225,click:1"><!--node-id226-->BTC · KuCoin<!--#--></a><a href="/en-us/trade/bitcoin/mexc" class="eq-seo-chip" data-node-hydration="227,click:1"><!--node-id228-->BTC · MEXC<!--#--></a><a href="/en-us/trade/bitcoin/coinex" class="eq-seo-chip" data-node-hydration="229,click:1"><!--node-id230-->BTC · CoinEx<!--#--></a><a href="/en-us/trade/bitcoin/binance-futures" class="eq-seo-chip" data-node-hydration="231,click:1"><!--node-id232-->BTC · Binance Futures<!--#--></a><a href="/en-us/trade/bitcoin/kraken-futures" class="eq-seo-chip" data-node-hydration="233,click:1"><!--node-id234-->BTC · Kraken Futures<!--#--></a><a href="/en-us/trade/bitcoin/blofin" class="eq-seo-chip" data-node-hydration="235,click:1"><!--node-id236-->BTC · BloFin<!--#--></a><a href="/en-us/trade/ethereum/binance" class="eq-seo-chip" data-node-hydration="237,click:1"><!--node-id238-->ETH · Binance<!--#--></a><a href="/en-us/trade/ethereum/coinbase" class="eq-seo-chip" data-node-hydration="239,click:1"><!--node-id240-->ETH · Coinbase Advanced<!--#--></a><a href="/en-us/trade/ethereum/kraken" class="eq-seo-chip" data-node-hydration="241,click:1"><!--node-id242-->ETH · Kraken<!--#--></a><a href="/en-us/trade/ethereum/bybit" class="eq-seo-chip" data-node-hydration="243,click:1"><!--node-id244-->ETH · Bybit<!--#--></a><a href="/en-us/trade/ethereum/okx" class="eq-seo-chip" data-node-hydration="245,click:1"><!--node-id246-->ETH · OKX<!--#--></a><a href="/en-us/trade/ethereum/bitget" class="eq-seo-chip" data-node-hydration="247,click:1"><!--node-id248-->ETH · Bitget<!--#--></a><a href="/en-us/trade/ethereum/kucoin" class="eq-seo-chip" data-node-hydration="249,click:1"><!--node-id250-->ETH · KuCoin<!--#--></a><a href="/en-us/trade/ethereum/mexc" class="eq-seo-chip" data-node-hydration="251,click:1"><!--node-id252-->ETH · MEXC<!--#--></a><a href="/en-us/trade/ethereum/coinex" class="eq-seo-chip" data-node-hydration="253,click:1"><!--node-id254-->ETH · CoinEx<!--#--></a><a href="/en-us/trade/ethereum/binance-futures" class="eq-seo-chip" data-node-hydration="255,click:1"><!--node-id256-->ETH · Binance Futures<!--#--></a><a href="/en-us/trade/ethereum/kraken-futures" class="eq-seo-chip" data-node-hydration="257,click:1"><!--node-id258-->ETH · Kraken Futures<!--#--></a><a href="/en-us/trade/ethereum/blofin" class="eq-seo-chip" data-node-hydration="259,click:1"><!--node-id260-->ETH · BloFin<!--#--></a><a href="/en-us/trade/solana/binance" class="eq-seo-chip" data-node-hydration="261,click:1"><!--node-id262-->SOL · Binance<!--#--></a><a href="/en-us/trade/solana/coinbase" class="eq-seo-chip" data-node-hydration="263,click:1"><!--node-id264-->SOL · Coinbase Advanced<!--#--></a><a href="/en-us/trade/solana/kraken" class="eq-seo-chip" data-node-hydration="265,click:1"><!--node-id266-->SOL · Kraken<!--#--></a><a href="/en-us/trade/solana/bybit" class="eq-seo-chip" data-node-hydration="267,click:1"><!--node-id268-->SOL · Bybit<!--#--></a><a href="/en-us/trade/solana/okx" class="eq-seo-chip" data-node-hydration="269,click:1"><!--node-id270-->SOL · OKX<!--#--></a><a href="/en-us/trade/solana/bitget" class="eq-seo-chip" data-node-hydration="271,click:1"><!--node-id272-->SOL · Bitget<!--#--></a><a href="/en-us/trade/solana/kucoin" class="eq-seo-chip" data-node-hydration="273,click:1"><!--node-id274-->SOL · KuCoin<!--#--></a><a href="/en-us/trade/solana/mexc" class="eq-seo-chip" data-node-hydration="275,click:1"><!--node-id276-->SOL · MEXC<!--#--></a><a href="/en-us/trade/solana/coinex" class="eq-seo-chip" data-node-hydration="277,click:1"><!--node-id278-->SOL · CoinEx<!--#--></a><a href="/en-us/trade/solana/binance-futures" class="eq-seo-chip" data-node-hydration="279,click:1"><!--node-id280-->SOL · Binance Futures<!--#--></a><a href="/en-us/trade/solana/kraken-futures" class="eq-seo-chip" data-node-hydration="281,click:1"><!--node-id282-->SOL · Kraken Futures<!--#--></a><a href="/en-us/trade/solana/blofin" class="eq-seo-chip" data-node-hydration="283,click:1"><!--node-id284-->SOL · BloFin<!--#--></a><a href="/en-us/trade/xrp/binance" class="eq-seo-chip" data-node-hydration="285,click:1"><!--node-id286-->XRP · Binance<!--#--></a><a href="/en-us/trade/xrp/coinbase" class="eq-seo-chip" data-node-hydration="287,click:1"><!--node-id288-->XRP · Coinbase Advanced<!--#--></a><a href="/en-us/trade/xrp/kraken" class="eq-seo-chip" data-node-hydration="289,click:1"><!--node-id290-->XRP · Kraken<!--#--></a><a href="/en-us/trade/xrp/bybit" class="eq-seo-chip" data-node-hydration="291,click:1"><!--node-id292-->XRP · Bybit<!--#--></a><a href="/en-us/trade/xrp/okx" class="eq-seo-chip" data-node-hydration="293,click:1"><!--node-id294-->XRP · OKX<!--#--></a><a href="/en-us/trade/xrp/bitget" class="eq-seo-chip" data-node-hydration="295,click:1"><!--node-id296-->XRP · Bitget<!--#--></a><a href="/en-us/trade/xrp/kucoin" class="eq-seo-chip" data-node-hydration="297,click:1"><!--node-id298-->XRP · KuCoin<!--#--></a><a href="/en-us/trade/xrp/mexc" class="eq-seo-chip" data-node-hydration="299,click:1"><!--node-id300-->XRP · MEXC<!--#--></a><a href="/en-us/trade/xrp/coinex" class="eq-seo-chip" data-node-hydration="301,click:1"><!--node-id302-->XRP · CoinEx<!--#--></a><a href="/en-us/trade/xrp/binance-futures" class="eq-seo-chip" data-node-hydration="303,click:1"><!--node-id304-->XRP · Binance Futures<!--#--></a><a href="/en-us/trade/xrp/kraken-futures" class="eq-seo-chip" data-node-hydration="305,click:1"><!--node-id306-->XRP · Kraken Futures<!--#--></a><a href="/en-us/trade/xrp/blofin" class="eq-seo-chip" data-node-hydration="307,click:1"><!--node-id308-->XRP · BloFin<!--#--></a><a href="/en-us/trade/cardano/binance" class="eq-seo-chip" data-node-hydration="309,click:1"><!--node-id310-->ADA · Binance<!--#--></a><a href="/en-us/trade/cardano/coinbase" class="eq-seo-chip" data-node-hydration="311,click:1"><!--node-id312-->ADA · Coinbase Advanced<!--#--></a><a href="/en-us/trade/cardano/kraken" class="eq-seo-chip" data-node-hydration="313,click:1"><!--node-id314-->ADA · Kraken<!--#--></a><a href="/en-us/trade/cardano/bybit" class="eq-seo-chip" data-node-hydration="315,click:1"><!--node-id316-->ADA · Bybit<!--#--></a><a href="/en-us/trade/cardano/okx" class="eq-seo-chip" data-node-hydration="317,click:1"><!--node-id318-->ADA · OKX<!--#--></a><a href="/en-us/trade/cardano/bitget" class="eq-seo-chip" data-node-hydration="319,click:1"><!--node-id320-->ADA · Bitget<!--#--></a><a href="/en-us/trade/cardano/kucoin" class="eq-seo-chip" data-node-hydration="321,click:1"><!--node-id322-->ADA · KuCoin<!--#--></a><a href="/en-us/trade/cardano/mexc" class="eq-seo-chip" data-node-hydration="323,click:1"><!--node-id324-->ADA · MEXC<!--#--></a><a href="/en-us/trade/cardano/coinex" class="eq-seo-chip" data-node-hydration="325,click:1"><!--node-id326-->ADA · CoinEx<!--#--></a><a href="/en-us/trade/cardano/binance-futures" class="eq-seo-chip" data-node-hydration="327,click:1"><!--node-id328-->ADA · Binance Futures<!--#--></a><a href="/en-us/trade/cardano/kraken-futures" class="eq-seo-chip" data-node-hydration="329,click:1"><!--node-id330-->ADA · Kraken Futures<!--#--></a><a href="/en-us/trade/cardano/blofin" class="eq-seo-chip" data-node-hydration="331,click:1"><!--node-id332-->ADA · BloFin<!--#--></a><a href="/en-us/trade/dogecoin/binance" class="eq-seo-chip" data-node-hydration="333,click:1"><!--node-id334-->DOGE · Binance<!--#--></a><a href="/en-us/trade/dogecoin/coinbase" class="eq-seo-chip" data-node-hydration="335,click:1"><!--node-id336-->DOGE · Coinbase Advanced<!--#--></a><a href="/en-us/trade/dogecoin/kraken" class="eq-seo-chip" data-node-hydration="337,click:1"><!--node-id338-->DOGE · Kraken<!--#--></a><a href="/en-us/trade/dogecoin/bybit" class="eq-seo-chip" data-node-hydration="339,click:1"><!--node-id340-->DOGE · Bybit<!--#--></a><a href="/en-us/trade/dogecoin/okx" class="eq-seo-chip" data-node-hydration="341,click:1"><!--node-id342-->DOGE · OKX<!--#--></a><a href="/en-us/trade/dogecoin/bitget" class="eq-seo-chip" data-node-hydration="343,click:1"><!--node-id344-->DOGE · Bitget<!--#--></a><a href="/en-us/trade/dogecoin/kucoin" class="eq-seo-chip" data-node-hydration="345,click:1"><!--node-id346-->DOGE · KuCoin<!--#--></a><a href="/en-us/trade/dogecoin/mexc" class="eq-seo-chip" data-node-hydration="347,click:1"><!--node-id348-->DOGE · MEXC<!--#--></a><a href="/en-us/trade/dogecoin/coinex" class="eq-seo-chip" data-node-hydration="349,click:1"><!--node-id350-->DOGE · CoinEx<!--#--></a><a href="/en-us/trade/dogecoin/binance-futures" class="eq-seo-chip" data-node-hydration="351,click:1"><!--node-id352-->DOGE · Binance Futures<!--#--></a><a href="/en-us/trade/dogecoin/kraken-futures" class="eq-seo-chip" data-node-hydration="353,click:1"><!--node-id354-->DOGE · Kraken Futures<!--#--></a><a href="/en-us/trade/dogecoin/blofin" class="eq-seo-chip" data-node-hydration="355,click:1"><!--node-id356-->DOGE · BloFin<!--#--></a><a href="/en-us/trade/bnb/binance" class="eq-seo-chip" data-node-hydration="357,click:1"><!--node-id358-->BNB · Binance<!--#--></a><a href="/en-us/trade/bnb/bybit" class="eq-seo-chip" data-node-hydration="359,click:1"><!--node-id360-->BNB · Bybit<!--#--></a><a href="/en-us/trade/bnb/okx" class="eq-seo-chip" data-node-hydration="361,click:1"><!--node-id362-->BNB · OKX<!--#--></a><a href="/en-us/trade/bnb/bitget" class="eq-seo-chip" data-node-hydration="363,click:1"><!--node-id364-->BNB · Bitget<!--#--></a><a href="/en-us/trade/bnb/kucoin" class="eq-seo-chip" data-node-hydration="365,click:1"><!--node-id366-->BNB · KuCoin<!--#--></a><a href="/en-us/trade/bnb/mexc" class="eq-seo-chip" data-node-hydration="367,click:1"><!--node-id368-->BNB · MEXC<!--#--></a><a href="/en-us/trade/bnb/coinex" class="eq-seo-chip" data-node-hydration="369,click:1"><!--node-id370-->BNB · CoinEx<!--#--></a><a href="/en-us/trade/bnb/binance-futures" class="eq-seo-chip" data-node-hydration="371,click:1"><!--node-id372-->BNB · Binance Futures<!--#--></a><a href="/en-us/trade/bnb/blofin" class="eq-seo-chip" data-node-hydration="373,click:1"><!--node-id374-->BNB · BloFin<!--#--></a><a href="/en-us/trade/avalanche/binance" class="eq-seo-chip" data-node-hydration="375,click:1"><!--node-id376-->AVAX · Binance<!--#--></a><a href="/en-us/trade/avalanche/coinbase" class="eq-seo-chip" data-node-hydration="377,click:1"><!--node-id378-->AVAX · Coinbase Advanced<!--#--></a><a href="/en-us/trade/avalanche/kraken" class="eq-seo-chip" data-node-hydration="379,click:1"><!--node-id380-->AVAX · Kraken<!--#--></a><a href="/en-us/trade/avalanche/bybit" class="eq-seo-chip" data-node-hydration="381,click:1"><!--node-id382-->AVAX · Bybit<!--#--></a><a href="/en-us/trade/avalanche/okx" class="eq-seo-chip" data-node-hydration="383,click:1"><!--node-id384-->AVAX · OKX<!--#--></a><a href="/en-us/trade/avalanche/bitget" class="eq-seo-chip" data-node-hydration="385,click:1"><!--node-id386-->AVAX · Bitget<!--#--></a><a href="/en-us/trade/avalanche/kucoin" class="eq-seo-chip" data-node-hydration="387,click:1"><!--node-id388-->AVAX · KuCoin<!--#--></a><a href="/en-us/trade/avalanche/mexc" class="eq-seo-chip" data-node-hydration="389,click:1"><!--node-id390-->AVAX · MEXC<!--#--></a><a href="/en-us/trade/avalanche/coinex" class="eq-seo-chip" data-node-hydration="391,click:1"><!--node-id392-->AVAX · CoinEx<!--#--></a><a href="/en-us/trade/avalanche/binance-futures" class="eq-seo-chip" data-node-hydration="393,click:1"><!--node-id394-->AVAX · Binance Futures<!--#--></a><a href="/en-us/trade/avalanche/kraken-futures" class="eq-seo-chip" data-node-hydration="395,click:1"><!--node-id396-->AVAX · Kraken Futures<!--#--></a><a href="/en-us/trade/avalanche/blofin" class="eq-seo-chip" data-node-hydration="397,click:1"><!--node-id398-->AVAX · BloFin<!--#--></a><a href="/en-us/trade/chainlink/binance" class="eq-seo-chip" data-node-hydration="399,click:1"><!--node-id400-->LINK · Binance<!--#--></a><a href="/en-us/trade/chainlink/coinbase" class="eq-seo-chip" data-node-hydration="401,click:1"><!--node-id402-->LINK · Coinbase Advanced<!--#--></a><a href="/en-us/trade/chainlink/kraken" class="eq-seo-chip" data-node-hydration="403,click:1"><!--node-id404-->LINK · Kraken<!--#--></a><a href="/en-us/trade/chainlink/bybit" class="eq-seo-chip" data-node-hydration="405,click:1"><!--node-id406-->LINK · Bybit<!--#--></a><a href="/en-us/trade/chainlink/okx" class="eq-seo-chip" data-node-hydration="407,click:1"><!--node-id408-->LINK · OKX<!--#--></a><a href="/en-us/trade/chainlink/bitget" class="eq-seo-chip" data-node-hydration="409,click:1"><!--node-id410-->LINK · Bitget<!--#--></a><a href="/en-us/trade/chainlink/kucoin" class="eq-seo-chip" data-node-hydration="411,click:1"><!--node-id412-->LINK · KuCoin<!--#--></a><a href="/en-us/trade/chainlink/mexc" class="eq-seo-chip" data-node-hydration="413,click:1"><!--node-id414-->LINK · MEXC<!--#--></a><a href="/en-us/trade/chainlink/coinex" class="eq-seo-chip" data-node-hydration="415,click:1"><!--node-id416-->LINK · CoinEx<!--#--></a><a href="/en-us/trade/chainlink/binance-futures" class="eq-seo-chip" data-node-hydration="417,click:1"><!--node-id418-->LINK · Binance Futures<!--#--></a><a href="/en-us/trade/chainlink/kraken-futures" class="eq-seo-chip" data-node-hydration="419,click:1"><!--node-id420-->LINK · Kraken Futures<!--#--></a><a href="/en-us/trade/chainlink/blofin" class="eq-seo-chip" data-node-hydration="421,click:1"><!--node-id422-->LINK · BloFin<!--#--></a><a href="/en-us/trade/polkadot/binance" class="eq-seo-chip" data-node-hydration="423,click:1"><!--node-id424-->DOT · Binance<!--#--></a><a href="/en-us/trade/polkadot/coinbase" class="eq-seo-chip" data-node-hydration="425,click:1"><!--node-id426-->DOT · Coinbase Advanced<!--#--></a><a href="/en-us/trade/polkadot/kraken" class="eq-seo-chip" data-node-hydration="427,click:1"><!--node-id428-->DOT · Kraken<!--#--></a><a href="/en-us/trade/polkadot/bybit" class="eq-seo-chip" data-node-hydration="429,click:1"><!--node-id430-->DOT · Bybit<!--#--></a><a href="/en-us/trade/polkadot/okx" class="eq-seo-chip" data-node-hydration="431,click:1"><!--node-id432-->DOT · OKX<!--#--></a><a href="/en-us/trade/polkadot/bitget" class="eq-seo-chip" data-node-hydration="433,click:1"><!--node-id434-->DOT · Bitget<!--#--></a><a href="/en-us/trade/polkadot/kucoin" class="eq-seo-chip" data-node-hydration="435,click:1"><!--node-id436-->DOT · KuCoin<!--#--></a><a href="/en-us/trade/polkadot/mexc" class="eq-seo-chip" data-node-hydration="437,click:1"><!--node-id438-->DOT · MEXC<!--#--></a><a href="/en-us/trade/polkadot/coinex" class="eq-seo-chip" data-node-hydration="439,click:1"><!--node-id440-->DOT · CoinEx<!--#--></a><a href="/en-us/trade/polkadot/binance-futures" class="eq-seo-chip" data-node-hydration="441,click:1"><!--node-id442-->DOT · Binance Futures<!--#--></a><a href="/en-us/trade/polkadot/kraken-futures" class="eq-seo-chip" data-node-hydration="443,click:1"><!--node-id444-->DOT · Kraken Futures<!--#--></a><a href="/en-us/trade/polkadot/blofin" class="eq-seo-chip" data-node-hydration="445,click:1"><!--node-id446-->DOT · BloFin<!--#--></a><a href="/en-us/trade/litecoin/binance" class="eq-seo-chip" data-node-hydration="447,click:1"><!--node-id448-->LTC · Binance<!--#--></a><a href="/en-us/trade/litecoin/coinbase" class="eq-seo-chip" data-node-hydration="449,click:1"><!--node-id450-->LTC · Coinbase Advanced<!--#--></a><a href="/en-us/trade/litecoin/kraken" class="eq-seo-chip" data-node-hydration="451,click:1"><!--node-id452-->LTC · Kraken<!--#--></a><a href="/en-us/trade/litecoin/bybit" class="eq-seo-chip" data-node-hydration="453,click:1"><!--node-id454-->LTC · Bybit<!--#--></a><a href="/en-us/trade/litecoin/okx" class="eq-seo-chip" data-node-hydration="455,click:1"><!--node-id456-->LTC · OKX<!--#--></a><a href="/en-us/trade/litecoin/bitget" class="eq-seo-chip" data-node-hydration="457,click:1"><!--node-id458-->LTC · Bitget<!--#--></a><a href="/en-us/trade/litecoin/kucoin" class="eq-seo-chip" data-node-hydration="459,click:1"><!--node-id460-->LTC · KuCoin<!--#--></a><a href="/en-us/trade/litecoin/mexc" class="eq-seo-chip" data-node-hydration="461,click:1"><!--node-id462-->LTC · MEXC<!--#--></a><a href="/en-us/trade/litecoin/coinex" class="eq-seo-chip" data-node-hydration="463,click:1"><!--node-id464-->LTC · CoinEx<!--#--></a><a href="/en-us/trade/litecoin/binance-futures" class="eq-seo-chip" data-node-hydration="465,click:1"><!--node-id466-->LTC · Binance Futures<!--#--></a><a href="/en-us/trade/litecoin/kraken-futures" class="eq-seo-chip" data-node-hydration="467,click:1"><!--node-id468-->LTC · Kraken Futures<!--#--></a><a href="/en-us/trade/litecoin/blofin" class="eq-seo-chip" data-node-hydration="469,click:1"><!--node-id470-->LTC · BloFin<!--#--></a><a href="/en-us/trade/stellar/binance" class="eq-seo-chip" data-node-hydration="471,click:1"><!--node-id472-->XLM · Binance<!--#--></a><a href="/en-us/trade/stellar/coinbase" class="eq-seo-chip" data-node-hydration="473,click:1"><!--node-id474-->XLM · Coinbase Advanced<!--#--></a><a href="/en-us/trade/stellar/kraken" class="eq-seo-chip" data-node-hydration="475,click:1"><!--node-id476-->XLM · Kraken<!--#--></a><a href="/en-us/trade/stellar/bybit" class="eq-seo-chip" data-node-hydration="477,click:1"><!--node-id478-->XLM · Bybit<!--#--></a><a href="/en-us/trade/stellar/okx" class="eq-seo-chip" data-node-hydration="479,click:1"><!--node-id480-->XLM · OKX<!--#--></a><a href="/en-us/trade/stellar/bitget" class="eq-seo-chip" data-node-hydration="481,click:1"><!--node-id482-->XLM · Bitget<!--#--></a><a href="/en-us/trade/stellar/kucoin" class="eq-seo-chip" data-node-hydration="483,click:1"><!--node-id484-->XLM · KuCoin<!--#--></a><a href="/en-us/trade/stellar/mexc" class="eq-seo-chip" data-node-hydration="485,click:1"><!--node-id486-->XLM · MEXC<!--#--></a><a href="/en-us/trade/stellar/coinex" class="eq-seo-chip" data-node-hydration="487,click:1"><!--node-id488-->XLM · CoinEx<!--#--></a><a href="/en-us/trade/stellar/binance-futures" class="eq-seo-chip" data-node-hydration="489,click:1"><!--node-id490-->XLM · Binance Futures<!--#--></a><a href="/en-us/trade/stellar/blofin" class="eq-seo-chip" data-node-hydration="491,click:1"><!--node-id492-->XLM · BloFin<!--#--></a><a href="/en-us/trade/tron/binance" class="eq-seo-chip" data-node-hydration="493,click:1"><!--node-id494-->TRX · Binance<!--#--></a><a href="/en-us/trade/tron/kraken" class="eq-seo-chip" data-node-hydration="495,click:1"><!--node-id496-->TRX · Kraken<!--#--></a><a href="/en-us/trade/tron/bybit" class="eq-seo-chip" data-node-hydration="497,click:1"><!--node-id498-->TRX · Bybit<!--#--></a><a href="/en-us/trade/tron/okx" class="eq-seo-chip" data-node-hydration="499,click:1"><!--node-id500-->TRX · OKX<!--#--></a><a href="/en-us/trade/tron/bitget" class="eq-seo-chip" data-node-hydration="501,click:1"><!--node-id502-->TRX · Bitget<!--#--></a><a href="/en-us/trade/tron/kucoin" class="eq-seo-chip" data-node-hydration="503,click:1"><!--node-id504-->TRX · KuCoin<!--#--></a><a href="/en-us/trade/tron/mexc" class="eq-seo-chip" data-node-hydration="505,click:1"><!--node-id506-->TRX · MEXC<!--#--></a><a href="/en-us/trade/tron/coinex" class="eq-seo-chip" data-node-hydration="507,click:1"><!--node-id508-->TRX · CoinEx<!--#--></a><a href="/en-us/trade/tron/binance-futures" class="eq-seo-chip" data-node-hydration="509,click:1"><!--node-id510-->TRX · Binance Futures<!--#--></a><a href="/en-us/trade/tron/blofin" class="eq-seo-chip" data-node-hydration="511,click:1"><!--node-id512-->TRX · BloFin<!--#--></a><a href="/en-us/trade/polygon/binance" class="eq-seo-chip" data-node-hydration="513,click:1"><!--node-id514-->POL · Binance<!--#--></a><a href="/en-us/trade/polygon/coinbase" class="eq-seo-chip" data-node-hydration="515,click:1"><!--node-id516-->POL · Coinbase Advanced<!--#--></a><a href="/en-us/trade/polygon/kraken" class="eq-seo-chip" data-node-hydration="517,click:1"><!--node-id518-->POL · Kraken<!--#--></a><a href="/en-us/trade/polygon/bybit" class="eq-seo-chip" data-node-hydration="519,click:1"><!--node-id520-->POL · Bybit<!--#--></a><a href="/en-us/trade/polygon/okx" class="eq-seo-chip" data-node-hydration="521,click:1"><!--node-id522-->POL · OKX<!--#--></a><a href="/en-us/trade/polygon/bitget" class="eq-seo-chip" data-node-hydration="523,click:1"><!--node-id524-->POL · Bitget<!--#--></a><a href="/en-us/trade/polygon/kucoin" class="eq-seo-chip" data-node-hydration="525,click:1"><!--node-id526-->POL · KuCoin<!--#--></a><a href="/en-us/trade/polygon/mexc" class="eq-seo-chip" data-node-hydration="527,click:1"><!--node-id528-->POL · MEXC<!--#--></a><a href="/en-us/trade/polygon/coinex" class="eq-seo-chip" data-node-hydration="529,click:1"><!--node-id530-->POL · CoinEx<!--#--></a><a href="/en-us/trade/polygon/binance-futures" class="eq-seo-chip" data-node-hydration="531,click:1"><!--node-id532-->POL · Binance Futures<!--#--></a><a href="/en-us/trade/polygon/kraken-futures" class="eq-seo-chip" data-node-hydration="533,click:1"><!--node-id534-->POL · Kraken Futures<!--#--></a><a href="/en-us/trade/polygon/blofin" class="eq-seo-chip" data-node-hydration="535,click:1"><!--node-id536-->POL · BloFin<!--#--></a></div><h2 class="eq-seo-h2" data-node-hydration="537"><!--node-id538-->What our own research says about each strategy family<!--#--></h2><p class="eq-seo-p" data-node-hydration="539"><!--node-id540-->We ran roughly 3.5 million backtests and published the failures alongside the one result that survived. These verdicts apply to the strategy families you can run here, and none of them is a forecast.<!--#--></p><ul class="eq-seo-verdicts" data-node-hydration="541"><li><!--node-id542-->Funding fade — the only edge we ratified. Fading extreme perpetual funding on BTC and ETH cleared realistic costs out-of-sample (pooled t = 3.36). It needs a perpetual futures market, so it does not apply to spot-only assets.<!--#--></li><li><!--node-id543-->Price-indicator strategies — no configuration we tested survived rolling multi-fold walk-forward validation. Single flattering backtests are exactly what walk-forward is there to catch.<!--#--></li><li><!--node-id544-->Grid — weak. It did not clear our ratified-edge bar in testing. It remains available as a tool, not as a validated edge.<!--#--></li><li><!--node-id545-->Donchian breakout — unratified. Implemented and testable, never validated as an edge.<!--#--></li><li><!--node-id546-->Market making — failed. The raw edge was negative before a single fee was paid.<!--#--></li><li><!--node-id547-->Drawdown Shield — a trend filter plus volatility targeting cut maximum drawdown by roughly 35-40% in backtests. It is a risk tool, it is backtest-only today, and it is not an alpha claim.<!--#--></li></ul><p class="eq-seo-p" style="margin-top: 2rem;" data-node-hydration="548"><!--node-id549-->Comparing platforms instead? Read the head-to-head breakdowns.<!--#--></p><div class="eq-seo-chips" data-node-hydration="550"><a href="/en-us/compare/cryptohopper" class="eq-seo-chip" data-node-hydration="551,click:1"><!--node-id552-->vs Cryptohopper<!--#--></a><a href="/en-us/compare/3commas" class="eq-seo-chip" data-node-hydration="553,click:1"><!--node-id554-->vs 3Commas<!--#--></a><a href="/en-us/compare/bitsgap" class="eq-seo-chip" data-node-hydration="555,click:1"><!--node-id556-->vs Bitsgap<!--#--></a><a href="/en-us/compare/coinrule" class="eq-seo-chip" data-node-hydration="557,click:1"><!--node-id558-->vs Coinrule<!--#--></a><a href="/en-us/compare/pionex" class="eq-seo-chip" data-node-hydration="559,click:1"><!--node-id560-->vs Pionex<!--#--></a><a href="/en-us/compare/wundertrading" class="eq-seo-chip" data-node-hydration="561,click:1"><!--node-id562-->vs WunderTrading<!--#--></a></div><div class="eq-seo-cta" data-node-hydration="563"><a href="/en-us/register" class="btn btn-primary" data-node-hydration="564,click:1"><!--node-id565-->Start building a strategy<!--#--></a><a href="/en-us/broker-api-guide" class="btn btn-outline-custom" data-node-hydration="566,click:1"><!--node-id567-->API key setup guide<!--#--></a><a href="/en-us/pricing" class="btn btn-outline-custom" data-node-hydration="568,click:1"><!--node-id569-->See pricing<!--#--></a></div><p class="eq-seo-note" data-node-hydration="570"><!--node-id571-->EpochalQuant is trading software, not financial advice, and we do not promise returns. Backtests are hypothetical and past performance does not predict future results. Market availability, order types, API permissions and listings depend on your exchange and jurisdiction and change without notice.<!--#--></p></div></section></main><!--placeholder572--><!--placeholder573--><div style="position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 1100; display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; max-width: min(calc(100vw - 1.5rem), 22rem);" data-node-hydration="574"><!--placeholder575--><button type="button" style="display: inline-flex; align-items: center; gap: clamp(0.5rem, 2.2vw, 0.65rem); padding: clamp(0.72rem, 2.8vw, 0.85rem) clamp(1rem, 4vw, 1.25rem); border-radius: 999px; background: rgba(8, 15, 26, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: var(--text-light); font-size: clamp(0.9rem, 3vw, 1rem); font-weight: 700; cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); backdrop-filter: blur(12px);" data-node-hydration="576,click:1"><span style="display: inline-flex; align-items: center; justify-content: center; width: clamp(1.6rem, 5.8vw, 1.85rem); height: clamp(1.6rem, 5.8vw, 1.85rem); border-radius: 999px; background: rgba(0, 200, 150, 0.22); color: var(--accent-green);"><i class="fas fa-robot" style="font-size: clamp(0.82rem, 3vw, 0.95rem);"></i></span><!--node-id577-->Chat with AI<!--#--></button></div><!--placeholder578--></div></div>
+    <div id="eq-client-root" data-eq-client-root></div>
+    <script src="/static/bootstrap_pre.js?v=wasm-a36f6b92d775a96e"></script>
+    <script type="module" src="/static/bootstrap.js?v=wasm-a36f6b92d775a96e"></script>
+</body>
+</html>

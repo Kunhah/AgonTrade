@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+    <!-- Google Tag Manager (externalized so CSP can keep script-src 'self') -->
+    <script defer src="/static/gtm.js?v=wasm-a36f6b92d775a96e"></script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Bot Options &amp; Raw JSON Reference | EpochalQuant</title>
+    <meta name="description" content="Full power-user reference for creating EpochalQuant bots with raw JSON: advanced fields, indicator, grid and ML config, validation rules, and examples for the web dashboard, REST API, Telegram and Discord.">
+    <meta name="author" content="EpochalQuant Research Team">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#3fcf9b">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/EpochalQuantLogoV3(logo).svg">
+    <meta name="eq-turnstile-site-key" content="">
+    <link rel="canonical" href="https://epochalquant.cloud/en-us/bot-json-guide/">
+    <link rel="alternate" type="application/rss+xml" title="EpochalQuant Research RSS" href="/feed.xml">
+    <link rel="alternate" type="application/feed+json" title="EpochalQuant Research JSON Feed" href="/feed.json">
+    <link rel="alternate" hreflang="en-US" href="https://epochalquant.cloud/en-us/bot-json-guide/">
+    <link rel="alternate" hreflang="pt-BR" href="https://epochalquant.cloud/pt-br/bot-json-guide/">
+    <link rel="alternate" hreflang="es-ES" href="https://epochalquant.cloud/es/bot-json-guide/">
+    <link rel="alternate" hreflang="x-default" href="https://epochalquant.cloud/en-us/bot-json-guide/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="EpochalQuant Trading">
+    <meta property="og:title" content="Advanced Bot Options &amp; Raw JSON Reference | EpochalQuant">
+    <meta property="og:description" content="Full power-user reference for creating EpochalQuant bots with raw JSON: advanced fields, indicator, grid and ML config, validation rules, and examples for the web dashboard, REST API, Telegram and Discord.">
+    <meta property="og:url" content="https://epochalquant.cloud/en-us/bot-json-guide/">
+    <meta property="og:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta property="og:image:alt" content="Advanced Bot Options &amp; Raw JSON Reference | EpochalQuant">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Advanced Bot Options &amp; Raw JSON Reference | EpochalQuant">
+    <meta name="twitter:description" content="Full power-user reference for creating EpochalQuant bots with raw JSON: advanced fields, indicator, grid and ML config, validation rules, and examples for the web dashboard, REST API, Telegram and Discord.">
+    <meta name="twitter:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta name="twitter:image:alt" content="Advanced Bot Options &amp; Raw JSON Reference | EpochalQuant">
+    <meta name="eq-asset-version" content="wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/epochalquant_frontend.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preload" as="fetch" type="application/wasm" href="/epochalquant_frontend_bg.wasm?v=wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/static/bootstrap.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preconnect" href="https://api.binance.com" crossorigin>
+    <link rel="dns-prefetch" href="https://api.binance.com">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://epochalquant.cloud/#organization",
+      "@type": "Organization",
+      "description": "Build, test, and automate crypto trading strategies. Validate every bot with backtests, walk-forward analysis, and paper trading before it reaches your capital.",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://epochalquant.cloud/images/EpochalQuantLogoV2(nobg).svg"
+      },
+      "name": "EpochalQuant Trading",
+      "url": "https://epochalquant.cloud/"
+    },
+    {
+      "@id": "https://epochalquant.cloud/#website",
+      "@type": "WebSite",
+      "inLanguage": [
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ],
+      "name": "EpochalQuant Trading",
+      "publisher": {
+        "@id": "https://epochalquant.cloud/#organization"
+      },
+      "url": "https://epochalquant.cloud/"
+    }
+  ]
+}
+    </script>
+    <style>
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #030712 !important;
+}
+
+body {
+  color: #edf7f4;
+}
+
+#eq-cookie-banner:not(.eq-cookie-ready) {
+  display: none !important;
+}
+
+/* The SSR root is painted before the WASM client tree mounts, then hidden
+   once the client root has children. Suppress animations and transitions
+   inside it so the SSR shows the final state without animating — otherwise
+   the same animations would replay when the client tree mounts. */
+[data-eq-ssr-root],
+[data-eq-ssr-root] *,
+[data-eq-ssr-root] *::before,
+[data-eq-ssr-root] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Hard guarantee that the SSR snapshot and the live client tree are never on
+   screen at the same time. `bootstrap.js` hides the SSR root as soon as the
+   client root has children; this is the CSS backstop for when that script is
+   blocked, errors, or runs late. Without it a slow hydration paints the whole
+   page twice — including two `position: fixed` navbars stacked on top of each
+   other, which reads as the nav text overlapping the logo.
+
+   The `:not([data-eq-boot-failed])` guard matters: a client tree that gains a
+   child but then fails to render anything usable would otherwise hide the SSR
+   shell and leave a blank page with no way back. bootstrap.js sets that
+   attribute on its failure path (and also empties #eq-client-root), so either
+   condition alone restores the fallback. The anti-double-paint protection is
+   fully retained for the healthy case. */
+body:not([data-eq-boot-failed]):has(#eq-client-root > *) [data-eq-ssr-root] {
+  display: none !important;
+}
+
+/* Critical navbar layout — guarantees the fixed-top horizontal bar paints
+   correctly even before bootstrap.css applies, preventing the unstyled
+   vertical-list flash on heavy routes (e.g. /arbitrage). Mirrors bootstrap's
+   .navbar / .navbar-expand-lg so there is zero visual change once the external
+   stylesheets load. Kept in sync with the inline block in frontend/index.html. */
+#mainNav {
+  position: fixed;
+  /* `--eq-banner-h` is injected by the site banner while a strip is on screen.
+     This MUST read the variable rather than hardcode 0: an `#id` selector beats
+     the `.navbar.fixed-top` rule the banner ships, so a hardcoded `top: 0` here
+     pinned the navbar over the strip and the banner was never visible. */
+  top: var(--eq-banner-h, 0px);
+  right: 0;
+  left: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+}
+#mainNav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 auto;
+  /* The brand keeps its intrinsic width; the nav side absorbs the squeeze. Without
+     these the two flex children both refuse to shrink (everything inside is
+     `white-space: nowrap`) and the nav list runs back over the logo. */
+  column-gap: 1rem;
+  min-width: 0;
+}
+#mainNav .navbar-brand {
+  flex: 0 0 auto;
+}
+#mainNav .navbar-collapse {
+  min-width: 0;
+}
+#mainNav .navbar-nav {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+#mainNav .nav-item { list-style: none; }
+/* Horizontal nav only above 1200px. Below that a logged-in user's 8+ links plus the
+   account menu cannot fit on one row, so they used to overflow and paint ON TOP of the
+   account menu. At <1200 the whole thing collapses to the hamburger (clean vertical
+   list); at >=1200 the three zones below are bounded so nothing can overlap. */
+@media (min-width: 1200px) {
+  #mainNav,
+  #mainNav .container { flex-wrap: nowrap; }
+  #mainNav .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-items: center;
+    min-width: 0;
+  }
+  #mainNav .navbar-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  /* Links are the only zone allowed to shrink/scroll; the More menu and the account
+     actions keep their intrinsic width and sit AFTER the links, so an overlong link row
+     scrolls within itself instead of spilling over the account menu. */
+  #mainNav .nav-primary { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+  #mainNav .nav-secondary,
+  #mainNav .nav-actions { flex: 0 0 auto; }
+  #mainNav .navbar-toggler { display: none; }
+}
+@media (max-width: 1199.98px) {
+  #mainNav .navbar-collapse:not(.show) { display: none; }
+}
+</style>
+    <link rel="stylesheet" href="/css/bootstrap.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/font-awesome.min.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/style.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/responsive.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/landing.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/eq-system.css?v=wasm-a36f6b92d775a96e">
+    <style>
+:root {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  padding-left: var(--mobile-safe-left);
+  padding-right: var(--mobile-safe-right);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.app-root,
+.dashboard-page,
+.main-content {
+  min-width: 0;
+}
+
+.app-root {
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+#eq-cookie-banner {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition: opacity 360ms ease, transform 360ms ease;
+  will-change: opacity, transform;
+}
+
+#eq-cookie-banner.eq-cookie-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: eq-cookie-enter 360ms ease both;
+}
+
+@keyframes eq-cookie-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dashboard-page .main-content {
+  padding-bottom: calc(1.5rem + var(--mobile-safe-bottom));
+}
+
+@media (max-width: 991px) {
+  .navbar {
+    padding-top: calc(0.45rem + var(--mobile-safe-top));
+    padding-bottom: 0.45rem;
+  }
+
+  .navbar-compact .container {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: max(0.75rem, var(--mobile-safe-left));
+    padding-right: max(0.75rem, var(--mobile-safe-right));
+  }
+
+  .navbar-compact .navbar-brand {
+    min-width: 0;
+    max-width: calc(100% - 3.25rem);
+    font-size: 1.05rem;
+    gap: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .navbar-compact .navbar-brand i {
+    font-size: 1rem;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-brand span {
+    margin-left: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-compact .navbar-toggler {
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-left: auto;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-collapse {
+    flex-basis: 100%;
+    max-height: calc(100dvh - 4.35rem - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+    overflow-y: auto;
+    margin-top: 0.45rem;
+    padding: 0.55rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .navbar-compact .navbar-collapse:not(.show) {
+    display: none;
+  }
+
+  .navbar-compact .navbar-collapse.show {
+    display: flex;
+  }
+
+  .navbar-compact .nav-primary,
+  .navbar-compact .nav-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem !important;
+  }
+
+  .navbar-compact .nav-secondary {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar-compact .nav-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-left: 0;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    min-height: 2.35rem;
+    padding: 0.48rem 0.55rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .navbar-compact .nav-more-toggle {
+    justify-content: center;
+  }
+
+  .navbar-compact .nav-more-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .nav-more-panel {
+    min-width: 0;
+  }
+
+  .language-switch,
+  .language-select {
+    width: 100%;
+  }
+
+  .language-switch {
+    grid-column: 1 / -1;
+    min-height: 2.35rem;
+    padding: 0.25rem 0.45rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+  }
+
+  .language-select {
+    min-width: 0;
+    padding: 0.32rem 0.45rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-compact .navbar-brand {
+    font-size: 0.98rem;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    font-size: 0.72rem;
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-page .container {
+    width: min(100%, 100vw - 1rem - var(--mobile-safe-left) - var(--mobile-safe-right));
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-page .auth-form {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page .auth-form {
+    padding: 1.15rem;
+    border-radius: 18px;
+  }
+
+  .dashboard-page .auth-form.auth-form-register {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.15rem 0.95rem;
+  }
+
+  .dashboard-page .form-input,
+  .dashboard-page .btn,
+  .dashboard-page select.form-input {
+    min-height: 2.75rem;
+  }
+}
+</style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJ6DC968"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <noscript>This application requires JavaScript to run.</noscript>
+    <div id="main" data-eq-ssr-root><div class="app-root" data-node-hydration="4"><a class="eq-skip-link" href="#eq-main"><!--node-id5-->Skip to content<!--#--></a><!--placeholder6--><nav class="navbar navbar-expand-xl fixed-top navbar-compact" id="mainNav" aria-label="Main" data-node-hydration="7"><div class="container"><a href="/en-us" class="navbar-brand" data-node-hydration="8,click:1"><img src="/images/EpochalQuantLogoV3(nobg).svg" alt="EpochalQuant" style="height: 1.5rem; width: auto; flex: 0 0 auto; display: inline-block; vertical-align: middle;" data-node-hydration="9"/><span data-node-hydration="10"><!--node-id11-->EpochalQuant<!--#--></span></a><button class="navbar-toggler" data-node-hydration="12,click:1"><svg class="eq-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="13"><!--placeholder14--><line x1="4" y1="7" x2="20" y2="7" data-node-hydration="15"></line><line x1="4" y1="12" x2="20" y2="12" data-node-hydration="16"></line><line x1="4" y1="17" x2="20" y2="17" data-node-hydration="17"></line></svg></button><div class="collapse navbar-collapse " id="navbarNav" data-node-hydration="18"><ul class="navbar-nav nav-primary"><li class="nav-item" data-node-hydration="19"><a href="/en-us" class="nav-link" data-node-hydration="20,click:1"><!--node-id21-->Home<!--#--></a></li><li class="nav-item" data-node-hydration="22"><a href="/en-us/blog" class="nav-link" data-node-hydration="23,click:1"><!--node-id24-->Blog<!--#--></a></li><li class="nav-item" data-node-hydration="25"><a href="/en-us/news" class="nav-link" style="position: relative;" data-node-hydration="26,click:1"><!--node-id27-->News<!--#--><!--placeholder28--></a></li><li class="nav-item"><!--placeholder29--></li><li class="nav-item"><!--placeholder30--></li><li class="nav-item"><!--placeholder31--></li><li class="nav-item"><!--placeholder32--></li><li class="nav-item"><!--placeholder33--></li></ul><ul class="navbar-nav nav-secondary"><li class="nav-item nav-panel-item"><a href="/en-us/login" class="nav-link" data-node-hydration="34,click:1"><!--node-id35-->Dashboard<!--#--></a></li><li class="nav-item nav-more"><details class="nav-more-menu"><summary class="nav-link nav-more-toggle"><!--node-id36-->More<!--#--></summary><div class="nav-more-panel"><a href="/en-us/beginner-guide" class="nav-link" data-node-hydration="37,click:1"><!--node-id38-->Beginner guide<!--#--></a><a href="/en-us/backtest" class="nav-link" data-node-hydration="39,click:1"><!--node-id40-->Backtest<!--#--></a><a href="/en-us/broker-api-guide" class="nav-link" data-node-hydration="41,click:1"><!--node-id42-->Broker setup<!--#--></a><a href="/en-us/bot-json-guide" class="nav-link" aria-current="page" data-node-hydration="43,click:1"><!--node-id44-->Bot JSON guide<!--#--></a><a href="/en-us/download" class="nav-link" data-node-hydration="45,click:1"><!--node-id46-->Download app<!--#--></a><a href="/en-us/pricing" class="nav-link" data-node-hydration="47,click:1"><!--node-id48-->Pricing<!--#--></a><a href="/en-us/register" class="nav-link" data-node-hydration="49,click:1"><!--node-id50-->Register<!--#--></a><a href="/en-us/freebies" class="nav-link" data-node-hydration="51,click:1"><!--node-id52-->Guides<!--#--></a><a href="/en-us/affiliate" class="nav-link" data-node-hydration="53,click:1"><!--node-id54-->Affiliates<!--#--></a><a href="/en-us/reseller" class="nav-link" data-node-hydration="55,click:1"><!--node-id56-->Resellers<!--#--></a><a href="/en-us/business" class="nav-link" data-node-hydration="57,click:1"><!--node-id58-->Business<!--#--></a><a href="/en-us/support" class="nav-link" data-node-hydration="59,click:1"><!--node-id60-->Support<!--#--></a><a href="/en-us/profile" class="nav-link" data-node-hydration="61,click:1"><!--node-id62-->Profile<!--#--></a></div></details></li></ul><div class="nav-actions"><a href="/en-us/login" class="btn btn-outline-custom" data-node-hydration="63,click:1"><!--node-id64-->Login<!--#--></a><a href="/en-us/register" class="btn btn-primary-custom nav-cta" data-node-hydration="65,click:1"><!--node-id66-->Build a bot free<!--#--></a><div class="language-switch"><svg class="eq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="67"><!--placeholder68--><circle cx="12" cy="12" r="9" data-node-hydration="69"></circle><line x1="3" y1="12" x2="21" y2="12" data-node-hydration="70"></line><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18z" data-node-hydration="71"></path></svg><label class="sr-only" for="language-select"><!--node-id72-->Language<!--#--></label><select class="language-select" id="language-select" value="en-us" data-node-hydration="73,change:1"><option value="en-us" selected=true data-node-hydration="74"><!--node-id75-->English<!--#--></option><option value="pt-br" data-node-hydration="76"><!--node-id77-->Português (BR)<!--#--></option><option value="es" data-node-hydration="78"><!--node-id79-->Español<!--#--></option></select></div></div></div></div></nav><!--placeholder80--><main id="eq-main" tabindex="-1"><style data-node-hydration="81"><!--node-id82-->
+.bjg-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    color: var(--text-primary, #edf3f8);
+}
+
+/* Hero */
+.bjg-hero { margin-bottom: 1.75rem; }
+.bjg-eyebrow {
+    display: inline-block;
+    padding: 0.28rem 0.7rem;
+    border: 1px solid rgba(0,182,133,0.45);
+    color: #9ef8c7;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+.bjg-title {
+    margin: 0.6rem 0 0.5rem;
+    font-size: clamp(1.6rem, 3.2vw, 2.15rem);
+    line-height: 1.2;
+    background: linear-gradient(90deg, #ffffff 0%, #9ef8c7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.bjg-lede {
+    margin: 0;
+    color: var(--text-muted, #8a98a8);
+    max-width: 72ch;
+    line-height: 1.65;
+    font-size: 1rem;
+}
+.bjg-hero-meta { margin-top: 0.9rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.bjg-chip {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(148,163,184,0.10);
+    border: 1px solid rgba(148,163,184,0.25);
+    color: var(--text-muted, #8a98a8);
+    font-size: 0.72rem;
+}
+
+/* Two-column layout */
+.bjg-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+}
+.bjg-toc {
+    position: sticky;
+    top: 5rem;
+    padding: 1rem;
+    border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 14px;
+    background: rgba(15,23,42,0.55);
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+}
+.bjg-toc-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted, #8a98a8);
+    margin-bottom: 0.6rem;
+}
+.bjg-toc nav { display: flex; flex-direction: column; gap: 0.15rem; }
+.bjg-toc-link {
+    display: block;
+    padding: 0.42rem 0.6rem;
+    border-radius: 8px;
+    color: var(--text-secondary, #c8d2dc);
+    text-decoration: none;
+    font-size: 0.86rem;
+    border-left: 2px solid transparent;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.bjg-toc-link:hover {
+    background: rgba(0,182,133,0.08);
+    color: #9ef8c7;
+    border-left-color: #00b685;
+}
+.bjg-toc-foot {
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid rgba(148,163,184,0.15);
+    font-size: 0.72rem;
+    color: var(--text-muted, #8a98a8);
+    line-height: 1.5;
+}
+
+@media (max-width: 880px) {
+    .bjg-layout { grid-template-columns: 1fr; }
+    .bjg-toc {
+        position: static;
+        max-height: none;
+    }
+}
+
+/* Sections */
+.bjg-section {
+    margin-top: 2rem;
+    scroll-margin-top: 5.5rem;
+}
+.bjg-section:first-of-type { margin-top: 1.25rem; }
+.bjg-section-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid rgba(148,163,184,0.12);
+}
+.bjg-section-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(0,182,133,0.18), rgba(0,182,133,0.06));
+    border: 1px solid rgba(0,182,133,0.35);
+    color: #9ef8c7;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+.bjg-section-title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+}
+.bjg-h3 {
+    margin: 0 0 0.7rem;
+    font-size: 1rem;
+    color: var(--text-primary, #edf3f8);
+}
+.bjg-prose {
+    color: var(--text-secondary, #c8d2dc);
+    line-height: 1.65;
+    margin: 0 0 0.85rem;
+}
+
+/* Lists */
+.bjg-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text-secondary, #c8d2dc);
+    line-height: 1.7;
+}
+.bjg-list-item { margin-bottom: 0.45rem; }
+
+/* Notice cards */
+.bjg-notice {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    padding: 1rem 1.1rem;
+    border-radius: 12px;
+    margin: 1rem 0 0.25rem;
+    border: 1px solid;
+}
+.bjg-notice--info { background: rgba(0,182,133,0.08);  border-color: rgba(0,182,133,0.32);  color: #9ef8c7; }
+.bjg-notice--warn { background: rgba(252,165,80,0.08); border-color: rgba(252,165,80,0.32); color: #fcd49a; }
+.bjg-notice--tip  { background: rgba(96,165,250,0.08); border-color: rgba(96,165,250,0.32); color: #bfdbfe; }
+.bjg-notice-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    line-height: 1;
+}
+.bjg-notice-body { flex: 1; min-width: 0; }
+.bjg-notice-title { margin: 0 0 0.25rem; font-size: 0.95rem; font-weight: 600; }
+.bjg-notice-text  { margin: 0; color: var(--text-secondary, #c8d2dc); line-height: 1.6; font-size: 0.92rem; }
+
+/* Code blocks */
+.bjg-code {
+    margin: 0.5rem 0 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(148,163,184,0.18);
+    background: rgba(2,6,23,0.95);
+    overflow: hidden;
+}
+.bjg-code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.85rem;
+    background: rgba(15,23,42,0.7);
+    border-bottom: 1px solid rgba(148,163,184,0.12);
+}
+.bjg-code-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted, #8a98a8);
+}
+.bjg-copy-btn {
+    appearance: none;
+    cursor: pointer;
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+    background: rgba(0,182,133,0.14);
+    color: #9ef8c7;
+    border: 1px solid rgba(0,182,133,0.35);
+    font-size: 0.74rem;
+    font-weight: 600;
+    transition: background 0.15s ease;
+}
+.bjg-copy-btn:hover { background: rgba(0,182,133,0.24); }
+.bjg-pre {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    color: #d8f5e9;
+    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+/* Example cards */
+.bjg-example {
+    margin-top: 1rem;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(148,163,184,0.18);
+    background: rgba(15,23,42,0.55);
+}
+.bjg-example-title { margin: 0 0 0.3rem; font-size: 1rem; }
+.bjg-example-body  { margin: 0 0 0.7rem; color: var(--text-muted, #8a98a8); line-height: 1.6; }
+
+/* Field tables (responsive 2-col on wide screens) */
+.bjg-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 0.7rem;
+}
+.bjg-field {
+    padding: 0.85rem 0.95rem;
+    border-radius: 10px;
+    border: 1px solid rgba(148,163,184,0.16);
+    background: rgba(255,255,255,0.018);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.bjg-field:hover {
+    border-color: rgba(0,182,133,0.35);
+    background: rgba(0,182,133,0.04);
+}
+.bjg-field-head {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+}
+.bjg-field-name {
+    color: #9ef8c7;
+    font-size: 0.9rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+.bjg-field-kind {
+    color: var(--text-muted, #8a98a8);
+    font-size: 0.74rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(148,163,184,0.10);
+    border: 1px solid rgba(148,163,184,0.18);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+.bjg-field-detail {
+    margin: 0;
+    color: var(--text-secondary, #c8d2dc);
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+/* Defaults grid */
+.bjg-defaults {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.55rem;
+}
+.bjg-default {
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(148,163,184,0.16);
+    background: rgba(255,255,255,0.018);
+}
+.bjg-default-name {
+    color: #9ef8c7;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.84rem;
+}
+.bjg-default-value {
+    margin-top: 0.18rem;
+    color: var(--text-secondary, #c8d2dc);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.86rem;
+}
+<!--#--></style><div class="bjg-shell" data-node-hydration="83"><header class="bjg-hero"><div class="bjg-eyebrow"><!--node-id84-->Advanced bot docs<!--#--></div><h1 class="bjg-title"><!--node-id85-->Advanced bot options &#38; raw JSON reference<!--#--></h1><p class="bjg-lede"><!--node-id86-->This page documents the full power-user payload for bot creation. It covers the advanced knobs exposed by the backend, the exact raw JSON shape accepted by the API, and how the same payload maps to the Telegram and Discord <!--#--><code>/bots create</code><!--node-id87--> command.<!--#--></p><div class="bjg-hero-meta"><span class="bjg-chip"><!--node-id88-->Web dashboard<!--#--></span><span class="bjg-chip"><!--node-id89-->REST API<!--#--></span><span class="bjg-chip"><!--node-id90-->Telegram bot<!--#--></span><span class="bjg-chip"><!--node-id91-->Discord bot<!--#--></span></div></header><div class="bjg-layout"><aside class="bjg-toc"><div class="bjg-toc-title"><!--node-id92-->On this page<!--#--></div><nav><a class="bjg-toc-link" href="#rules" data-node-hydration="93"><!--node-id94-->1. Raw JSON rules<!--#--></a><a class="bjg-toc-link" href="#minimal" data-node-hydration="95"><!--node-id96-->2. Smallest payload<!--#--></a><a class="bjg-toc-link" href="#defaults" data-node-hydration="97"><!--node-id98-->3. Backend defaults<!--#--></a><a class="bjg-toc-link" href="#advanced" data-node-hydration="99"><!--node-id100-->4. Advanced fields<!--#--></a><a class="bjg-toc-link" href="#indicator" data-node-hydration="101"><!--node-id102-->5. Indicator config<!--#--></a><a class="bjg-toc-link" href="#grid" data-node-hydration="103"><!--node-id104-->6. Grid config<!--#--></a><a class="bjg-toc-link" href="#ml" data-node-hydration="105"><!--node-id106-->7. ML config<!--#--></a><a class="bjg-toc-link" href="#examples" data-node-hydration="107"><!--node-id108-->8. Full examples<!--#--></a><a class="bjg-toc-link" href="#validation" data-node-hydration="109"><!--node-id110-->9. Validation rules<!--#--></a><a class="bjg-toc-link" href="#quick" data-node-hydration="111"><!--node-id112-->10. Raw vs quick-create<!--#--></a><a class="bjg-toc-link" href="#workflow" data-node-hydration="113"><!--node-id114-->11. Recommended workflow<!--#--></a></nav><div class="bjg-toc-foot"><!--node-id115-->Backend defaults verified against the create-bot handler.<!--#--></div></aside><article class="bjg-content"><div class="bjg-notice bjg-notice--info" data-node-hydration="116"><span class="bjg-notice-icon"><!--node-id117-->i<!--#--></span><div class="bjg-notice-body"><h3 class="bjg-notice-title"><!--node-id118-->Where this payload works<!--#--></h3><p class="bjg-notice-text"><!--node-id119-->Use the same create-bot payload in three places: the web dashboard, the REST create-bot endpoint, and the chat clients via `/bots create` followed by one JSON object. The backend schema is the source of truth — chat clients add convenience aliases for quick-create mode, but raw JSON bypasses those aliases and uses the canonical field names shown here.<!--#--></p></div></div><section class="bjg-section" id="rules" data-node-hydration="120"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id121-->1<!--#--></span><h2 class="bjg-section-title"><!--node-id122-->Raw JSON rules<!--#--></h2></div><div class="bjg-section-body"><ul class="bjg-list" data-node-hydration="123"><li class="bjg-list-item" data-node-hydration="124"><!--node-id125-->Send one JSON object, not partial fragments. In Telegram/Discord the format is `/bots create` followed by a JSON object.<!--#--></li><li class="bjg-list-item" data-node-hydration="126"><!--node-id127-->Use real JSON syntax: double-quoted keys, double-quoted strings, lowercase `true`/`false`, commas between fields, and square brackets for arrays.<!--#--></li><li class="bjg-list-item" data-node-hydration="128"><!--node-id129-->Use fractional percentages in most risk fields. Example: `0.05` means 5%, `0.25` means 25%, and `1` means 100%.<!--#--></li><li class="bjg-list-item" data-node-hydration="130"><!--node-id131-->Numbers can be integers or decimals. UUID references like `credential_id` must be strings.<!--#--></li><li class="bjg-list-item" data-node-hydration="132"><!--node-id133-->If you omit optional fields, the backend fills many of them with defaults. Those defaults are documented in section 3.<!--#--></li><li class="bjg-list-item" data-node-hydration="134"><!--node-id135-->The backend create flow defaults differ from the chat template in a few places. For predictable behavior, set fields explicitly instead of relying on the template.<!--#--></li></ul></div></section><section class="bjg-section" id="minimal" data-node-hydration="136"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id137-->2<!--#--></span><h2 class="bjg-section-title"><!--node-id138-->Smallest valid payload<!--#--></h2></div><div class="bjg-section-body"><p class="bjg-prose" data-node-hydration="139"><!--node-id140-->This is the minimum the backend accepts for a standard spot bot. Everything else is filled in by the defaults in the next section.<!--#--></p><div class="bjg-code" data-node-hydration="141"><div class="bjg-code-bar"><span class="bjg-code-label"><!--node-id142-->Minimal spot bot<!--#--></span><button class="bjg-copy-btn" type="button" data-node-hydration="143,click:1">Copy</button></div><pre class="bjg-pre"><code><!--node-id144-->{
+  &#34;name&#34;: &#34;btc-sim&#34;,
+  &#34;broker&#34;: &#34;binance_spot&#34;,
+  &#34;symbol&#34;: &#34;BTCUSDT&#34;,
+  &#34;quantity&#34;: 0.01
+}<!--#--></code></pre></div></div></section><section class="bjg-section" id="defaults" data-node-hydration="145"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id146-->3<!--#--></span><h2 class="bjg-section-title"><!--node-id147-->Backend defaults when fields are omitted<!--#--></h2></div><div class="bjg-section-body"><p class="bjg-prose" data-node-hydration="148"><!--node-id149-->These are the create-time defaults wired in the backend bot API. A raw JSON payload that omits these fields inherits the values listed here — not whatever the chat template happens to display.<!--#--></p><div class="bjg-defaults" data-node-hydration="150"><div class="bjg-default" data-node-hydration="151"><div class="bjg-default-name"><!--node-id152-->is_minimal<!--#--></div><div class="bjg-default-value"><!--node-id153-->true<!--#--></div></div><div class="bjg-default" data-node-hydration="154"><div class="bjg-default-name"><!--node-id155-->simulation_mode<!--#--></div><div class="bjg-default-value"><!--node-id156-->true<!--#--></div></div><div class="bjg-default" data-node-hydration="157"><div class="bjg-default-name"><!--node-id158-->only_best_signal<!--#--></div><div class="bjg-default-value"><!--node-id159-->false<!--#--></div></div><div class="bjg-default" data-node-hydration="160"><div class="bjg-default-name"><!--node-id161-->sensitivity_buy<!--#--></div><div class="bjg-default-value"><!--node-id162-->1.0<!--#--></div></div><div class="bjg-default" data-node-hydration="163"><div class="bjg-default-name"><!--node-id164-->sensitivity_sell<!--#--></div><div class="bjg-default-value"><!--node-id165-->1.0<!--#--></div></div><div class="bjg-default" data-node-hydration="166"><div class="bjg-default-name"><!--node-id167-->threshold<!--#--></div><div class="bjg-default-value"><!--node-id168-->0.95<!--#--></div></div><div class="bjg-default" data-node-hydration="169"><div class="bjg-default-name"><!--node-id170-->position_sizing_mode<!--#--></div><div class="bjg-default-value"><!--node-id171-->fixed_quantity<!--#--></div></div><div class="bjg-default" data-node-hydration="172"><div class="bjg-default-name"><!--node-id173-->stop_loss_partial<!--#--></div><div class="bjg-default-value"><!--node-id174-->0.05<!--#--></div></div><div class="bjg-default" data-node-hydration="175"><div class="bjg-default-name"><!--node-id176-->stop_loss_lower_half_average<!--#--></div><div class="bjg-default-value"><!--node-id177-->0.05<!--#--></div></div><div class="bjg-default" data-node-hydration="178"><div class="bjg-default-name"><!--node-id179-->stop_loss_last<!--#--></div><div class="bjg-default-value"><!--node-id180-->0.05<!--#--></div></div><div class="bjg-default" data-node-hydration="181"><div class="bjg-default-name"><!--node-id182-->stop_loss_trailing_start<!--#--></div><div class="bjg-default-value"><!--node-id183-->0.02<!--#--></div></div><div class="bjg-default" data-node-hydration="184"><div class="bjg-default-name"><!--node-id185-->stop_loss_trailing_end<!--#--></div><div class="bjg-default-value"><!--node-id186-->0.01<!--#--></div></div><div class="bjg-default" data-node-hydration="187"><div class="bjg-default-name"><!--node-id188-->take_profit_partial<!--#--></div><div class="bjg-default-value"><!--node-id189-->0.10<!--#--></div></div><div class="bjg-default" data-node-hydration="190"><div class="bjg-default-name"><!--node-id191-->take_profit_lower_half_average<!--#--></div><div class="bjg-default-value"><!--node-id192-->0.15<!--#--></div></div><div class="bjg-default" data-node-hydration="193"><div class="bjg-default-name"><!--node-id194-->take_profit_last<!--#--></div><div class="bjg-default-value"><!--node-id195-->0.20<!--#--></div></div><div class="bjg-default" data-node-hydration="196"><div class="bjg-default-name"><!--node-id197-->take_profit_trailing_start<!--#--></div><div class="bjg-default-value"><!--node-id198-->0.05<!--#--></div></div><div class="bjg-default" data-node-hydration="199"><div class="bjg-default-name"><!--node-id200-->take_profit_trailing_end<!--#--></div><div class="bjg-default-value"><!--node-id201-->0.03<!--#--></div></div><div class="bjg-default" data-node-hydration="202"><div class="bjg-default-name"><!--node-id203-->ema_short_period<!--#--></div><div class="bjg-default-value"><!--node-id204-->200<!--#--></div></div><div class="bjg-default" data-node-hydration="205"><div class="bjg-default-name"><!--node-id206-->ema_long_period<!--#--></div><div class="bjg-default-value"><!--node-id207-->1000<!--#--></div></div><div class="bjg-default" data-node-hydration="208"><div class="bjg-default-name"><!--node-id209-->bollinger_period<!--#--></div><div class="bjg-default-value"><!--node-id210-->250<!--#--></div></div><div class="bjg-default" data-node-hydration="211"><div class="bjg-default-name"><!--node-id212-->signal_period<!--#--></div><div class="bjg-default-value"><!--node-id213-->9<!--#--></div></div><div class="bjg-default" data-node-hydration="214"><div class="bjg-default-name"><!--node-id215-->tenkan_period<!--#--></div><div class="bjg-default-value"><!--node-id216-->9<!--#--></div></div><div class="bjg-default" data-node-hydration="217"><div class="bjg-default-name"><!--node-id218-->kijun_period<!--#--></div><div class="bjg-default-value"><!--node-id219-->26<!--#--></div></div><div class="bjg-default" data-node-hydration="220"><div class="bjg-default-name"><!--node-id221-->senkou_span_b_period<!--#--></div><div class="bjg-default-value"><!--node-id222-->52<!--#--></div></div><div class="bjg-default" data-node-hydration="223"><div class="bjg-default-name"><!--node-id224-->chikou_span_period<!--#--></div><div class="bjg-default-value"><!--node-id225-->26<!--#--></div></div><div class="bjg-default" data-node-hydration="226"><div class="bjg-default-name"><!--node-id227-->ema_exponent<!--#--></div><div class="bjg-default-value"><!--node-id228-->1.0<!--#--></div></div><div class="bjg-default" data-node-hydration="229"><div class="bjg-default-name"><!--node-id230-->bollinger_exponent<!--#--></div><div class="bjg-default-value"><!--node-id231-->1.15<!--#--></div></div><div class="bjg-default" data-node-hydration="232"><div class="bjg-default-name"><!--node-id233-->macd_exponent<!--#--></div><div class="bjg-default-value"><!--node-id234-->1.25<!--#--></div></div><div class="bjg-default" data-node-hydration="235"><div class="bjg-default-name"><!--node-id236-->rsi_exponent<!--#--></div><div class="bjg-default-value"><!--node-id237-->1.15<!--#--></div></div><div class="bjg-default" data-node-hydration="238"><div class="bjg-default-name"><!--node-id239-->vwap_exponent<!--#--></div><div class="bjg-default-value"><!--node-id240-->3<!--#--></div></div><div class="bjg-default" data-node-hydration="241"><div class="bjg-default-name"><!--node-id242-->ichimoku_exponent<!--#--></div><div class="bjg-default-value"><!--node-id243-->1.5<!--#--></div></div><div class="bjg-default" data-node-hydration="244"><div class="bjg-default-name"><!--node-id245-->selling_exponent<!--#--></div><div class="bjg-default-value"><!--node-id246-->2.5<!--#--></div></div><div class="bjg-default" data-node-hydration="247"><div class="bjg-default-name"><!--node-id248-->timeframe<!--#--></div><div class="bjg-default-value"><!--node-id249-->1m<!--#--></div></div><div class="bjg-default" data-node-hydration="250"><div class="bjg-default-name"><!--node-id251-->profit<!--#--></div><div class="bjg-default-value"><!--node-id252-->0<!--#--></div></div><div class="bjg-default" data-node-hydration="253"><div class="bjg-default-name"><!--node-id254-->total_trades<!--#--></div><div class="bjg-default-value"><!--node-id255-->0<!--#--></div></div><div class="bjg-default" data-node-hydration="256"><div class="bjg-default-name"><!--node-id257-->winning_trades<!--#--></div><div class="bjg-default-value"><!--node-id258-->0<!--#--></div></div><div class="bjg-default" data-node-hydration="259"><div class="bjg-default-name"><!--node-id260-->is_active<!--#--></div><div class="bjg-default-value"><!--node-id261-->true on create<!--#--></div></div></div><div class="bjg-notice bjg-notice--warn" data-node-hydration="262"><span class="bjg-notice-icon"><!--node-id263-->!<!--#--></span><div class="bjg-notice-body"><h3 class="bjg-notice-title"><!--node-id264-->Chat template ≠ backend defaults<!--#--></h3><p class="bjg-notice-text"><!--node-id265-->The chat bot template advertises `timeframe: &#34;15m&#34;`, richer stop/take examples, and `is_minimal: false`. If you send a tiny raw JSON payload without those fields, the backend still defaults to `timeframe: &#34;1m&#34;`, `is_minimal: true`, and its own built-in stop/take values. If a value matters to you, write it explicitly.<!--#--></p></div></div></div></section><section class="bjg-section" id="advanced" data-node-hydration="266"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id267-->4<!--#--></span><h2 class="bjg-section-title"><!--node-id268-->Advanced top-level fields<!--#--></h2></div><div class="bjg-section-body"><p class="bjg-prose" data-node-hydration="269"><!--node-id270-->These are the most useful advanced fields beyond `name`, `broker`, `symbol`, and `quantity`.<!--#--></p><div class="bjg-fields" data-node-hydration="271"><div class="bjg-field" data-node-hydration="272"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id273-->watchlist<!--#--></code><span class="bjg-field-kind"><!--node-id274-->string[]<!--#--></span></div><p class="bjg-field-detail"><!--node-id275-->Optional list of symbols to scan. When `only_best_signal=true`, the backend ensures the primary `symbol` is included even if you forgot it.<!--#--></p></div><div class="bjg-field" data-node-hydration="276"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id277-->only_best_signal<!--#--></code><span class="bjg-field-kind"><!--node-id278-->boolean<!--#--></span></div><p class="bjg-field-detail"><!--node-id279-->Tells the bot to choose the best signal from the watchlist instead of trading only the primary symbol. If true and `watchlist` is empty, the backend seeds the list with the main symbol.<!--#--></p></div><div class="bjg-field" data-node-hydration="280"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id281-->simulation_mode<!--#--></code><span class="bjg-field-kind"><!--node-id282-->boolean<!--#--></span></div><p class="bjg-field-detail"><!--node-id283-->Paper trading switch. Defaults to `true` when omitted in the backend create flow, so raw JSON can safely start in simulation unless you explicitly turn it off.<!--#--></p></div><div class="bjg-field" data-node-hydration="284"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id285-->is_minimal<!--#--></code><span class="bjg-field-kind"><!--node-id286-->boolean<!--#--></span></div><p class="bjg-field-detail"><!--node-id287-->Marks the bot as a minimal/basic bot. Defaults to `true` in the backend create flow, even though the chat template shows a richer example payload.<!--#--></p></div><div class="bjg-field" data-node-hydration="288"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id289-->position_sizing_mode<!--#--></code><span class="bjg-field-kind"><!--node-id290-->fixed_quantity | percent_of_equity | risk_per_trade<!--#--></span></div><p class="bjg-field-detail"><!--node-id291-->Sizing mode. `fixed_quantity` uses `quantity` directly. `percent_of_equity` requires `balance_allocation_pct`. `risk_per_trade` requires `risk_per_trade_pct`.<!--#--></p></div><div class="bjg-field" data-node-hydration="292"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id293-->balance_allocation_pct<!--#--></code><span class="bjg-field-kind"><!--node-id294-->decimal (0, 1]<!--#--></span></div><p class="bjg-field-detail"><!--node-id295-->Required when `position_sizing_mode=percent_of_equity`. Use fractions, not whole percents: `0.25` means 25% of equity.<!--#--></p></div><div class="bjg-field" data-node-hydration="296"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id297-->risk_per_trade_pct<!--#--></code><span class="bjg-field-kind"><!--node-id298-->decimal (0, 1]<!--#--></span></div><p class="bjg-field-detail"><!--node-id299-->Required when `position_sizing_mode=risk_per_trade`. Also expressed as a fraction: `0.01` means 1% risk per trade.<!--#--></p></div><div class="bjg-field" data-node-hydration="300"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id301-->credential_id<!--#--></code><span class="bjg-field-kind"><!--node-id302-->UUID string<!--#--></span></div><p class="bjg-field-detail"><!--node-id303-->Reference an already-saved credential instead of sending raw exchange keys inline. If this is present, the backend ignores inline `api_key`, `secret_key`, and `passphrase` for storage.<!--#--></p></div><div class="bjg-field" data-node-hydration="304"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id305-->strategy_id<!--#--></code><span class="bjg-field-kind"><!--node-id306-->UUID string<!--#--></span></div><p class="bjg-field-detail"><!--node-id307-->Optional strategy grouping/reference id. Useful when the bot belongs to a higher-level workflow or catalog entry.<!--#--></p></div><div class="bjg-field" data-node-hydration="308"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id309-->org_id<!--#--></code><span class="bjg-field-kind"><!--node-id310-->UUID string<!--#--></span></div><p class="bjg-field-detail"><!--node-id311-->Optional organization scope. The authenticated user must have at least trader-level access in that org.<!--#--></p></div><div class="bjg-field" data-node-hydration="312"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id313-->leverage<!--#--></code><span class="bjg-field-kind"><!--node-id314-->integer<!--#--></span></div><p class="bjg-field-detail"><!--node-id315-->Futures-only setting. Safe to omit for spot/on-chain bots. Pair it with `margin_type` and optionally `position_side`.<!--#--></p></div><div class="bjg-field" data-node-hydration="316"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id317-->margin_type<!--#--></code><span class="bjg-field-kind"><!--node-id318-->string<!--#--></span></div><p class="bjg-field-detail"><!--node-id319-->Usually `cross` or `isolated`. The chat clients accept those lowercase values and pass them through.<!--#--></p></div><div class="bjg-field" data-node-hydration="320"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id321-->position_side<!--#--></code><span class="bjg-field-kind"><!--node-id322-->string<!--#--></span></div><p class="bjg-field-detail"><!--node-id323-->Usually `both`, `long`, or `short` depending on broker capabilities and hedge mode.<!--#--></p></div><div class="bjg-field" data-node-hydration="324"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id325-->timeframe<!--#--></code><span class="bjg-field-kind"><!--node-id326-->string<!--#--></span></div><p class="bjg-field-detail"><!--node-id327-->Kline timeframe like `1m`, `5m`, `15m`, `1h`. Backend default is `1m` if omitted from raw JSON.<!--#--></p></div><div class="bjg-field" data-node-hydration="328"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id329-->chain<!--#--></code><span class="bjg-field-kind"><!--node-id330-->string<!--#--></span></div><p class="bjg-field-detail"><!--node-id331-->Required when `broker` is `onchain` (and recommended for `pancakeswap`/`sushiswap`). Example values include `polygon`, `ethereum`, or `bsc`.<!--#--></p></div><div class="bjg-field" data-node-hydration="332"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id333-->indicator_config.bot_type<!--#--></code><span class="bjg-field-kind"><!--node-id334-->signal | grid<!--#--></span></div><p class="bjg-field-detail"><!--node-id335-->Execution mode embedded inside `indicator_config`. Omit it or set `signal` for the indicator-driven strategy engine. Set `grid` to enable grid trading.<!--#--></p></div><div class="bjg-field" data-node-hydration="336"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id337-->indicator_config.grid_config<!--#--></code><span class="bjg-field-kind"><!--node-id338-->object<!--#--></span></div><p class="bjg-field-detail"><!--node-id339-->Required when `indicator_config.bot_type=grid`. Must include valid price bounds, grid count, and total quote allocation. See section 6.<!--#--></p></div><div class="bjg-field" data-node-hydration="340"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id341-->indicator_config.ml_config<!--#--></code><span class="bjg-field-kind"><!--node-id342-->object<!--#--></span></div><p class="bjg-field-detail"><!--node-id343-->Optional machine-learning settings. `enabled=true` is restricted to VIP, Fund, and Enterprise tiers in the backend. See section 7.<!--#--></p></div></div></div></section><section class="bjg-section" id="indicator" data-node-hydration="344"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id345-->5<!--#--></span><h2 class="bjg-section-title"><!--node-id346-->Indicator config<!--#--></h2></div><div class="bjg-section-body"><p class="bjg-prose" data-node-hydration="347"><!--node-id348-->`indicator_config` is the deep customization object. Some fields are signal weights, some are periods/thresholds, and two of them switch the bot into alternate execution modes (grid in section 6, ML in section 7).<!--#--></p><div class="bjg-fields" data-node-hydration="349"><div class="bjg-field" data-node-hydration="350"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id351-->sma_weight<!--#--></code><span class="bjg-field-kind"><!--node-id352-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id353-->Signal weight for simple moving average contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="354"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id355-->ema_weight<!--#--></code><span class="bjg-field-kind"><!--node-id356-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id357-->Signal weight for EMA contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="358"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id359-->wma_weight<!--#--></code><span class="bjg-field-kind"><!--node-id360-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id361-->Signal weight for WMA contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="362"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id363-->hma_weight<!--#--></code><span class="bjg-field-kind"><!--node-id364-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id365-->Signal weight for HMA contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="366"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id367-->vwma_weight<!--#--></code><span class="bjg-field-kind"><!--node-id368-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id369-->Signal weight for VWMA contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="370"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id371-->macd_weight<!--#--></code><span class="bjg-field-kind"><!--node-id372-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id373-->Signal weight for MACD contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="374"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id375-->adx_weight<!--#--></code><span class="bjg-field-kind"><!--node-id376-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id377-->Signal weight for ADX contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="378"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id379-->parabolic_sar_weight<!--#--></code><span class="bjg-field-kind"><!--node-id380-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id381-->Signal weight for Parabolic SAR contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="382"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id383-->ichimoku_weight<!--#--></code><span class="bjg-field-kind"><!--node-id384-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id385-->Signal weight for Ichimoku contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="386"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id387-->supertrend_weight<!--#--></code><span class="bjg-field-kind"><!--node-id388-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id389-->Signal weight for Supertrend contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="390"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id391-->rsi_weight<!--#--></code><span class="bjg-field-kind"><!--node-id392-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id393-->Signal weight for RSI contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="394"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id395-->stoch_rsi_weight<!--#--></code><span class="bjg-field-kind"><!--node-id396-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id397-->Signal weight for Stoch RSI contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="398"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id399-->mfi_weight<!--#--></code><span class="bjg-field-kind"><!--node-id400-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id401-->Signal weight for MFI contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="402"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id403-->cci_weight<!--#--></code><span class="bjg-field-kind"><!--node-id404-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id405-->Signal weight for CCI contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="406"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id407-->momentum_weight<!--#--></code><span class="bjg-field-kind"><!--node-id408-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id409-->Signal weight for momentum contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="410"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id411-->roc_weight<!--#--></code><span class="bjg-field-kind"><!--node-id412-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id413-->Signal weight for rate-of-change contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="414"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id415-->bollinger_weight<!--#--></code><span class="bjg-field-kind"><!--node-id416-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id417-->Signal weight for Bollinger contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="418"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id419-->atr_weight<!--#--></code><span class="bjg-field-kind"><!--node-id420-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id421-->Signal weight for ATR contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="422"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id423-->keltner_weight<!--#--></code><span class="bjg-field-kind"><!--node-id424-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id425-->Signal weight for Keltner channel contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="426"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id427-->donchian_weight<!--#--></code><span class="bjg-field-kind"><!--node-id428-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id429-->Signal weight for Donchian contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="430"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id431-->obv_weight<!--#--></code><span class="bjg-field-kind"><!--node-id432-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id433-->Signal weight for OBV contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="434"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id435-->vwap_weight<!--#--></code><span class="bjg-field-kind"><!--node-id436-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id437-->Signal weight for VWAP contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="438"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id439-->volume_osc_weight<!--#--></code><span class="bjg-field-kind"><!--node-id440-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id441-->Signal weight for volume oscillator contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="442"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id443-->cmf_weight<!--#--></code><span class="bjg-field-kind"><!--node-id444-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id445-->Signal weight for Chaikin money flow contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="446"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id447-->support_resistance_weight<!--#--></code><span class="bjg-field-kind"><!--node-id448-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id449-->Signal weight for support/resistance contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="450"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id451-->pivot_points_weight<!--#--></code><span class="bjg-field-kind"><!--node-id452-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id453-->Signal weight for pivot points contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="454"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id455-->fibonacci_weight<!--#--></code><span class="bjg-field-kind"><!--node-id456-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id457-->Signal weight for Fibonacci contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="458"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id459-->candles_weight<!--#--></code><span class="bjg-field-kind"><!--node-id460-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id461-->Signal weight for candle-pattern contribution.<!--#--></p></div><div class="bjg-field" data-node-hydration="462"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id463-->ml_weight<!--#--></code><span class="bjg-field-kind"><!--node-id464-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id465-->Signal weight for the ML model contribution when enabled.<!--#--></p></div><div class="bjg-field" data-node-hydration="466"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id467-->bollinger_stddev<!--#--></code><span class="bjg-field-kind"><!--node-id468-->number<!--#--></span></div><p class="bjg-field-detail"><!--node-id469-->Standard deviation multiplier for Bollinger Bands.<!--#--></p></div><div class="bjg-field" data-node-hydration="470"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id471-->macd_fast / macd_slow / macd_signal<!--#--></code><span class="bjg-field-kind"><!--node-id472-->integer<!--#--></span></div><p class="bjg-field-detail"><!--node-id473-->MACD period tuple.<!--#--></p></div><div class="bjg-field" data-node-hydration="474"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id475-->rsi_period / rsi_overbought / rsi_oversold<!--#--></code><span class="bjg-field-kind"><!--node-id476-->integer / decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id477-->RSI tuning values.<!--#--></p></div><div class="bjg-field" data-node-hydration="478"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id479-->stoch_rsi_period / stoch_overbought / stoch_oversold<!--#--></code><span class="bjg-field-kind"><!--node-id480-->integer / decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id481-->Stoch RSI tuning values.<!--#--></p></div><div class="bjg-field" data-node-hydration="482"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id483-->mfi_period / mfi_overbought / mfi_oversold<!--#--></code><span class="bjg-field-kind"><!--node-id484-->integer / decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id485-->Money Flow Index tuning values.<!--#--></p></div><div class="bjg-field" data-node-hydration="486"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id487-->cci_period / cci_overbought / cci_oversold<!--#--></code><span class="bjg-field-kind"><!--node-id488-->integer / decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id489-->CCI tuning values.<!--#--></p></div><div class="bjg-field" data-node-hydration="490"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id491-->momentum_period / roc_period / adx_period<!--#--></code><span class="bjg-field-kind"><!--node-id492-->integer<!--#--></span></div><p class="bjg-field-detail"><!--node-id493-->Momentum, ROC, and ADX window lengths.<!--#--></p></div><div class="bjg-field" data-node-hydration="494"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id495-->adx_trend_threshold<!--#--></code><span class="bjg-field-kind"><!--node-id496-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id497-->Threshold that defines a strong ADX trend.<!--#--></p></div><div class="bjg-field" data-node-hydration="498"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id499-->supertrend_period / supertrend_multiplier<!--#--></code><span class="bjg-field-kind"><!--node-id500-->integer / decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id501-->Supertrend configuration.<!--#--></p></div><div class="bjg-field" data-node-hydration="502"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id503-->atr_period / keltner_multiplier / donchian_period<!--#--></code><span class="bjg-field-kind"><!--node-id504-->integer / decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id505-->ATR/Keltner/Donchian configuration.<!--#--></p></div><div class="bjg-field" data-node-hydration="506"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id507-->volume_osc_short / volume_osc_long<!--#--></code><span class="bjg-field-kind"><!--node-id508-->integer<!--#--></span></div><p class="bjg-field-detail"><!--node-id509-->Volume oscillator windows.<!--#--></p></div><div class="bjg-field" data-node-hydration="510"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id511-->cmf_period / support_resistance_lookback<!--#--></code><span class="bjg-field-kind"><!--node-id512-->integer<!--#--></span></div><p class="bjg-field-detail"><!--node-id513-->CMF and support/resistance windows.<!--#--></p></div></div><div class="bjg-notice bjg-notice--tip" data-node-hydration="514"><span class="bjg-notice-icon"><!--node-id515-->★<!--#--></span><div class="bjg-notice-body"><h3 class="bjg-notice-title"><!--node-id516-->Chat command shortcut<!--#--></h3><p class="bjg-notice-text"><!--node-id517-->In quick-create mode, the Telegram and Discord bots let you set common indicator fields with `key=value` flags and any arbitrary indicator field with the `ic_` prefix, e.g. `ic_supertrend_period=10`. In raw JSON mode, write the final nested structure under `indicator_config` directly.<!--#--></p></div></div></div></section><section class="bjg-section" id="grid" data-node-hydration="518"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id519-->6<!--#--></span><h2 class="bjg-section-title"><!--node-id520-->Grid config (`grid_config`)<!--#--></h2></div><div class="bjg-section-body"><p class="bjg-prose" data-node-hydration="521"><!--node-id522-->Required when `indicator_config.bot_type=&#34;grid&#34;`. The backend validates the bounds, level count, and quote allocation strictly — invalid grids are rejected at create time.<!--#--></p><div class="bjg-fields" data-node-hydration="523"><div class="bjg-field" data-node-hydration="524"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id525-->lower_price<!--#--></code><span class="bjg-field-kind"><!--node-id526-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id527-->Bottom of the grid range. Must be greater than 0.<!--#--></p></div><div class="bjg-field" data-node-hydration="528"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id529-->upper_price<!--#--></code><span class="bjg-field-kind"><!--node-id530-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id531-->Top of the grid range. Must be strictly greater than `lower_price`.<!--#--></p></div><div class="bjg-field" data-node-hydration="532"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id533-->grid_count<!--#--></code><span class="bjg-field-kind"><!--node-id534-->integer<!--#--></span></div><p class="bjg-field-detail"><!--node-id535-->Number of grid levels. Must be between 2 and 500 (inclusive).<!--#--></p></div><div class="bjg-field" data-node-hydration="536"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id537-->total_quote<!--#--></code><span class="bjg-field-kind"><!--node-id538-->decimal<!--#--></span></div><p class="bjg-field-detail"><!--node-id539-->Total quote currency allocated to the grid. Must be greater than 0.<!--#--></p></div><div class="bjg-field" data-node-hydration="540"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id541-->spacing<!--#--></code><span class="bjg-field-kind"><!--node-id542-->arithmetic | geometric<!--#--></span></div><p class="bjg-field-detail"><!--node-id543-->Distribution of grid levels between `lower_price` and `upper_price`.<!--#--></p></div><div class="bjg-field" data-node-hydration="544"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id545-->stop_lower<!--#--></code><span class="bjg-field-kind"><!--node-id546-->decimal (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id547-->If set, must be strictly below `lower_price`. The grid halts when price falls through it.<!--#--></p></div><div class="bjg-field" data-node-hydration="548"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id549-->stop_upper<!--#--></code><span class="bjg-field-kind"><!--node-id550-->decimal (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id551-->If set, must be strictly above `upper_price`. The grid halts when price breaks through it.<!--#--></p></div></div></div></section><section class="bjg-section" id="ml" data-node-hydration="552"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id553-->7<!--#--></span><h2 class="bjg-section-title"><!--node-id554-->ML config (`ml_config`)<!--#--></h2></div><div class="bjg-section-body"><p class="bjg-prose" data-node-hydration="555"><!--node-id556-->Optional. Lives under `indicator_config.ml_config`. When `enabled=true`, the request is tier-gated.<!--#--></p><div class="bjg-fields" data-node-hydration="557"><div class="bjg-field" data-node-hydration="558"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id559-->enabled<!--#--></code><span class="bjg-field-kind"><!--node-id560-->boolean<!--#--></span></div><p class="bjg-field-detail"><!--node-id561-->Master switch. Setting `true` is tier-gated to VIP, Fund, and Enterprise; the backend rejects the create call otherwise.<!--#--></p></div><div class="bjg-field" data-node-hydration="562"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id563-->feature_keys<!--#--></code><span class="bjg-field-kind"><!--node-id564-->string[]<!--#--></span></div><p class="bjg-field-detail"><!--node-id565-->Indicator keys fed to the ML model (e.g. `rsi`, `macd`, `adx`, `vwap`). External data-layer columns use the `ext:` prefix (e.g. `ext:funding_z`, `ext:ofi_z`, `ext:user_mydata_col_chg`) and each must be covered by an entry in `feature_specs` — unknown or uncovered keys are rejected at validation.<!--#--></p></div><div class="bjg-field" data-node-hydration="566"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id567-->feature_specs<!--#--></code><span class="bjg-field-kind"><!--node-id568-->object[] (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id569-->Data-layer specs backing the `ext:` feature keys. Each spec is `{&#34;kind&#34;: ...}` with kind one of `funding`, `taker_flow`, `open_interest`, `basis`, `liquidations`, `macro` (needs `dataset`, e.g. `VIXCLS`), or `custom` (needs `dataset` = your uploaded slug). Training resolves them from history and the live engine resolves the same specs live, so the model sees identical columns both times. Use the dashboard&#39;s Research Data panel to discover columns and screen them for signal first.<!--#--></p></div><div class="bjg-field" data-node-hydration="570"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id571-->data_timeframe<!--#--></code><span class="bjg-field-kind"><!--node-id572-->string (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id573-->Kline timeframe used to build the training dataset, e.g. `1h`. Independent of the bot&#39;s live `timeframe`.<!--#--></p></div><div class="bjg-field" data-node-hydration="574"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id575-->data_dir<!--#--></code><span class="bjg-field-kind"><!--node-id576-->string (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id577-->Optional path override for cached training data. Most users should omit this.<!--#--></p></div><div class="bjg-field" data-node-hydration="578"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id579-->horizon<!--#--></code><span class="bjg-field-kind"><!--node-id580-->integer (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id581-->Number of forward bars the model tries to predict.<!--#--></p></div><div class="bjg-field" data-node-hydration="582"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id583-->min_samples<!--#--></code><span class="bjg-field-kind"><!--node-id584-->integer (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id585-->Minimum number of training samples required before the model will produce signals.<!--#--></p></div><div class="bjg-field" data-node-hydration="586"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id587-->epochs<!--#--></code><span class="bjg-field-kind"><!--node-id588-->integer (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id589-->Training epochs. Higher = longer training, more overfitting risk.<!--#--></p></div><div class="bjg-field" data-node-hydration="590"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id591-->learning_rate<!--#--></code><span class="bjg-field-kind"><!--node-id592-->number (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id593-->Optimizer learning rate. Common values: `1e-3` to `1e-4`.<!--#--></p></div><div class="bjg-field" data-node-hydration="594"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id595-->batch_size<!--#--></code><span class="bjg-field-kind"><!--node-id596-->integer (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id597-->Mini-batch size used during training.<!--#--></p></div><div class="bjg-field" data-node-hydration="598"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id599-->l2_regularization<!--#--></code><span class="bjg-field-kind"><!--node-id600-->number (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id601-->L2 weight decay. Helps fight overfitting.<!--#--></p></div><div class="bjg-field" data-node-hydration="602"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id603-->validation_split<!--#--></code><span class="bjg-field-kind"><!--node-id604-->number (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id605-->Fraction of training data held out for validation, e.g. `0.2`.<!--#--></p></div><div class="bjg-field" data-node-hydration="606"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id607-->early_stop_patience<!--#--></code><span class="bjg-field-kind"><!--node-id608-->integer (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id609-->Stop training after this many epochs without validation improvement.<!--#--></p></div><div class="bjg-field" data-node-hydration="610"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id611-->label_clip<!--#--></code><span class="bjg-field-kind"><!--node-id612-->number (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id613-->Clip target labels to limit outlier influence on training.<!--#--></p></div><div class="bjg-field" data-node-hydration="614"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id615-->prediction_threshold<!--#--></code><span class="bjg-field-kind"><!--node-id616-->decimal (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id617-->Confidence threshold the model must clear before its signal contributes.<!--#--></p></div><div class="bjg-field" data-node-hydration="618"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id619-->signal_weight<!--#--></code><span class="bjg-field-kind"><!--node-id620-->decimal (optional)<!--#--></span></div><p class="bjg-field-detail"><!--node-id621-->Weight applied to the ML signal when it does fire (separate from `ml_weight` in `indicator_config`).<!--#--></p></div></div></div></section><section class="bjg-section" id="examples" data-node-hydration="622"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id623-->8<!--#--></span><h2 class="bjg-section-title"><!--node-id624-->Full examples<!--#--></h2></div><div class="bjg-section-body"><div class="bjg-example" data-node-hydration="625"><h3 class="bjg-example-title"><!--node-id626-->Futures bot with stored credentials<!--#--></h3><p class="bjg-example-body"><!--node-id627-->Use this when you want an authenticated live futures bot without embedding exchange secrets in the message body.<!--#--></p><div class="bjg-code" data-node-hydration="628"><div class="bjg-code-bar"><span class="bjg-code-label"><!--node-id629-->Futures bot with stored credentials<!--#--></span><button class="bjg-copy-btn" type="button" data-node-hydration="630,click:1">Copy</button></div><pre class="bjg-pre"><code><!--node-id631-->{
+  &#34;name&#34;: &#34;btc-futures-live&#34;,
+  &#34;broker&#34;: &#34;binance_futures&#34;,
+  &#34;symbol&#34;: &#34;BTCUSDT&#34;,
+  &#34;quantity&#34;: 0.01,
+  &#34;simulation_mode&#34;: false,
+  &#34;is_minimal&#34;: false,
+  &#34;timeframe&#34;: &#34;15m&#34;,
+  &#34;leverage&#34;: 5,
+  &#34;margin_type&#34;: &#34;cross&#34;,
+  &#34;position_side&#34;: &#34;both&#34;,
+  &#34;credential_id&#34;: &#34;11111111-2222-3333-4444-555555555555&#34;,
+  &#34;sensitivity_buy&#34;: 1.0,
+  &#34;sensitivity_sell&#34;: 1.0,
+  &#34;threshold&#34;: 0.95,
+  &#34;stop_loss_partial&#34;: 0.05,
+  &#34;stop_loss_lower_half_average&#34;: 0.05,
+  &#34;stop_loss_last&#34;: 0.05,
+  &#34;stop_loss_trailing_start&#34;: 0.02,
+  &#34;stop_loss_trailing_end&#34;: 0.01,
+  &#34;take_profit_partial&#34;: 0.1,
+  &#34;take_profit_lower_half_average&#34;: 0.15,
+  &#34;take_profit_last&#34;: 0.2,
+  &#34;take_profit_trailing_start&#34;: 0.05,
+  &#34;take_profit_trailing_end&#34;: 0.03
+}<!--#--></code></pre></div></div><div class="bjg-example" data-node-hydration="632"><h3 class="bjg-example-title"><!--node-id633-->Best-signal scanner with watchlist<!--#--></h3><p class="bjg-example-body"><!--node-id634-->Use this when one bot should watch several symbols and act only on the strongest opportunity.<!--#--></p><div class="bjg-code" data-node-hydration="635"><div class="bjg-code-bar"><span class="bjg-code-label"><!--node-id636-->Best-signal scanner with watchlist<!--#--></span><button class="bjg-copy-btn" type="button" data-node-hydration="637,click:1">Copy</button></div><pre class="bjg-pre"><code><!--node-id638-->{
+  &#34;name&#34;: &#34;majors-scanner&#34;,
+  &#34;broker&#34;: &#34;binance_spot&#34;,
+  &#34;symbol&#34;: &#34;BTCUSDT&#34;,
+  &#34;quantity&#34;: 0.005,
+  &#34;only_best_signal&#34;: true,
+  &#34;watchlist&#34;: [&#34;BTCUSDT&#34;, &#34;ETHUSDT&#34;, &#34;SOLUSDT&#34;, &#34;BNBUSDT&#34;],
+  &#34;timeframe&#34;: &#34;5m&#34;,
+  &#34;indicator_config&#34;: {
+    &#34;rsi_period&#34;: 14,
+    &#34;rsi_overbought&#34;: 70,
+    &#34;rsi_oversold&#34;: 30,
+    &#34;macd_fast&#34;: 12,
+    &#34;macd_slow&#34;: 26,
+    &#34;macd_signal&#34;: 9,
+    &#34;vwap_weight&#34;: 0.4,
+    &#34;pivot_points_weight&#34;: 0.2
+  }
+}<!--#--></code></pre></div></div><div class="bjg-example" data-node-hydration="639"><h3 class="bjg-example-title"><!--node-id640-->Grid bot<!--#--></h3><p class="bjg-example-body"><!--node-id641-->Grid mode lives under `indicator_config.bot_type=&#34;grid&#34;`. The backend validates the bounds and quote allocation strictly.<!--#--></p><div class="bjg-code" data-node-hydration="642"><div class="bjg-code-bar"><span class="bjg-code-label"><!--node-id643-->Grid bot<!--#--></span><button class="bjg-copy-btn" type="button" data-node-hydration="644,click:1">Copy</button></div><pre class="bjg-pre"><code><!--node-id645-->{
+  &#34;name&#34;: &#34;eth-grid&#34;,
+  &#34;broker&#34;: &#34;binance_spot&#34;,
+  &#34;symbol&#34;: &#34;ETHUSDT&#34;,
+  &#34;quantity&#34;: 0.01,
+  &#34;simulation_mode&#34;: true,
+  &#34;indicator_config&#34;: {
+    &#34;bot_type&#34;: &#34;grid&#34;,
+    &#34;grid_config&#34;: {
+      &#34;lower_price&#34;: 2800,
+      &#34;upper_price&#34;: 3600,
+      &#34;grid_count&#34;: 12,
+      &#34;total_quote&#34;: 1500,
+      &#34;spacing&#34;: &#34;arithmetic&#34;,
+      &#34;stop_lower&#34;: 2600,
+      &#34;stop_upper&#34;: 3800
+    }
+  }
+}<!--#--></code></pre></div></div><div class="bjg-example" data-node-hydration="646"><h3 class="bjg-example-title"><!--node-id647-->On-chain bot<!--#--></h3><p class="bjg-example-body"><!--node-id648-->When `broker` is `onchain`, `chain` becomes mandatory. Without it the backend rejects the request.<!--#--></p><div class="bjg-code" data-node-hydration="649"><div class="bjg-code-bar"><span class="bjg-code-label"><!--node-id650-->On-chain bot<!--#--></span><button class="bjg-copy-btn" type="button" data-node-hydration="651,click:1">Copy</button></div><pre class="bjg-pre"><code><!--node-id652-->{
+  &#34;name&#34;: &#34;polygon-usdc&#34;,
+  &#34;broker&#34;: &#34;onchain&#34;,
+  &#34;chain&#34;: &#34;polygon&#34;,
+  &#34;symbol&#34;: &#34;WETH/USDC&#34;,
+  &#34;quantity&#34;: 100,
+  &#34;simulation_mode&#34;: true
+}<!--#--></code></pre></div></div><div class="bjg-example" data-node-hydration="653"><h3 class="bjg-example-title"><!--node-id654-->ML-enabled indicator config<!--#--></h3><p class="bjg-example-body"><!--node-id655-->ML mode is tier-gated. The request shape is still valid, but the backend refuses it outside VIP/Fund/Enterprise tiers.<!--#--></p><div class="bjg-code" data-node-hydration="656"><div class="bjg-code-bar"><span class="bjg-code-label"><!--node-id657-->ML-enabled indicator config<!--#--></span><button class="bjg-copy-btn" type="button" data-node-hydration="658,click:1">Copy</button></div><pre class="bjg-pre"><code><!--node-id659-->{
+  &#34;name&#34;: &#34;ml-major-trend&#34;,
+  &#34;broker&#34;: &#34;binance_spot&#34;,
+  &#34;symbol&#34;: &#34;BTCUSDT&#34;,
+  &#34;quantity&#34;: 0.01,
+  &#34;indicator_config&#34;: {
+    &#34;ml_weight&#34;: 1.0,
+    &#34;ml_config&#34;: {
+      &#34;enabled&#34;: true,
+      &#34;model_type&#34;: &#34;mlp&#34;,
+      &#34;hidden_layers&#34;: [16, 8],
+      &#34;activation&#34;: &#34;relu&#34;,
+      &#34;feature_keys&#34;: [&#34;rsi&#34;, &#34;macd_hist&#34;, &#34;adx&#34;, &#34;vwap&#34;, &#34;ema_short&#34;, &#34;ema_long&#34;, &#34;atr&#34;, &#34;momentum&#34;, &#34;ext:funding_z&#34;],
+      &#34;feature_specs&#34;: [{ &#34;kind&#34;: &#34;funding&#34; }],
+      &#34;data_timeframe&#34;: &#34;1h&#34;,
+      &#34;horizon&#34;: 6,
+      &#34;epochs&#34;: 200,
+      &#34;batch_size&#34;: 64,
+      &#34;learning_rate&#34;: 0.005,
+      &#34;l2_regularization&#34;: 0.0001,
+      &#34;validation_split&#34;: 0.2,
+      &#34;early_stop_patience&#34;: 15,
+      &#34;walk_forward_folds&#34;: 4,
+      &#34;feature_importance&#34;: true,
+      &#34;prediction_threshold&#34;: 0.002,
+      &#34;signal_weight&#34;: 1.0
+    }
+  }
+}<!--#--></code></pre></div></div></div></section><section class="bjg-section" id="validation" data-node-hydration="660"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id661-->9<!--#--></span><h2 class="bjg-section-title"><!--node-id662-->Validation &#38; edge cases<!--#--></h2></div><div class="bjg-section-body"><h3 class="bjg-h3" data-node-hydration="663"><!--node-id664-->Supported `broker` slugs<!--#--></h3><div class="bjg-fields" data-node-hydration="665"><div class="bjg-field" data-node-hydration="666"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id667-->binance<!--#--></code></div><p class="bjg-field-detail"><!--node-id668-->Alias accepted by the backend; resolves to Binance Spot in most paths.<!--#--></p></div><div class="bjg-field" data-node-hydration="669"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id670-->binance_spot<!--#--></code></div><p class="bjg-field-detail"><!--node-id671-->Binance Spot exchange (centralized).<!--#--></p></div><div class="bjg-field" data-node-hydration="672"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id673-->binance_futures<!--#--></code></div><p class="bjg-field-detail"><!--node-id674-->Binance USDⓈ-M Futures.<!--#--></p></div><div class="bjg-field" data-node-hydration="675"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id676-->coinbase<!--#--></code></div><p class="bjg-field-detail"><!--node-id677-->Coinbase Advanced Trade. Requires `passphrase` for inline credentials.<!--#--></p></div><div class="bjg-field" data-node-hydration="678"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id679-->kraken<!--#--></code></div><p class="bjg-field-detail"><!--node-id680-->Kraken Spot.<!--#--></p></div><div class="bjg-field" data-node-hydration="681"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id682-->kucoin<!--#--></code></div><p class="bjg-field-detail"><!--node-id683-->KuCoin Spot. Requires `passphrase` for inline credentials.<!--#--></p></div><div class="bjg-field" data-node-hydration="684"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id685-->coinex<!--#--></code></div><p class="bjg-field-detail"><!--node-id686-->CoinEx Spot.<!--#--></p></div><div class="bjg-field" data-node-hydration="687"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id688-->pancakeswap<!--#--></code></div><p class="bjg-field-detail"><!--node-id689-->PancakeSwap (BSC). Treated as on-chain liquidity routing.<!--#--></p></div><div class="bjg-field" data-node-hydration="690"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id691-->sushiswap<!--#--></code></div><p class="bjg-field-detail"><!--node-id692-->SushiSwap. Treated as on-chain liquidity routing.<!--#--></p></div><div class="bjg-field" data-node-hydration="693"><div class="bjg-field-head"><code class="bjg-field-name"><!--node-id694-->onchain<!--#--></code></div><p class="bjg-field-detail"><!--node-id695-->Generic on-chain broker. `chain` is mandatory (e.g. `polygon`, `ethereum`, `bsc`).<!--#--></p></div></div><h3 class="bjg-h3" style="margin-top: 1.5rem;" data-node-hydration="696"><!--node-id697-->Other server-side checks<!--#--></h3><ul class="bjg-list" data-node-hydration="698"><li class="bjg-list-item" data-node-hydration="699"><!--node-id700-->`quantity` must be greater than zero.<!--#--></li><li class="bjg-list-item" data-node-hydration="701"><!--node-id702-->`balance_allocation_pct` and `risk_per_trade_pct` must be greater than 0 and at most 1.<!--#--></li><li class="bjg-list-item" data-node-hydration="703"><!--node-id704-->`position_sizing_mode=percent_of_equity` without `balance_allocation_pct` is rejected.<!--#--></li><li class="bjg-list-item" data-node-hydration="705"><!--node-id706-->`position_sizing_mode=risk_per_trade` without `risk_per_trade_pct` is rejected.<!--#--></li><li class="bjg-list-item" data-node-hydration="707"><!--node-id708-->If `broker=onchain`, `chain` is mandatory.<!--#--></li><li class="bjg-list-item" data-node-hydration="709"><!--node-id710-->If `indicator_config.bot_type=&#34;grid&#34;`, then `grid_config` is mandatory and must satisfy: `lower_price &#62; 0`, `upper_price &#62; lower_price`, `grid_count` between 2 and 500, `total_quote &#62; 0`, `stop_lower &#60; lower_price`, and `stop_upper &#62; upper_price` when provided.<!--#--></li><li class="bjg-list-item" data-node-hydration="711"><!--node-id712-->If `indicator_config.ml_config.enabled=true`, the request is tier-gated to VIP, Fund, and Enterprise.<!--#--></li><li class="bjg-list-item" data-node-hydration="713"><!--node-id714-->If you send `credential_id`, the backend stores no new inline API keys for that bot.<!--#--></li><li class="bjg-list-item" data-node-hydration="715"><!--node-id716-->For Coinbase- and KuCoin-style credentials, include `passphrase` when using inline credential fields.<!--#--></li></ul></div></section><section class="bjg-section" id="quick" data-node-hydration="717"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id718-->10<!--#--></span><h2 class="bjg-section-title"><!--node-id719-->Raw JSON vs quick-create flags<!--#--></h2></div><div class="bjg-section-body"><p class="bjg-prose" data-node-hydration="720"><!--node-id721-->Telegram and Discord support two creation styles. Quick-create looks like:<!--#--></p><div class="bjg-code" data-node-hydration="722"><div class="bjg-code-bar"><span class="bjg-code-label"><!--node-id723-->Quick-create example<!--#--></span><button class="bjg-copy-btn" type="button" data-node-hydration="724,click:1">Copy</button></div><pre class="bjg-pre"><code><!--node-id725-->/bots create mybot binance_futures BTCUSDT 0.01 timeframe=5m leverage=10 margin_type=isolated<!--#--></code></pre></div><p class="bjg-prose" data-node-hydration="726"><!--node-id727-->Raw JSON mode uses `/bots create` followed by a full JSON object. Quick-create is easier for simple cases, but covers only a subset of the backend schema and relies on alias parsing. Raw JSON is the better choice when you need watchlists, nested indicator config, grid config, ML config, organization linkage, or a payload you can reuse in scripts.<!--#--></p></div></section><section class="bjg-section" id="workflow" data-node-hydration="728"><div class="bjg-section-head"><span class="bjg-section-index"><!--node-id729-->11<!--#--></span><h2 class="bjg-section-title"><!--node-id730-->Recommended workflow<!--#--></h2></div><div class="bjg-section-body"><ul class="bjg-list" data-node-hydration="731"><li class="bjg-list-item" data-node-hydration="732"><!--node-id733-->Start from the smallest valid payload and add one advanced feature at a time.<!--#--></li><li class="bjg-list-item" data-node-hydration="734"><!--node-id735-->Keep `simulation_mode=true` until the payload is stable.<!--#--></li><li class="bjg-list-item" data-node-hydration="736"><!--node-id737-->Use `credential_id` instead of pasting secrets into chat whenever possible.<!--#--></li><li class="bjg-list-item" data-node-hydration="738"><!--node-id739-->Pin key fields explicitly (`timeframe`, stop/take values, sizing mode) so backend defaults do not surprise you.<!--#--></li><li class="bjg-list-item" data-node-hydration="740"><!--node-id741-->For grid bots and ML bots, test the exact JSON in simulation first — those modes are more configuration-sensitive than standard signal bots.<!--#--></li></ul></div></section></article></div></div></main><!--placeholder742--><!--placeholder743--><div style="position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 1100; display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; max-width: min(calc(100vw - 1.5rem), 22rem);" data-node-hydration="744"><!--placeholder745--><button type="button" style="display: inline-flex; align-items: center; gap: clamp(0.5rem, 2.2vw, 0.65rem); padding: clamp(0.72rem, 2.8vw, 0.85rem) clamp(1rem, 4vw, 1.25rem); border-radius: 999px; background: rgba(8, 15, 26, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: var(--text-light); font-size: clamp(0.9rem, 3vw, 1rem); font-weight: 700; cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); backdrop-filter: blur(12px);" data-node-hydration="746,click:1"><span style="display: inline-flex; align-items: center; justify-content: center; width: clamp(1.6rem, 5.8vw, 1.85rem); height: clamp(1.6rem, 5.8vw, 1.85rem); border-radius: 999px; background: rgba(0, 200, 150, 0.22); color: var(--accent-green);"><i class="fas fa-robot" style="font-size: clamp(0.82rem, 3vw, 0.95rem);"></i></span><!--node-id747-->Chat with AI<!--#--></button></div><!--placeholder748--></div></div>
+    <div id="eq-client-root" data-eq-client-root></div>
+    <script src="/static/bootstrap_pre.js?v=wasm-a36f6b92d775a96e"></script>
+    <script type="module" src="/static/bootstrap.js?v=wasm-a36f6b92d775a96e"></script>
+</body>
+</html>

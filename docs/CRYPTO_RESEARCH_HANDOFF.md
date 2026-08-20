@@ -152,6 +152,20 @@ options service is named `options-surface-collector`; Binance L2 is
 `l2-collector`; Bybit L2 is `bybit-l2-collector`; OI/liquidations are
 `collector`.
 
+All continuous research ingestion is disabled in a normal production deployment:
+the two L2 services use the `l2-research` profile; OI/liquidations use
+`research-oi`; and options snapshots use `research-options`. This prevents
+forward data capture from using the VPS transfer allocation when research is
+not active. Enable only the workload needed for a planned capture window:
+
+```sh
+COMPOSE_PROFILES=l2-research docker compose -f docker-compose.dokploy.yml up -d
+```
+
+The `--sample-ms` option only samples what is persisted locally; it does not
+reduce the full `aggTrade` WebSocket traffic. To reduce transfer during a
+capture window, reduce the configured symbol list or stop the L2 services.
+
 The backend Dockerfile builds and copies all four collector binaries, and the
 publish smoke test verifies each of them inside the built image before the
 image is pushed.
@@ -232,8 +246,9 @@ Git/Dokploy deployment flow; then Dokploy must deploy the Compose definition
 that includes the new service. Do not edit generated Compose files as a durable
 deployment method.
 
-After a normal Dokploy deploy, use the VPS deployment directory discovered
-previously:
+After a normal Dokploy deploy, all research collectors stay off. To perform a
+planned L2 capture, enable the `l2-research` profile in Dokploy (or use the
+command above) and then use the VPS deployment directory discovered previously:
 
 ```sh
 cd /etc/dokploy/compose/epochalquant-full-stack-ibvubd/code
@@ -369,4 +384,3 @@ above changed only local files.
    collector ships alongside the Binance one so both 90-day clocks run
    together. Nothing compares them yet — that is only worth writing if a
    candidate survives the gate.
-

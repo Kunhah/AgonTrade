@@ -39,7 +39,8 @@ services:
   backend:
     container_name: backend-${STACK_COLOR:-blue}
     image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
-    pull_policy: always
+    # Pull only on an explicitly requested release deployment.
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
       - APP_ENV=${BACKEND_APP_ENV:-production}
@@ -92,6 +93,8 @@ services:
       # (broker, symbol) at the finest active timeframe and synthesizes
       # higher timeframes locally. See docs/TIMEFRAME_AGGREGATION.md.
       - TIMEFRAME_AGGREGATION_ENABLED=${TIMEFRAME_AGGREGATION_ENABLED:-false}
+      # Market history is never downloaded as a deployment side effect.
+      - EPOCHALQUANT_SEED_PAST_DATA=${EPOCHALQUANT_SEED_PAST_DATA:-0}
       - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
@@ -183,10 +186,9 @@ services:
       # past_data CSVs (Binance public klines) used by the featured
       # leaders recompute worker. Used to be baked into the image
       # (~742 MB); now lives in a named docker volume so it persists
-      # across deploys. First boot of a fresh volume triggers
-      # download_past_data.py via the bot's entrypoint; subsequent
-      # boots see a populated volume and skip the download — which is
-      # what keeps Dokploy redeploys fast.
+      # across deploys. It is intentionally not filled on first boot;
+      # set EPOCHALQUANT_SEED_PAST_DATA=1 only for an approved one-off
+      # historical-data bootstrap.
       - past_data:/app/past_data
     networks:
       dokploy-network:
@@ -200,7 +202,7 @@ services:
   telegram:
     container_name: telegram-${STACK_COLOR:-blue}
     image: ${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
-    pull_policy: always
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     profiles:
       - telegram
     environment:

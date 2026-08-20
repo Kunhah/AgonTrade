@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+    <!-- Google Tag Manager (externalized so CSP can keep script-src 'self') -->
+    <script defer src="/static/gtm.js?v=wasm-a36f6b92d775a96e"></script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infraestructura institucional de trading | EpochalQuant</title>
+    <meta name="description" content="Lanza una infraestructura cripto segura y auditable con ejecución unificada, controles de riesgo y reporting de cumplimiento.">
+    <meta name="author" content="EpochalQuant Research Team">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#3fcf9b">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/EpochalQuantLogoV3(logo).svg">
+    <meta name="eq-turnstile-site-key" content="">
+    <link rel="canonical" href="https://epochalquant.cloud/es/business/">
+    <link rel="alternate" type="application/rss+xml" title="EpochalQuant Research RSS" href="/feed.xml">
+    <link rel="alternate" type="application/feed+json" title="EpochalQuant Research JSON Feed" href="/feed.json">
+    <link rel="alternate" hreflang="en-US" href="https://epochalquant.cloud/en-us/business/">
+    <link rel="alternate" hreflang="pt-BR" href="https://epochalquant.cloud/pt-br/business/">
+    <link rel="alternate" hreflang="es-ES" href="https://epochalquant.cloud/es/business/">
+    <link rel="alternate" hreflang="x-default" href="https://epochalquant.cloud/en-us/business/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="EpochalQuant Trading">
+    <meta property="og:title" content="Infraestructura institucional de trading | EpochalQuant">
+    <meta property="og:description" content="Lanza una infraestructura cripto segura y auditable con ejecución unificada, controles de riesgo y reporting de cumplimiento.">
+    <meta property="og:url" content="https://epochalquant.cloud/es/business/">
+    <meta property="og:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta property="og:image:alt" content="Infraestructura institucional de trading | EpochalQuant">
+    <meta property="og:locale" content="es_ES">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Infraestructura institucional de trading | EpochalQuant">
+    <meta name="twitter:description" content="Lanza una infraestructura cripto segura y auditable con ejecución unificada, controles de riesgo y reporting de cumplimiento.">
+    <meta name="twitter:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta name="twitter:image:alt" content="Infraestructura institucional de trading | EpochalQuant">
+    <meta name="eq-asset-version" content="wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/epochalquant_frontend.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preload" as="fetch" type="application/wasm" href="/epochalquant_frontend_bg.wasm?v=wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/static/bootstrap.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preconnect" href="https://api.binance.com" crossorigin>
+    <link rel="dns-prefetch" href="https://api.binance.com">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "about": [
+    {
+      "@type": "SoftwareApplication",
+      "applicationCategory": "FinanceApplication",
+      "name": "EpochalQuant Trading"
+    }
+  ],
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "item": "https://epochalquant.cloud/es/business",
+        "name": "Business",
+        "position": 1
+      }
+    ]
+  },
+  "description": "Lanza una infraestructura cripto segura y auditable con ejecución unificada, controles de riesgo y reporting de cumplimiento.",
+  "inLanguage": "es-ES",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "EpochalQuant Trading",
+    "url": "https://epochalquant.cloud/"
+  },
+  "mainEntity": {
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. EpochalQuant nunca custodia fondos del usuario final. Los clientes conectan sus propias cuentas de exchange vía credenciales cifradas, o integramos con el custodio que prefieras."
+        },
+        "name": "¿Toman custodia de los fondos del cliente?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí. El plan Enterprise incluye derechos comerciales white-label, tu dominio, tu marca y configuración por tenant. El usuario final nunca ve EpochalQuant."
+        },
+        "name": "¿Podemos correrlo 100% white-label?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "El envío de órdenes es idempotente. Hacemos retries deterministas con IDs del lado de la exchange, sin órdenes duplicadas, y reconciliamos estado al reiniciar. El kill-switch desarma órdenes nuevas global sin afectar posiciones abiertas."
+        },
+        "name": "¿Y si una exchange se cae o el motor reinicia?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Cada orden, cambio de posición, decisión de riesgo y acción en credenciales queda registrada. Exponemos exports JSON y CSV para inversores, auditores y tu equipo de cumplimiento — con controles de retención para jurisdicciones reguladas."
+        },
+        "name": "¿Cómo manejan cumplimiento y reportes?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Hay una sola oferta Business, no una escalera de planes. El costo tiene cuatro drivers: tarifa de plataforma dimensionada por bots activos y orgs, componente de uso por throughput de órdenes, ítems de setup únicos (despliegue, white-label, adapters a medida, estrategias bespoke) y un tier de soporte opcional. El quote llega detallado tras el discovery — sin matemática de seats ni facturas por overage."
+        },
+        "name": "¿Cómo es el pricing en la práctica?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí. Soportamos clusters dedicados single-tenant con SLAs personalizados y despliegues on-prem / air-gapped detrás de tu firewall, con auditoría dimensionada al cumplimiento."
+        },
+        "name": "¿Podemos desplegar on-prem o en jurisdicción regulada?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "El cliente, en todo momento. Fund Manager opera la cuenta de exchange de cada cliente con la credencial API del propio cliente — no hay wallet común, ni cuenta ómnibus, ni transferencia de activos hacia nosotros ni hacia el gestor. El consentimiento es explícito, acotado y registrado por cuenta, y puede revocarlo tanto el cliente como el gestor. Si la clave del cliente tiene permiso de retiro, nos negamos a gestionar la cuenta hasta que se reemplace por una clave solo-trading."
+        },
+        "name": "Si un gestor opera las cuentas de nuestros clientes, ¿quién custodia los activos?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "La cuenta queda marcada como revocada y sale de la gestión de inmediato: ningún despliegue nuevo de estrategia puede apuntarla. Como los activos nunca salieron de la cuenta de exchange del cliente y la clave es suya, también puede desactivarla o borrarla en el exchange sin esperar a nadie. Los estados de cuenta y los períodos ya contabilizados siguen siendo exportables para su propio registro."
+        },
+        "name": "¿Qué pasa cuando un cliente revoca el acceso?"
+      }
+    ]
+  },
+  "name": "Infraestructura institucional de trading | EpochalQuant",
+  "url": "https://epochalquant.cloud/es/business/"
+}
+    </script>
+    <style>
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #030712 !important;
+}
+
+body {
+  color: #edf7f4;
+}
+
+#eq-cookie-banner:not(.eq-cookie-ready) {
+  display: none !important;
+}
+
+/* The SSR root is painted before the WASM client tree mounts, then hidden
+   once the client root has children. Suppress animations and transitions
+   inside it so the SSR shows the final state without animating — otherwise
+   the same animations would replay when the client tree mounts. */
+[data-eq-ssr-root],
+[data-eq-ssr-root] *,
+[data-eq-ssr-root] *::before,
+[data-eq-ssr-root] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Hard guarantee that the SSR snapshot and the live client tree are never on
+   screen at the same time. `bootstrap.js` hides the SSR root as soon as the
+   client root has children; this is the CSS backstop for when that script is
+   blocked, errors, or runs late. Without it a slow hydration paints the whole
+   page twice — including two `position: fixed` navbars stacked on top of each
+   other, which reads as the nav text overlapping the logo.
+
+   The `:not([data-eq-boot-failed])` guard matters: a client tree that gains a
+   child but then fails to render anything usable would otherwise hide the SSR
+   shell and leave a blank page with no way back. bootstrap.js sets that
+   attribute on its failure path (and also empties #eq-client-root), so either
+   condition alone restores the fallback. The anti-double-paint protection is
+   fully retained for the healthy case. */
+body:not([data-eq-boot-failed]):has(#eq-client-root > *) [data-eq-ssr-root] {
+  display: none !important;
+}
+
+/* Critical navbar layout — guarantees the fixed-top horizontal bar paints
+   correctly even before bootstrap.css applies, preventing the unstyled
+   vertical-list flash on heavy routes (e.g. /arbitrage). Mirrors bootstrap's
+   .navbar / .navbar-expand-lg so there is zero visual change once the external
+   stylesheets load. Kept in sync with the inline block in frontend/index.html. */
+#mainNav {
+  position: fixed;
+  /* `--eq-banner-h` is injected by the site banner while a strip is on screen.
+     This MUST read the variable rather than hardcode 0: an `#id` selector beats
+     the `.navbar.fixed-top` rule the banner ships, so a hardcoded `top: 0` here
+     pinned the navbar over the strip and the banner was never visible. */
+  top: var(--eq-banner-h, 0px);
+  right: 0;
+  left: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+}
+#mainNav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 auto;
+  /* The brand keeps its intrinsic width; the nav side absorbs the squeeze. Without
+     these the two flex children both refuse to shrink (everything inside is
+     `white-space: nowrap`) and the nav list runs back over the logo. */
+  column-gap: 1rem;
+  min-width: 0;
+}
+#mainNav .navbar-brand {
+  flex: 0 0 auto;
+}
+#mainNav .navbar-collapse {
+  min-width: 0;
+}
+#mainNav .navbar-nav {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+#mainNav .nav-item { list-style: none; }
+/* Horizontal nav only above 1200px. Below that a logged-in user's 8+ links plus the
+   account menu cannot fit on one row, so they used to overflow and paint ON TOP of the
+   account menu. At <1200 the whole thing collapses to the hamburger (clean vertical
+   list); at >=1200 the three zones below are bounded so nothing can overlap. */
+@media (min-width: 1200px) {
+  #mainNav,
+  #mainNav .container { flex-wrap: nowrap; }
+  #mainNav .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-items: center;
+    min-width: 0;
+  }
+  #mainNav .navbar-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  /* Links are the only zone allowed to shrink/scroll; the More menu and the account
+     actions keep their intrinsic width and sit AFTER the links, so an overlong link row
+     scrolls within itself instead of spilling over the account menu. */
+  #mainNav .nav-primary { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+  #mainNav .nav-secondary,
+  #mainNav .nav-actions { flex: 0 0 auto; }
+  #mainNav .navbar-toggler { display: none; }
+}
+@media (max-width: 1199.98px) {
+  #mainNav .navbar-collapse:not(.show) { display: none; }
+}
+</style>
+    <link rel="stylesheet" href="/css/bootstrap.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/font-awesome.min.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/style.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/responsive.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/landing.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/eq-system.css?v=wasm-a36f6b92d775a96e">
+    <style>
+:root {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  padding-left: var(--mobile-safe-left);
+  padding-right: var(--mobile-safe-right);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.app-root,
+.dashboard-page,
+.main-content {
+  min-width: 0;
+}
+
+.app-root {
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+#eq-cookie-banner {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition: opacity 360ms ease, transform 360ms ease;
+  will-change: opacity, transform;
+}
+
+#eq-cookie-banner.eq-cookie-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: eq-cookie-enter 360ms ease both;
+}
+
+@keyframes eq-cookie-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dashboard-page .main-content {
+  padding-bottom: calc(1.5rem + var(--mobile-safe-bottom));
+}
+
+@media (max-width: 991px) {
+  .navbar {
+    padding-top: calc(0.45rem + var(--mobile-safe-top));
+    padding-bottom: 0.45rem;
+  }
+
+  .navbar-compact .container {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: max(0.75rem, var(--mobile-safe-left));
+    padding-right: max(0.75rem, var(--mobile-safe-right));
+  }
+
+  .navbar-compact .navbar-brand {
+    min-width: 0;
+    max-width: calc(100% - 3.25rem);
+    font-size: 1.05rem;
+    gap: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .navbar-compact .navbar-brand i {
+    font-size: 1rem;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-brand span {
+    margin-left: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-compact .navbar-toggler {
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-left: auto;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-collapse {
+    flex-basis: 100%;
+    max-height: calc(100dvh - 4.35rem - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+    overflow-y: auto;
+    margin-top: 0.45rem;
+    padding: 0.55rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .navbar-compact .navbar-collapse:not(.show) {
+    display: none;
+  }
+
+  .navbar-compact .navbar-collapse.show {
+    display: flex;
+  }
+
+  .navbar-compact .nav-primary,
+  .navbar-compact .nav-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem !important;
+  }
+
+  .navbar-compact .nav-secondary {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar-compact .nav-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-left: 0;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    min-height: 2.35rem;
+    padding: 0.48rem 0.55rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .navbar-compact .nav-more-toggle {
+    justify-content: center;
+  }
+
+  .navbar-compact .nav-more-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .nav-more-panel {
+    min-width: 0;
+  }
+
+  .language-switch,
+  .language-select {
+    width: 100%;
+  }
+
+  .language-switch {
+    grid-column: 1 / -1;
+    min-height: 2.35rem;
+    padding: 0.25rem 0.45rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+  }
+
+  .language-select {
+    min-width: 0;
+    padding: 0.32rem 0.45rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-compact .navbar-brand {
+    font-size: 0.98rem;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    font-size: 0.72rem;
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-page .container {
+    width: min(100%, 100vw - 1rem - var(--mobile-safe-left) - var(--mobile-safe-right));
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-page .auth-form {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page .auth-form {
+    padding: 1.15rem;
+    border-radius: 18px;
+  }
+
+  .dashboard-page .auth-form.auth-form-register {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.15rem 0.95rem;
+  }
+
+  .dashboard-page .form-input,
+  .dashboard-page .btn,
+  .dashboard-page select.form-input {
+    min-height: 2.75rem;
+  }
+}
+</style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJ6DC968"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <noscript>This application requires JavaScript to run.</noscript>
+    <div id="main" data-eq-ssr-root><div class="app-root" data-node-hydration="4"><a class="eq-skip-link" href="#eq-main"><!--node-id5-->Saltar al contenido<!--#--></a><!--placeholder6--><nav class="navbar navbar-expand-xl fixed-top navbar-compact" id="mainNav" aria-label="Principal" data-node-hydration="7"><div class="container"><a href="/es" class="navbar-brand" data-node-hydration="8,click:1"><img src="/images/EpochalQuantLogoV3(nobg).svg" alt="EpochalQuant" style="height: 1.5rem; width: auto; flex: 0 0 auto; display: inline-block; vertical-align: middle;" data-node-hydration="9"/><span data-node-hydration="10"><!--node-id11-->EpochalQuant<!--#--></span></a><button class="navbar-toggler" data-node-hydration="12,click:1"><svg class="eq-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="13"><!--placeholder14--><line x1="4" y1="7" x2="20" y2="7" data-node-hydration="15"></line><line x1="4" y1="12" x2="20" y2="12" data-node-hydration="16"></line><line x1="4" y1="17" x2="20" y2="17" data-node-hydration="17"></line></svg></button><div class="collapse navbar-collapse " id="navbarNav" data-node-hydration="18"><ul class="navbar-nav nav-primary"><li class="nav-item" data-node-hydration="19"><a href="/es" class="nav-link" data-node-hydration="20,click:1"><!--node-id21-->Inicio<!--#--></a></li><li class="nav-item" data-node-hydration="22"><a href="/es/blog" class="nav-link" data-node-hydration="23,click:1"><!--node-id24-->Blog<!--#--></a></li><li class="nav-item" data-node-hydration="25"><a href="/es/news" class="nav-link" style="position: relative;" data-node-hydration="26,click:1"><!--node-id27-->News<!--#--><!--placeholder28--></a></li><li class="nav-item"><!--placeholder29--></li><li class="nav-item"><!--placeholder30--></li><li class="nav-item"><!--placeholder31--></li><li class="nav-item"><!--placeholder32--></li><li class="nav-item"><!--placeholder33--></li></ul><ul class="navbar-nav nav-secondary"><li class="nav-item nav-panel-item"><a href="/es/login" class="nav-link" data-node-hydration="34,click:1"><!--node-id35-->Panel<!--#--></a></li><li class="nav-item nav-more"><details class="nav-more-menu"><summary class="nav-link nav-more-toggle"><!--node-id36-->Más<!--#--></summary><div class="nav-more-panel"><a href="/es/beginner-guide" class="nav-link" data-node-hydration="37,click:1"><!--node-id38-->Guía para principiantes<!--#--></a><a href="/es/backtest" class="nav-link" data-node-hydration="39,click:1"><!--node-id40-->Backtest<!--#--></a><a href="/es/broker-api-guide" class="nav-link" data-node-hydration="41,click:1"><!--node-id42-->Configurar exchange<!--#--></a><a href="/es/bot-json-guide" class="nav-link" data-node-hydration="43,click:1"><!--node-id44-->Guía de JSON del bot<!--#--></a><a href="/es/download" class="nav-link" data-node-hydration="45,click:1"><!--node-id46-->Descargar app<!--#--></a><a href="/es/pricing" class="nav-link" data-node-hydration="47,click:1"><!--node-id48-->Precios<!--#--></a><a href="/es/register" class="nav-link" data-node-hydration="49,click:1"><!--node-id50-->Registrar<!--#--></a><a href="/es/freebies" class="nav-link" data-node-hydration="51,click:1"><!--node-id52-->Guías<!--#--></a><a href="/es/affiliate" class="nav-link" data-node-hydration="53,click:1"><!--node-id54-->Afiliados<!--#--></a><a href="/es/reseller" class="nav-link" data-node-hydration="55,click:1"><!--node-id56-->Revendedores<!--#--></a><a href="/es/business" class="nav-link" aria-current="page" data-node-hydration="57,click:1"><!--node-id58-->Empresas<!--#--></a><a href="/es/support" class="nav-link" data-node-hydration="59,click:1"><!--node-id60-->Soporte<!--#--></a><a href="/es/profile" class="nav-link" data-node-hydration="61,click:1"><!--node-id62-->Perfil<!--#--></a></div></details></li></ul><div class="nav-actions"><a href="/es/login" class="btn btn-outline-custom" data-node-hydration="63,click:1"><!--node-id64-->Ingresar<!--#--></a><a href="/es/register" class="btn btn-primary-custom nav-cta" data-node-hydration="65,click:1"><!--node-id66-->Crea un bot gratis<!--#--></a><div class="language-switch"><svg class="eq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="67"><!--placeholder68--><circle cx="12" cy="12" r="9" data-node-hydration="69"></circle><line x1="3" y1="12" x2="21" y2="12" data-node-hydration="70"></line><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18z" data-node-hydration="71"></path></svg><label class="sr-only" for="language-select"><!--node-id72-->Idioma<!--#--></label><select class="language-select" id="language-select" value="es" data-node-hydration="73,change:1"><option value="en-us" data-node-hydration="74"><!--node-id75-->English<!--#--></option><option value="pt-br" data-node-hydration="76"><!--node-id77-->Português (BR)<!--#--></option><option value="es" selected=true data-node-hydration="78"><!--node-id79-->Español<!--#--></option></select></div></div></div></div></nav><!--placeholder80--><main id="eq-main" tabindex="-1"><div class="biz-landing" data-node-hydration="81"><section class="biz-hero reveal-on-scroll" aria-labelledby="biz-hero-title"><div class="biz-hero-bg" aria-hidden="true"></div><div class="container biz-hero-grid"><div class="biz-hero-copy biz-reveal"><span class="biz-badge"><!--node-id82-->B2B Trading Infrastructure • Enterprise trading<!--#--></span><h1 id="biz-hero-title"><!--node-id83-->Ofrece trading cripto automatizado a tus clientes sin rehacer tu stack.<!--#--></h1><p class="biz-lede"><!--node-id84-->Ayudamos a fondos cripto y negocios white‑label a lanzar experiencias de trading automatizado y compliant. Tú aportas la estrategia y la marca. Nosotros damos ejecución, controles de riesgo, reportes, APIs seguras y bots totalmente a medida.<!--#--></p><div class="biz-hero-actions"><a class="btn btn-primary-custom" href="/es/business/request" data-node-hydration="85"><!--node-id86-->Agendar demo<!--#--></a><a class="btn btn-outline-custom" href="#business-included"><!--node-id87-->Ver tour de la plataforma<!--#--></a></div><div class="biz-hero-meta"><div class="biz-meta-card"><span class="biz-meta-label"><!--node-id88-->Ejecución<!--#--></span><span class="biz-meta-value"><!--node-id89-->Ejecución multi‑exchange unificada<!--#--></span></div><div class="biz-meta-card"><span class="biz-meta-label"><!--node-id90-->Seguridad<!--#--></span><span class="biz-meta-value"><!--node-id91-->Bóveda de claves + RBAC<!--#--></span></div><div class="biz-meta-card"><span class="biz-meta-label"><!--node-id92-->Cumplimiento<!--#--></span><span class="biz-meta-value"><!--node-id93-->Auditoría + reportes exportables<!--#--></span></div></div></div><div class="biz-hero-panel biz-reveal" style="animation-delay: 120ms;"><div class="biz-panel-header"><span><!--node-id94-->Postura de riesgo en vivo<!--#--></span><span class="biz-pill"><!--node-id95-->Enterprise<!--#--></span></div><div class="biz-panel-body"><div class="biz-panel-row"><span><!--node-id96-->Pérdida diaria máx.<!--#--></span><span class="biz-panel-value"><!--node-id97-->$120.000<!--#--></span></div><div class="biz-panel-row"><span><!--node-id98-->Límite de exposición<!--#--></span><span class="biz-panel-value"><!--node-id99-->$2,5M<!--#--></span></div><div class="biz-panel-row"><span><!--node-id100-->Kill‑switch<!--#--></span><span class="biz-panel-value"><!--node-id101-->Armado<!--#--></span></div><div class="biz-panel-row"><span><!--node-id102-->Apalancamiento<!--#--></span><span class="biz-panel-value"><!--node-id103-->Máx 8x<!--#--></span></div></div><div class="biz-panel-footer"><p><!--node-id104-->Aplicación de riesgo en tiempo real en bots, estrategias y cuentas.<!--#--></p></div><p class="biz-panel-disclaimer"><!--node-id105-->Illustrative values. Your caps are set in your Order Form and enforced in code.<!--#--></p></div></div></section><section class="biz-stats reveal-on-scroll" aria-label="Platform facts"><div class="container biz-stats-grid"><div class="biz-stat biz-reveal"><span class="biz-stat-value"><!--node-id106-->15+<!--#--></span><span class="biz-stat-label"><!--node-id107-->Adapters de exchange en producción<!--#--></span></div><div class="biz-stat biz-reveal" style="animation-delay: 60ms;"><span class="biz-stat-value"><!--node-id108-->99,95%<!--#--></span><span class="biz-stat-label"><!--node-id109-->Objetivo de disponibilidad del motor<!--#--></span></div><div class="biz-stat biz-reveal" style="animation-delay: 120ms;"><span class="biz-stat-value"><!--node-id110-->&#60; 250 ms<!--#--></span><span class="biz-stat-label"><!--node-id111-->Latencia mediana de orden (round-trip)<!--#--></span></div><div class="biz-stat biz-reveal" style="animation-delay: 180ms;"><span class="biz-stat-value"><!--node-id112-->100%<!--#--></span><span class="biz-stat-label"><!--node-id113-->Acciones de orden registradas para auditoría<!--#--></span></div></div></section><section class="biz-section biz-signal reveal-on-scroll" aria-labelledby="biz-signal-title"><div class="container"><h2 id="biz-signal-title" class="biz-section-title"><!--node-id114-->Hecho para fondos y plataformas white‑label<!--#--></h2><p class="biz-section-lede"><!--node-id115-->Si quieres que tus clientes automaticen trading, necesitas ejecución segura, auditable y con tu marca. EpochalQuant es el control detrás de la experiencia.<!--#--></p><div class="biz-grid"><div class="biz-card biz-reveal"><h3><!--node-id116-->Ejecución lista para tu estrategia<!--#--></h3><p><!--node-id117-->Conecta tus señales o modelos. Nos encargamos del ciclo de órdenes, reintentos y ejecución multi‑exchange con idempotencia.<!--#--></p></div><div class="biz-card biz-reveal" style="animation-delay: 90ms;"><h3><!--node-id118-->Controles de riesgo antes del trade<!--#--></h3><p><!--node-id119-->Aplica límites de exposición, reglas de apalancamiento y kill‑switch por cuenta antes de las órdenes.<!--#--></p></div><div class="biz-card biz-reveal" style="animation-delay: 180ms;"><h3><!--node-id120-->Reportes listos para auditoría<!--#--></h3><p><!--node-id121-->Cada acción queda registrada. Exporta trades, PnL y auditorías en JSON o CSV para inversores y cumplimiento.<!--#--></p></div></div></div></section><section class="biz-section biz-band biz-gain reveal-on-scroll" aria-labelledby="biz-gain-title"><div class="container"><h2 id="biz-gain-title" class="biz-section-title"><!--node-id122-->Lanza un producto de trading, no una plataforma de trading.<!--#--></h2><p class="biz-section-lede"><!--node-id123-->EpochalQuant es todo el backend que un fondo o fintech necesita para poner trading automatizado de cripto frente a sus usuarios — sin quemar 12+ meses de ingeniería.<!--#--></p><div class="biz-grid biz-grid-4"><div class="biz-card biz-gain-card biz-reveal"><span class="biz-gain-metric"><!--node-id124-->12 → 3 meses<!--#--></span><h3><!--node-id125-->Menor tiempo al mercado<!--#--></h3><p><!--node-id126-->Cambia un build interno de varios trimestres por un despliegue en semanas. Riesgo, custodia y reportes ya están listos.<!--#--></p></div><div class="biz-card biz-gain-card biz-reveal" style="animation-delay: 60ms;"><span class="biz-gain-metric"><!--node-id127-->US$ 1M+ ahorrados<!--#--></span><h3><!--node-id128-->Menor costo inicial de ingeniería<!--#--></h3><p><!--node-id129-->Evita contratar un equipo de infra quant para escribir enrutadores de órdenes, retries, adapters de exchange y auditoría. Mejor suscríbete.<!--#--></p></div><div class="biz-card biz-gain-card biz-reveal" style="animation-delay: 120ms;"><span class="biz-gain-metric"><!--node-id130-->0 fallos silenciosos<!--#--></span><h3><!--node-id131-->Seguridad de producción<!--#--></h3><p><!--node-id132-->Ejecución idempotente, kill-switches y límites de exposición evitan los eventos catastróficos que matan productos y reputaciones.<!--#--></p></div><div class="biz-card biz-gain-card biz-reveal" style="animation-delay: 180ms;"><span class="biz-gain-metric"><!--node-id133-->Tu marca<!--#--></span><h3><!--node-id134-->Ingresos que tú te quedas<!--#--></h3><p><!--node-id135-->Los derechos white-label significan que los clientes entran, operan y pagan bajo tu marca. Somos infraestructura — nunca la cara del cliente.<!--#--></p></div></div><p class="biz-footnote"><!--node-id136-->Time and cost figures are estimates for a comparable in-house build. We publish them as reasoning, not as measured customer results.<!--#--></p></div></section><section class="biz-section biz-stack reveal-on-scroll" aria-labelledby="biz-stack-title"><div class="container"><div class="biz-stack-grid"><div class="biz-stack-copy biz-reveal"><h2 id="biz-stack-title"><!--node-id137-->Infraestructura que se adapta a tu modelo<!--#--></h2><p><!--node-id138-->Ofrece trading automatizado a tus usuarios con plataforma white‑label o úsala como stack interno de fondo. Soportamos SaaS, dedicado y on‑prem.<!--#--></p><ul class="biz-list"><li><!--node-id139-->Orgs multi‑tenant con roles operador / trader / viewer<!--#--></li><li><!--node-id140-->Bóveda de credenciales con rotación y logs<!--#--></li><li><!--node-id141-->Ejecución unificada en los principales exchanges<!--#--></li><li><!--node-id142-->Ciclo de órdenes con reintentos determinísticos<!--#--></li></ul></div><div class="biz-stack-cards"><div class="biz-tile biz-reveal" style="animation-delay: 60ms;"><span class="biz-tile-label"><!--node-id143-->API‑first<!--#--></span><h4><!--node-id144-->Endpoints REST + webhooks<!--#--></h4><p><!--node-id145-->Acciones de riesgo, ejecución, reportes y credenciales vía APIs seguras.<!--#--></p></div><div class="biz-tile biz-reveal" style="animation-delay: 120ms;"><span class="biz-tile-label"><!--node-id146-->White‑label<!--#--></span><h4><!--node-id147-->Despliegues listos para marca<!--#--></h4><p><!--node-id148-->Publica en tu dominio con configs por tenant y control de UI.<!--#--></p></div><div class="biz-tile biz-reveal" style="animation-delay: 180ms;"><span class="biz-tile-label"><!--node-id149-->Resiliente<!--#--></span><h4><!--node-id150-->Ejecución determinística<!--#--></h4><p><!--node-id151-->Sin fallos silenciosos, sin órdenes duplicadas, con reintentos y failover.<!--#--></p></div></div></div></div></section><section class="biz-section biz-section--tight biz-usecases reveal-on-scroll" aria-labelledby="biz-usecases-title"><div class="container"><h2 id="biz-usecases-title" class="biz-section-title"><!--node-id152-->Para quién lo construimos<!--#--></h2><div class="biz-items biz-items--accent"><div class="biz-item biz-reveal"><h3><!--node-id153-->Fondos Cripto<!--#--></h3><p><!--node-id154-->Ofrece estrategias automatizadas a LPs con límites estrictos y ejecución auditable.<!--#--></p></div><div class="biz-item biz-reveal" style="animation-delay: 60ms;"><h3><!--node-id155-->Plataformas White‑Label<!--#--></h3><p><!--node-id156-->Lanza con tu marca y permite que usuarios inviertan vía trading automatizado sin construir el core.<!--#--></p></div><div class="biz-item biz-reveal" style="animation-delay: 120ms;"><h3><!--node-id157-->Brokers y Fintechs<!--#--></h3><p><!--node-id158-->Agrega estrategias automatizadas como función premium para usuarios vía API.<!--#--></p></div><div class="biz-item biz-reveal" style="animation-delay: 180ms;"><h3><!--node-id159-->Proveedores de señales<!--#--></h3><p><!--node-id160-->Publica señales en una capa de ejecución gestionada sin tocar custodia.<!--#--></p></div></div></div></section><section class="biz-section biz-band biz-funds reveal-on-scroll" aria-labelledby="biz-funds-title"><div class="container"><h2 id="biz-funds-title" class="biz-section-title"><!--node-id161-->Gestiona mandatos de clientes sin custodiar nunca sus activos.<!--#--></h2><p class="biz-section-lede"><!--node-id162-->Fund Manager ya está en producción en la plataforma. El gestor crea un fondo, vincula cuentas de clientes y despliega estrategias validadas sobre todas ellas en una sola acción — mientras cada activo permanece en la cuenta de exchange del propio cliente, detrás de una clave que puede revocar en cualquier momento.<!--#--></p><div class="biz-items biz-items--accent"><div class="biz-item biz-reveal"><h3><!--node-id163-->No custodial por diseño<!--#--></h3><p><!--node-id164-->La operativa ocurre dentro de la cuenta de exchange de cada cliente, con sus propias credenciales API. No hay wallet común, ni cuenta ómnibus, ni dirección de depósito — la plataforma nunca está en posición de retener, mover ni perder activos del cliente.<!--#--></p></div><div class="biz-item biz-reveal" style="animation-delay: 60ms;"><h3><!--node-id165-->Consentimiento acotado y revocable por ambas partes<!--#--></h3><p><!--node-id166-->El cliente vincula su propia credencial y otorga un consentimiento explícito y acotado antes de que un gestor pueda operar la cuenta. Tanto el cliente como el gestor pueden revocarlo cuando quieran; una cuenta revocada sale de la gestión y ya no puede ser objetivo de un despliegue.<!--#--></p></div><div class="biz-item biz-reveal" style="animation-delay: 120ms;"><h3><!--node-id167-->Las claves con permiso de retiro se rechazan<!--#--></h3><p><!--node-id168-->Antes de registrar el consentimiento, la plataforma le pregunta al exchange qué puede hacer realmente la clave. Si puede retirar fondos, la solicitud se rechaza de plano y la cuenta queda sin gestionar hasta que se reemplace por una clave solo-trading. Un modo estricto opcional también rechaza las claves cuyos permisos el exchange no confirme.<!--#--></p></div><div class="biz-item biz-reveal" style="animation-delay: 180ms;"><h3><!--node-id169-->Despliegue en flota desde un conjunto cerrado de estrategias<!--#--></h3><p><!--node-id170-->Una estrategia, desplegada sobre muchas cuentas de clientes con consentimiento en una sola acción, dimensionada por partes iguales, por AUM o por riesgo. Solo pueden elegirse las plantillas marcadas como desplegables en fondos dentro de la biblioteca curada — la lista blanca está cerrada en código, así que nada sin validar llega al dinero del cliente.<!--#--></p></div><div class="biz-item biz-reveal" style="animation-delay: 240ms;"><h3><!--node-id171-->Contabilidad de comisiones que es aritmética, no afirmación<!--#--></h3><p><!--node-id172-->Los retornos son ponderados por tiempo (Modified Dietz), de modo que depósitos y retiros no pueden maquillar el desempeño. La comisión de gestión son puntos básicos anuales prorrateados sobre el capital promedio; la comisión de éxito solo se cobra sobre las ganancias por encima del high-water mark previo de ese cliente, y la tasa tiene tope a nivel de base de datos.<!--#--></p></div><div class="biz-item biz-reveal" style="animation-delay: 300ms;"><h3><!--node-id173-->Estados de cuenta que el cliente puede verificar<!--#--></h3><p><!--node-id174-->Cada período contabilizado — equity inicial y final, flujos, PnL, comisión de gestión, comisión de éxito, high-water mark — se exporta por inversor en JSON, CSV o un estado de cuenta HTML imprimible, junto con el desempeño agregado del fondo y los resúmenes por inversor.<!--#--></p></div><div class="biz-item biz-reveal" style="animation-delay: 360ms;"><h3><!--node-id175-->Comisiones que se cobran, no solo se contabilizan<!--#--></h3><p><!--node-id176-->Las comisiones devengadas se emiten como una factura que cubre exactamente los períodos que cobra, y las liquidaciones se registran contra ella — de modo que devengado, facturado, pagado y pendiente siguen siendo cifras distintas en lugar de un único devengado histórico. Cada período puede aparecer en una sola factura, lo que se garantiza en la base de datos. EpochalQuant registra estas liquidaciones; no las procesa, porque nunca retiene el dinero.<!--#--></p></div></div><p class="biz-footnote"><!--node-id177-->Fund Manager es una capacidad del plan Fund de la plataforma. El conjunto desplegable en fondos es deliberadamente pequeño — cuatro estrategias al momento de escribir esto — porque se limita a las plantillas que sobrevivieron al walk-forward multi-fold y al control de pruebas múltiples. Eso es un estándar de investigación, no un pronóstico: ninguna estrategia aquí se ofrece con garantía de rendimiento.<!--#--></p></div></section><section class="biz-section biz-compare reveal-on-scroll" aria-labelledby="biz-compare-title"><div class="container"><h2 id="biz-compare-title" class="biz-section-title"><!--node-id178-->Cuánto cuesta hacerlo internamente.<!--#--></h2><p class="biz-section-lede"><!--node-id179-->La mayoría de los equipos subestima la cola larga: edge cases de exchange, idempotencia, auditoría y on-call. Aquí va la comparación honesta.<!--#--></p><div class="biz-compare-table biz-reveal" role="table" aria-labelledby="biz-compare-title"><div class="biz-compare-row biz-compare-head" role="row"><div class="biz-compare-cell biz-compare-dimension" role="columnheader"><!--node-id180-->Dimensión<!--#--></div><div class="biz-compare-cell biz-compare-build" role="columnheader"><!--node-id181-->Construir internamente<!--#--></div><div class="biz-compare-cell biz-compare-buy" role="columnheader"><!--node-id182-->EpochalQuant<!--#--></div></div><div class="biz-compare-row" role="row" data-node-hydration="183"><div class="biz-compare-cell biz-compare-dimension" role="rowheader"><!--node-id184-->Tiempo a un MVP con tu marca<!--#--></div><div class="biz-compare-cell biz-compare-build" role="cell" data-label="Construir internamente" data-node-hydration="185"><!--node-id186-->9–18 meses con un equipo de 4–6 personas<!--#--></div><div class="biz-compare-cell biz-compare-buy" role="cell" data-label="EpochalQuant" data-node-hydration="187"><!--node-id188-->Piloto en 2–6 semanas, con tu marca y dominio<!--#--></div></div><div class="biz-compare-row" role="row" data-node-hydration="189"><div class="biz-compare-cell biz-compare-dimension" role="rowheader"><!--node-id190-->Ejecución multi-exchange<!--#--></div><div class="biz-compare-cell biz-compare-build" role="cell" data-label="Construir internamente" data-node-hydration="191"><!--node-id192-->Un adapter por exchange + mantenimiento continuo cuando cambian las APIs<!--#--></div><div class="biz-compare-cell biz-compare-buy" role="cell" data-label="EpochalQuant" data-node-hydration="193"><!--node-id194-->20+ exchanges con ciclo de órdenes unificado y retries<!--#--></div></div><div class="biz-compare-row" role="row" data-node-hydration="195"><div class="biz-compare-cell biz-compare-dimension" role="rowheader"><!--node-id196-->Riesgo + kill-switch<!--#--></div><div class="biz-compare-cell biz-compare-build" role="cell" data-label="Construir internamente" data-node-hydration="197"><!--node-id198-->Servicio propio que debe validarse bajo estrés en cada lanzamiento<!--#--></div><div class="biz-compare-cell biz-compare-buy" role="cell" data-label="EpochalQuant" data-node-hydration="199"><!--node-id200-->Límites de exposición pre-trade, reglas de apalancamiento y kill-switch por cuenta de fábrica<!--#--></div></div><div class="biz-compare-row" role="row" data-node-hydration="201"><div class="biz-compare-cell biz-compare-dimension" role="rowheader"><!--node-id202-->Auditoría, cumplimiento, reportes<!--#--></div><div class="biz-compare-cell biz-compare-build" role="cell" data-label="Construir internamente" data-node-hydration="203"><!--node-id204-->Event store propio, migraciones, exports — usualmente al final y a las prisas<!--#--></div><div class="biz-compare-cell biz-compare-buy" role="cell" data-label="EpochalQuant" data-node-hydration="205"><!--node-id206-->Todo registrado; exports JSON / CSV para inversores y reguladores<!--#--></div></div><div class="biz-compare-row" role="row" data-node-hydration="207"><div class="biz-compare-cell biz-compare-dimension" role="rowheader"><!--node-id208-->On-call + confiabilidad<!--#--></div><div class="biz-compare-cell biz-compare-build" role="cell" data-label="Construir internamente" data-node-hydration="209"><!--node-id210-->Necesitas armar ops 24/7 en cuanto un cliente real deposita fondos<!--#--></div><div class="biz-compare-cell biz-compare-buy" role="cell" data-label="EpochalQuant" data-node-hydration="211"><!--node-id212-->Plano de control gestionado con SLAs y respuesta a incidentes<!--#--></div></div></div></div></section><section class="biz-section biz-band biz-integrations reveal-on-scroll" aria-labelledby="biz-integrations-title"><div class="container biz-integrations-grid"><div class="biz-integrations-copy biz-reveal"><h2 id="biz-integrations-title"><!--node-id213-->Integra rápido, escala con seguridad<!--#--></h2><p><!--node-id214-->Usa nuestros SDKs o integra directo vía REST. Envía eventos de órdenes a tu data warehouse y monitoreo.<!--#--></p><div class="biz-code"><code><!--node-id215-->POST /api/risk/limits
+POST /api/credentials
+GET  /api/reports/trades.csv<!--#--></code></div></div><div class="biz-sdk-list biz-reveal" style="animation-delay: 120ms;"><div class="biz-sdk-card"><span><!--node-id216-->SDK<!--#--></span><h4><!--node-id217-->JavaScript / TypeScript<!--#--></h4><p><!--node-id218-->Integración rápida para dashboards fintech.<!--#--></p></div><div class="biz-sdk-card"><span><!--node-id219-->SDK<!--#--></span><h4><!--node-id220-->Python<!--#--></h4><p><!--node-id221-->Investigación quant + automatización en producción.<!--#--></p></div><div class="biz-sdk-card"><span><!--node-id222-->SDK<!--#--></span><h4><!--node-id223-->Rust<!--#--></h4><p><!--node-id224-->Servicios internos de trading de baja latencia.<!--#--></p></div></div></div></section><section id="business-included" class="biz-section biz-pricing reveal-on-scroll" aria-labelledby="biz-pricing-title"><div class="container"><h2 id="biz-pricing-title" class="biz-section-title"><!--node-id225-->Elige el plan que se ajusta a tu ambición de trading<!--#--></h2><p class="biz-section-lede"><!--node-id226-->Todos los planes incluyen nuestro motor de ejecución, controles de riesgo pre-trade y logging para auditoría. Los planes superiores desbloquean white-label, infraestructura dedicada y SLAs más estrictos.<!--#--></p><div class="biz-offer-block"><span class="biz-offer-label"><!--node-id227-->In every Business engagement<!--#--></span><p class="biz-offer-note"><!--node-id228-->Everything below is shipped and running in the platform today — not a roadmap. Open a block for the full specification.<!--#--></p><div class="biz-cap-grid"><div class="biz-cap-card biz-reveal" style="animation-delay: 0ms;" data-node-hydration="229"><h4 class="biz-cap-title"><!--node-id230-->Execution &#38; order safety<!--#--></h4><ul class="biz-price-list"><li data-node-hydration="231"><!--node-id232-->Unified execution across 15+ CEX and DEX adapters<!--#--></li><li data-node-hydration="233"><!--node-id234-->Idempotent order submission · no duplicates on retry or restart<!--#--></li><li data-node-hydration="235"><!--node-id236-->Pre-trade exposure caps and a global kill-switch enforced at the engine<!--#--></li><li data-node-hydration="237"><!--node-id238-->Per-desk risk policies aggregated across every bot on the desk<!--#--></li></ul><details class="biz-cap-detail"><summary><!--node-id239-->Full specification<!--#--></summary><p><!--node-id240-->Adapters in production: Binance (spot + futures), Bybit, Bitget, BloFin, Coinbase, Kraken (spot + futures), KuCoin, OKX, MEXC, CoinEx, and CoinW, plus GMX v2, PancakeSwap, and SushiSwap on-chain. Orders carry client-side idempotency keys and are retried deterministically against exchange-side IDs, so an engine restart mid-flight reconciles state instead of duplicating orders. Named trading desks group sub-accounts into buckets with their own pre-trade caps — max position size, per-order and daily notional, daily loss, open orders, leverage, allowed margin types, kill switch, pause — aggregated across every bot assigned to the desk and editable in the dashboard.<!--#--></p></details></div><div class="biz-cap-card biz-reveal" style="animation-delay: 60ms;" data-node-hydration="241"><h4 class="biz-cap-title"><!--node-id242-->Security &#38; access control<!--#--></h4><ul class="biz-price-list"><li data-node-hydration="243"><!--node-id244-->BYOK encrypted credential vault with rotation and per-action audit<!--#--></li><li data-node-hydration="245"><!--node-id246-->Role-based access control · Admin, Trader, Viewer · scoped per organization<!--#--></li><li data-node-hydration="247"><!--node-id248-->SAML 2.0 SSO with Single Logout, plus SCIM 2.0 user provisioning<!--#--></li><li data-node-hydration="249"><!--node-id250-->Multi-org structure with strict tenant isolation<!--#--></li></ul><details class="biz-cap-detail"><summary><!--node-id251-->Full specification<!--#--></summary><p><!--node-id252-->Exchange credentials are encrypted at rest under a per-tenant envelope key, rotatable without downtime, and every use is written to the action audit log. SSO covers the whole SAML 2.0 round trip: per-org IdP configuration (entity ID, SSO and SLO URLs, X.509 certificate, NameID format, JSON attribute mapping), public SP-metadata XML for your IdP team, AuthnRequest generation, an ACS endpoint that verifies the XMLDSig signature, just-in-time user provisioning, and SP-initiated Single Logout with session-cookie teardown. The login page auto-detects branded tenants and offers &#34;Continue with SSO&#34;; OAuth (Google) is available as the no-SAML fallback. SCIM 2.0 is the companion to SSO and closes the deprovisioning gap: your IdP (Okta, Azure AD, OneLogin) drives membership directly against /api/orgs/{org_id}/scim/v2/Users with an org API key as the bearer token — POST provisions a user and org membership with the same find-or-create-by-email semantics as SAML JIT, a userName filter answers the existence check IdPs run first, PATCH or PUT of active:false suspends the membership (both the Okta and Azure operation shapes are parsed), and DELETE removes the org relationship. The platform user account itself is never deleted, and your contracted seat cap is enforced atomically at provisioning time so concurrent creates cannot over-provision past it.<!--#--></p></details></div><div class="biz-cap-card biz-reveal" style="animation-delay: 120ms;" data-node-hydration="253"><h4 class="biz-cap-title"><!--node-id254-->Compliance &#38; reporting<!--#--></h4><ul class="biz-price-list"><li data-node-hydration="255"><!--node-id256-->Every order, risk decision, and credential action logged<!--#--></li><li data-node-hydration="257"><!--node-id258-->JSON and CSV exports for trades, PnL, and audit trails<!--#--></li><li data-node-hydration="259"><!--node-id260-->Configurable audit-retention window, pruned hourly under policy<!--#--></li><li data-node-hydration="261"><!--node-id262-->Engine SLA measured from minute-bucketed heartbeats, exposed at /api/sla<!--#--></li></ul><details class="biz-cap-detail"><summary><!--node-id263-->Full specification<!--#--></summary><p><!--node-id264-->Exports are pulled on demand rather than requested through support, so your investors, auditors, and compliance team work from the same record you do. The retention window is set in your Order Form (minimum 7 days, no upper bound) and enforced by an hourly worker that prunes order, audit, and webhook history across every org-scoped table; the active policy is readable from the org-limits API. The SLA endpoint reports 1h, 24h, 7d, 30d, and 90d availability windows plus a current-status liveness signal, so the number is something you verify rather than take on trust. Contractual caps — bot count, connected exchanges, end-user and sub-account count, retention window — are enforced in code from the same Order Form values.<!--#--></p></details></div><div class="biz-cap-card biz-reveal" style="animation-delay: 180ms;" data-node-hydration="265"><h4 class="biz-cap-title"><!--node-id266-->Integration &#38; branding<!--#--></h4><ul class="biz-price-list"><li data-node-hydration="267"><!--node-id268-->TypeScript, Python, and Rust SDKs with per-org API keys<!--#--></li><li data-node-hydration="269"><!--node-id270-->Signed outbound webhooks · HMAC-SHA256, idempotent enqueue, backoff retries<!--#--></li><li data-node-hydration="271"><!--node-id272-->Per-tenant white-label theming applied as live CSS overrides at boot<!--#--></li><li data-node-hydration="273"><!--node-id274-->Self-serve workspace for keys, branding, webhooks, SSO, and desks<!--#--></li></ul><details class="biz-cap-detail"><summary><!--node-id275-->Full specification<!--#--></summary><p><!--node-id276-->All three SDKs (@epochalquant/sdk, epochalquant on PyPI, epochalquant on crates.io) share one resource architecture: typed responses, automatic retry on 5xx and 429 with full-jitter backoff, a structured error hierarchy, a webhook signature verifier, and full coverage of the B2B surface — webhooks, desks, limits, branding, SAML, SLA, reports, audit, and API keys. Long-lived eq_live_* keys are issued per organization, Argon2id-hashed, prefix-indexed, revocable, and carry last-used plus usage audit. Branding (name, accent and secondary colors, logo, favicon, theme mode) is served from /api/public/branding and applied before first paint. The dashboard workspace covers all of it: issue and revoke keys, edit branding with live preview, create, test, and rotate webhooks with an inline recent-deliveries view, configure SAML, and manage desks with inline bot assignment. SaaS, Docker Compose, and Kubernetes deployment artifacts ship with the platform.<!--#--></p></details></div></div></div><div class="biz-offer-block"><span class="biz-offer-label biz-offer-label--gold"><!--node-id277-->Scoped per engagement<!--#--></span><p class="biz-offer-note"><!--node-id278-->Everything above ships as standard. These are the items that genuinely vary between contracts, and the ones we scope on the discovery call.<!--#--></p><div class="biz-tailored-grid"><div class="biz-tailored-card"><h4><!--node-id279-->Custom domain &#38; white-label rollout<!--#--></h4><p><!--node-id280-->Per-tenant theming ships as standard. Your own domain, TLS, and mail sending are set up as deployment work, with commercial white-label rights granted in the contract.<!--#--></p></div><div class="biz-tailored-card"><h4><!--node-id281-->Dedicated or on-prem cluster<!--#--></h4><p><!--node-id282-->Your own single-tenant deployment from our Kubernetes / Docker artifacts. Air-gapped option for regulated jurisdictions.<!--#--></p></div><div class="biz-tailored-card"><h4><!--node-id283-->Custom bot strategies<!--#--></h4><p><!--node-id284-->Strategies designed and built for your signals, capital model, and risk envelope by our quant team.<!--#--></p></div><div class="biz-tailored-card"><h4><!--node-id285-->Custom exchange adapters<!--#--></h4><p><!--node-id286-->Wire any venue beyond the 15+ we already support — CEX, DEX, or a prime broker bridge.<!--#--></p></div><div class="biz-tailored-card"><h4><!--node-id287-->Retention &#38; data residency<!--#--></h4><p><!--node-id288-->The audit-retention window and where the deployment lives are set per contract, sized to the jurisdiction you report into.<!--#--></p></div><div class="biz-tailored-card"><h4><!--node-id289-->Custom integrations<!--#--></h4><p><!--node-id290-->OMS, PMS, custodian, or fund-administrator bridges — built once per engagement and maintained under the contract.<!--#--></p></div></div></div><div class="biz-drivers biz-reveal" style="animation-delay: 80ms;"><span class="biz-offer-label"><!--node-id291-->What you pay for<!--#--></span><div class="biz-drivers-grid"><div class="biz-driver-card"><h4><!--node-id292-->Platform fee<!--#--></h4><p><!--node-id293-->Sized to active bots, organizations, and sub-orgs. Bot count caps are enforced in code, so both sides know exactly what&#39;s included.<!--#--></p></div><div class="biz-driver-card"><h4><!--node-id294-->Usage component<!--#--></h4><p><!--node-id295-->Tied to order throughput across connected exchanges. Bands are agreed up front — no surprise overage invoices.<!--#--></p></div><div class="biz-driver-card"><h4><!--node-id296-->One-time setup<!--#--></h4><p><!--node-id297-->Deployment, the white-label domain rollout, custom adapters, and bespoke strategy work each appear as scoped line items.<!--#--></p></div><div class="biz-driver-card"><h4><!--node-id298-->Optional support tier<!--#--></h4><p><!--node-id299-->Dedicated response SLA, named technical owner, and incident playbooks are priced separately — you only pay if you need them.<!--#--></p></div></div></div><div class="biz-pricing-final biz-reveal" style="animation-delay: 160ms;"><p class="biz-pricing-note"><!--node-id300-->Discovery call → scoped quote → signed Order Form. No PQL drip campaigns and no seat-counter pricing pages that don&#39;t apply to your model.<!--#--></p><a class="btn btn-primary-custom" href="/es/business/request" data-node-hydration="301"><!--node-id302-->Request a tailored quote<!--#--></a></div></div></section><section class="biz-section biz-section--tight biz-deploy reveal-on-scroll" aria-label="Deployment options"><div class="container biz-grid biz-deploy-grid"><div class="biz-card biz-reveal"><h3><!--node-id303-->SaaS<!--#--></h3><p><!--node-id304-->Camino más rápido. Multi‑tenant con aislamiento enterprise.<!--#--></p></div><div class="biz-card biz-reveal" style="animation-delay: 90ms;"><h3><!--node-id305-->Dedicado single‑tenant<!--#--></h3><p><!--node-id306-->Tu propio cluster con SLAs y gobernanza personalizados.<!--#--></p></div><div class="biz-card biz-reveal" style="animation-delay: 180ms;"><h3><!--node-id307-->On‑prem / air‑gapped<!--#--></h3><p><!--node-id308-->Despliega detrás de tu firewall con auditoría lista.<!--#--></p></div></div></section><section class="biz-section biz-band biz-timeline reveal-on-scroll" aria-labelledby="biz-timeline-title"><div class="container"><h2 id="biz-timeline-title" class="biz-section-title"><!--node-id309-->Un rollout predecible, dimensionado a tu negocio.<!--#--></h2><p class="biz-section-lede"><!--node-id310-->La mayoría de los pilotos pasa del contrato a un entorno con tu marca operando flujo real en 2–6 semanas.<!--#--></p><div class="biz-timeline-grid"><div class="biz-timeline-step biz-reveal"><span class="biz-timeline-week"><!--node-id311-->Semana 1<!--#--></span><h4><!--node-id312-->Discovery + alcance<!--#--></h4><p><!--node-id313-->Mapeamos estrategias, exchanges, postura de cumplimiento y usuarios objetivo. Decidimos SaaS, dedicado u on-prem.<!--#--></p></div><div class="biz-timeline-step biz-reveal" style="animation-delay: 80ms;"><span class="biz-timeline-week"><!--node-id314-->Semana 1–2<!--#--></span><h4><!--node-id315-->Arquitectura + políticas de riesgo<!--#--></h4><p><!--node-id316-->Definimos límites de exposición, apalancamiento, postura del kill-switch, custodia de claves y SLAs. Aprobación del plan.<!--#--></p></div><div class="biz-timeline-step biz-reveal" style="animation-delay: 160ms;"><span class="biz-timeline-week"><!--node-id317-->Semana 2–4<!--#--></span><h4><!--node-id318-->Piloto con tu marca<!--#--></h4><p><!--node-id319-->Levantamos un entorno con tu marca, conectamos exchanges y lanzamos un piloto en sandbox con auditoría completa.<!--#--></p></div><div class="biz-timeline-step biz-reveal" style="animation-delay: 240ms;"><span class="biz-timeline-week"><!--node-id320-->Semana 4–6<!--#--></span><h4><!--node-id321-->Lanzamiento en producción<!--#--></h4><p><!--node-id322-->Abrimos a tus usuarios con dashboards de monitoreo, paneles de gobernanza y playbooks de incidentes listos desde el día 1.<!--#--></p></div></div></div></section><section class="biz-section biz-faq reveal-on-scroll" aria-labelledby="biz-faq-title"><div class="container"><h2 id="biz-faq-title" class="biz-section-title"><!--node-id323-->Lo que los compradores suelen preguntar antes de firmar.<!--#--></h2><div class="biz-faq-grid"><details class="biz-faq-item biz-reveal" style="animation-delay: 0ms;" data-node-hydration="324"><summary><!--node-id325-->¿Toman custodia de los fondos del cliente?<!--#--></summary><p><!--node-id326-->No. EpochalQuant nunca custodia fondos del usuario final. Los clientes conectan sus propias cuentas de exchange vía credenciales cifradas, o integramos con el custodio que prefieras.<!--#--></p></details><details class="biz-faq-item biz-reveal" style="animation-delay: 60ms;" data-node-hydration="327"><summary><!--node-id328-->¿Podemos correrlo 100% white-label?<!--#--></summary><p><!--node-id329-->Sí. El plan Enterprise incluye derechos comerciales white-label, tu dominio, tu marca y configuración por tenant. El usuario final nunca ve EpochalQuant.<!--#--></p></details><details class="biz-faq-item biz-reveal" style="animation-delay: 120ms;" data-node-hydration="330"><summary><!--node-id331-->¿Y si una exchange se cae o el motor reinicia?<!--#--></summary><p><!--node-id332-->El envío de órdenes es idempotente. Hacemos retries deterministas con IDs del lado de la exchange, sin órdenes duplicadas, y reconciliamos estado al reiniciar. El kill-switch desarma órdenes nuevas global sin afectar posiciones abiertas.<!--#--></p></details><details class="biz-faq-item biz-reveal" style="animation-delay: 180ms;" data-node-hydration="333"><summary><!--node-id334-->¿Cómo manejan cumplimiento y reportes?<!--#--></summary><p><!--node-id335-->Cada orden, cambio de posición, decisión de riesgo y acción en credenciales queda registrada. Exponemos exports JSON y CSV para inversores, auditores y tu equipo de cumplimiento — con controles de retención para jurisdicciones reguladas.<!--#--></p></details><details class="biz-faq-item biz-reveal" style="animation-delay: 240ms;" data-node-hydration="336"><summary><!--node-id337-->¿Cómo es el pricing en la práctica?<!--#--></summary><p><!--node-id338-->Hay una sola oferta Business, no una escalera de planes. El costo tiene cuatro drivers: tarifa de plataforma dimensionada por bots activos y orgs, componente de uso por throughput de órdenes, ítems de setup únicos (despliegue, white-label, adapters a medida, estrategias bespoke) y un tier de soporte opcional. El quote llega detallado tras el discovery — sin matemática de seats ni facturas por overage.<!--#--></p></details><details class="biz-faq-item biz-reveal" style="animation-delay: 300ms;" data-node-hydration="339"><summary><!--node-id340-->¿Podemos desplegar on-prem o en jurisdicción regulada?<!--#--></summary><p><!--node-id341-->Sí. Soportamos clusters dedicados single-tenant con SLAs personalizados y despliegues on-prem / air-gapped detrás de tu firewall, con auditoría dimensionada al cumplimiento.<!--#--></p></details><details class="biz-faq-item biz-reveal" style="animation-delay: 360ms;" data-node-hydration="342"><summary><!--node-id343-->Si un gestor opera las cuentas de nuestros clientes, ¿quién custodia los activos?<!--#--></summary><p><!--node-id344-->El cliente, en todo momento. Fund Manager opera la cuenta de exchange de cada cliente con la credencial API del propio cliente — no hay wallet común, ni cuenta ómnibus, ni transferencia de activos hacia nosotros ni hacia el gestor. El consentimiento es explícito, acotado y registrado por cuenta, y puede revocarlo tanto el cliente como el gestor. Si la clave del cliente tiene permiso de retiro, nos negamos a gestionar la cuenta hasta que se reemplace por una clave solo-trading.<!--#--></p></details><details class="biz-faq-item biz-reveal" style="animation-delay: 420ms;" data-node-hydration="345"><summary><!--node-id346-->¿Qué pasa cuando un cliente revoca el acceso?<!--#--></summary><p><!--node-id347-->La cuenta queda marcada como revocada y sale de la gestión de inmediato: ningún despliegue nuevo de estrategia puede apuntarla. Como los activos nunca salieron de la cuenta de exchange del cliente y la clave es suya, también puede desactivarla o borrarla en el exchange sin esperar a nadie. Los estados de cuenta y los períodos ya contabilizados siguen siendo exportables para su propio registro.<!--#--></p></details></div></div></section><section class="biz-cta reveal-on-scroll" aria-labelledby="biz-cta-title"><div class="container biz-cta-inner"><div class="biz-cta-copy"><h2 id="biz-cta-title"><!--node-id348-->Trae tu marca. Nosotros la infraestructura.<!--#--></h2><p><!--node-id349-->Agenda una demo y mapeamos estrategia, despliegue y cumplimiento.<!--#--></p></div><div class="biz-cta-actions"><a class="btn btn-primary-custom" href="/es/business/request" data-node-hydration="350"><!--node-id351-->Agendar demo<!--#--></a><a class="btn btn-outline-custom" href="/es/pricing" data-node-hydration="352"><!--node-id353-->Ver tour de la plataforma<!--#--></a></div></div></section></div></main><!--placeholder354--><!--placeholder355--><div style="position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 1100; display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; max-width: min(calc(100vw - 1.5rem), 22rem);" data-node-hydration="356"><!--placeholder357--><button type="button" style="display: inline-flex; align-items: center; gap: clamp(0.5rem, 2.2vw, 0.65rem); padding: clamp(0.72rem, 2.8vw, 0.85rem) clamp(1rem, 4vw, 1.25rem); border-radius: 999px; background: rgba(8, 15, 26, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: var(--text-light); font-size: clamp(0.9rem, 3vw, 1rem); font-weight: 700; cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); backdrop-filter: blur(12px);" data-node-hydration="358,click:1"><span style="display: inline-flex; align-items: center; justify-content: center; width: clamp(1.6rem, 5.8vw, 1.85rem); height: clamp(1.6rem, 5.8vw, 1.85rem); border-radius: 999px; background: rgba(0, 200, 150, 0.22); color: var(--accent-green);"><i class="fas fa-robot" style="font-size: clamp(0.82rem, 3vw, 0.95rem);"></i></span><!--node-id359-->Chatear con IA<!--#--></button></div><!--placeholder360--></div></div>
+    <div id="eq-client-root" data-eq-client-root></div>
+    <script src="/static/bootstrap_pre.js?v=wasm-a36f6b92d775a96e"></script>
+    <script type="module" src="/static/bootstrap.js?v=wasm-a36f6b92d775a96e"></script>
+</body>
+</html>

@@ -21,12 +21,14 @@ mod ui;
 // The non-UI logic lives in this crate's library target so it can be tested
 // without linking the desktop webview stack. Re-exported here so the UI
 // modules keep referring to it as `crate::api`, `crate::format`, and so on.
-pub use epochalquant_vision::{api, format, history, settings, storage, theme};
+pub use epochalquant_vision::{api, format, history, i18n, market, settings, storage, theme};
 
 use dioxus::prelude::*;
 
-use api::{AnalyzeResponse, Hints, Session};
+use api::{AnalyzeResponse, GlossaryEntry, Hints, Session};
 use history::History;
+use i18n::Language;
+use market::{Catalogue, ToolParams};
 use settings::Settings;
 
 fn main() {
@@ -38,6 +40,13 @@ fn main() {
 pub enum Screen {
     Capture,
     Result,
+    /// The market-analytics catalogue.
+    Markets,
+    /// One analytics tool's output.
+    Tool,
+    News,
+    /// The glossary.
+    Learn,
     History,
     Account,
 }
@@ -73,9 +82,29 @@ pub struct Store {
     pub result: Signal<Option<AnalyzeResponse>>,
     pub history: Signal<History>,
     pub status: Signal<Status>,
+    /// The analytics tool catalogue, fetched once per session. `None` until
+    /// the markets screen is first opened — there is no reason to spend a
+    /// request on it for a user who only reads chart photos.
+    pub catalogue: Signal<Option<Catalogue>>,
+    /// Which tool the Tool screen is showing, and what it returned.
+    pub tool: Signal<Option<market::Tool>>,
+    pub tool_result: Signal<Option<serde_json::Value>>,
+    pub tool_params: Signal<ToolParams>,
+    /// The glossary, cached so the Learn screen works offline after one fetch.
+    pub glossary: Signal<Vec<GlossaryEntry>>,
+    /// The key whose explanation sheet is open, if any.
+    pub explaining: Signal<Option<String>>,
 }
 
 impl Store {
+    /// The selected interface language, read from settings.
+    ///
+    /// A method rather than a field: settings are the single source of truth
+    /// and a duplicated copy would drift the moment the picker was used.
+    pub fn language(&self) -> Language {
+        self.settings.read().language
+    }
+
     /// Persist and apply a new session, then land the user somewhere useful.
     pub fn sign_in(&mut self, session: Session) {
         settings::save_session(&session);
@@ -88,8 +117,20 @@ impl Store {
         settings::clear_session();
         self.session.set(Session::default());
         self.result.set(None);
+        // Everything fetched with the old token goes too. Leaving a previous
+        // account's watchlist results on screen after a sign-out is a small
+        // leak and an obvious one.
+        self.catalogue.set(None);
+        self.tool.set(None);
+        self.tool_result.set(None);
         self.status.set(Status::Idle);
         self.screen.set(Screen::Account);
+    }
+
+    /// Persist a settings change. One place, so no screen forgets to save.
+    pub fn save_settings(&mut self, next: Settings) {
+        next.save();
+        self.settings.set(next);
     }
 
     pub fn fail(&mut self, message: impl Into<String>) {
@@ -110,6 +151,12 @@ fn App() -> Element {
         result: use_signal(|| None),
         history: use_signal(History::load),
         status: use_signal(|| Status::Idle),
+        catalogue: use_signal(|| None),
+        tool: use_signal(|| None),
+        tool_result: use_signal(|| None),
+        tool_params: use_signal(ToolParams::default),
+        glossary: use_signal(Vec::new),
+        explaining: use_signal(|| None),
     };
     use_context_provider(|| store);
 
@@ -120,10 +167,15 @@ fn App() -> Element {
             match screen {
                 Screen::Capture => rsx! { ui::capture::CaptureScreen {} },
                 Screen::Result => rsx! { ui::result::ResultScreen {} },
+                Screen::Markets => rsx! { ui::markets::MarketsScreen {} },
+                Screen::Tool => rsx! { ui::markets::ToolScreen {} },
+                Screen::News => rsx! { ui::news::NewsScreen {} },
+                Screen::Learn => rsx! { ui::learn::LearnScreen {} },
                 Screen::History => rsx! { ui::history::HistoryScreen {} },
                 Screen::Account => rsx! { ui::account::AccountScreen {} },
             }
         }
+        ui::ExplainSheet {}
         ui::TabBar {}
     }
 }

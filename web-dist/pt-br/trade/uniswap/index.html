@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <!-- Google Tag Manager (externalized so CSP can keep script-src 'self') -->
+    <script defer src="/static/gtm.js?v=wasm-a36f6b92d775a96e"></script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operar UNI — Robôs Automatizados de Uniswap | EpochalQuant</title>
+    <meta name="description" content="Crie, faça backtest e automatize uma estratégia de UNI (Uniswap) na sua própria conta de corretora. Validação walk-forward gratuita em todos os planos. Suas chaves, sua custódia.">
+    <meta name="author" content="EpochalQuant Research Team">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#3fcf9b">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/EpochalQuantLogoV3(logo).svg">
+    <meta name="eq-turnstile-site-key" content="">
+    <link rel="canonical" href="https://epochalquant.cloud/pt-br/trade/uniswap/">
+    <link rel="alternate" type="application/rss+xml" title="EpochalQuant Research RSS" href="/feed.xml">
+    <link rel="alternate" type="application/feed+json" title="EpochalQuant Research JSON Feed" href="/feed.json">
+    <link rel="alternate" hreflang="en-US" href="https://epochalquant.cloud/en-us/trade/uniswap/">
+    <link rel="alternate" hreflang="pt-BR" href="https://epochalquant.cloud/pt-br/trade/uniswap/">
+    <link rel="alternate" hreflang="es-ES" href="https://epochalquant.cloud/es/trade/uniswap/">
+    <link rel="alternate" hreflang="x-default" href="https://epochalquant.cloud/en-us/trade/uniswap/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="EpochalQuant Trading">
+    <meta property="og:title" content="Operar UNI — Robôs Automatizados de Uniswap | EpochalQuant">
+    <meta property="og:description" content="Crie, faça backtest e automatize uma estratégia de UNI (Uniswap) na sua própria conta de corretora. Validação walk-forward gratuita em todos os planos. Suas chaves, sua custódia.">
+    <meta property="og:url" content="https://epochalquant.cloud/pt-br/trade/uniswap/">
+    <meta property="og:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta property="og:image:alt" content="Operar UNI — Robôs Automatizados de Uniswap | EpochalQuant">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Operar UNI — Robôs Automatizados de Uniswap | EpochalQuant">
+    <meta name="twitter:description" content="Crie, faça backtest e automatize uma estratégia de UNI (Uniswap) na sua própria conta de corretora. Validação walk-forward gratuita em todos os planos. Suas chaves, sua custódia.">
+    <meta name="twitter:image" content="https://epochalquant.cloud/images/TradingUpscaled.jpeg">
+    <meta name="twitter:image:alt" content="Operar UNI — Robôs Automatizados de Uniswap | EpochalQuant">
+    <meta name="eq-asset-version" content="wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/epochalquant_frontend.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preload" as="fetch" type="application/wasm" href="/epochalquant_frontend_bg.wasm?v=wasm-a36f6b92d775a96e">
+    <link rel="modulepreload" href="/static/bootstrap.js?v=wasm-a36f6b92d775a96e">
+    <link rel="preconnect" href="https://api.binance.com" crossorigin>
+    <link rel="dns-prefetch" href="https://api.binance.com">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "about": [
+    {
+      "@type": "Thing",
+      "alternateName": "UNI",
+      "name": "Uniswap (UNI)"
+    },
+    {
+      "@type": "Thing",
+      "name": "UNI automated trading"
+    }
+  ],
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "item": "https://epochalquant.cloud/pt-br/trade/",
+        "name": "Trade",
+        "position": 1
+      },
+      {
+        "@type": "ListItem",
+        "item": "https://epochalquant.cloud/pt-br/trade/uniswap/",
+        "name": "UNI",
+        "position": 2
+      }
+    ]
+  },
+  "description": "Crie, faça backtest e automatize uma estratégia de UNI (Uniswap) na sua própria conta de corretora. Validação walk-forward gratuita em todos os planos. Suas chaves, sua custódia.",
+  "inLanguage": "pt-BR",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "EpochalQuant Trading",
+    "url": "https://epochalquant.cloud/"
+  },
+  "mainEntity": {
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim, em qualquer conta conectada que liste o mercado. A EpochalQuant envia ordens pela API de negociação da corretora usando credenciais que você controla. Confirme se sua conta, sua região e os tipos de ordem necessários suportam o mercado antes de ativar a execução real."
+        },
+        "name": "Posso automatizar operações com UNI?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não vamos indicar uma, porque nossos próprios testes não sustentam essa afirmação. Nenhuma configuração de indicador de preço que testamos sobreviveu à validação walk-forward, e a única vantagem que ratificamos — funding fade — só vale para futuros perpétuos dos maiores ativos. Construa uma estratégia, rode a validação e deixe o veredito decidir."
+        },
+        "name": "Qual estratégia funciona melhor para UNI?"
+      },
+      {
+        "@type": "Question",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. Suas moedas ficam na sua conta da corretora. A EpochalQuant guarda uma chave de API criptografada somente para negociação e nunca tem permissão de saque."
+        },
+        "name": "Preciso transferir meu UNI para algum lugar?"
+      }
+    ]
+  },
+  "name": "Operar UNI — Robôs Automatizados de Uniswap | EpochalQuant",
+  "url": "https://epochalquant.cloud/pt-br/trade/uniswap/"
+}
+    </script>
+    <style>
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #030712 !important;
+}
+
+body {
+  color: #edf7f4;
+}
+
+#eq-cookie-banner:not(.eq-cookie-ready) {
+  display: none !important;
+}
+
+/* The SSR root is painted before the WASM client tree mounts, then hidden
+   once the client root has children. Suppress animations and transitions
+   inside it so the SSR shows the final state without animating — otherwise
+   the same animations would replay when the client tree mounts. */
+[data-eq-ssr-root],
+[data-eq-ssr-root] *,
+[data-eq-ssr-root] *::before,
+[data-eq-ssr-root] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Hard guarantee that the SSR snapshot and the live client tree are never on
+   screen at the same time. `bootstrap.js` hides the SSR root as soon as the
+   client root has children; this is the CSS backstop for when that script is
+   blocked, errors, or runs late. Without it a slow hydration paints the whole
+   page twice — including two `position: fixed` navbars stacked on top of each
+   other, which reads as the nav text overlapping the logo.
+
+   The `:not([data-eq-boot-failed])` guard matters: a client tree that gains a
+   child but then fails to render anything usable would otherwise hide the SSR
+   shell and leave a blank page with no way back. bootstrap.js sets that
+   attribute on its failure path (and also empties #eq-client-root), so either
+   condition alone restores the fallback. The anti-double-paint protection is
+   fully retained for the healthy case. */
+body:not([data-eq-boot-failed]):has(#eq-client-root > *) [data-eq-ssr-root] {
+  display: none !important;
+}
+
+/* Critical navbar layout — guarantees the fixed-top horizontal bar paints
+   correctly even before bootstrap.css applies, preventing the unstyled
+   vertical-list flash on heavy routes (e.g. /arbitrage). Mirrors bootstrap's
+   .navbar / .navbar-expand-lg so there is zero visual change once the external
+   stylesheets load. Kept in sync with the inline block in frontend/index.html. */
+#mainNav {
+  position: fixed;
+  /* `--eq-banner-h` is injected by the site banner while a strip is on screen.
+     This MUST read the variable rather than hardcode 0: an `#id` selector beats
+     the `.navbar.fixed-top` rule the banner ships, so a hardcoded `top: 0` here
+     pinned the navbar over the strip and the banner was never visible. */
+  top: var(--eq-banner-h, 0px);
+  right: 0;
+  left: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+}
+#mainNav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 auto;
+  /* The brand keeps its intrinsic width; the nav side absorbs the squeeze. Without
+     these the two flex children both refuse to shrink (everything inside is
+     `white-space: nowrap`) and the nav list runs back over the logo. */
+  column-gap: 1rem;
+  min-width: 0;
+}
+#mainNav .navbar-brand {
+  flex: 0 0 auto;
+}
+#mainNav .navbar-collapse {
+  min-width: 0;
+}
+#mainNav .navbar-nav {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+#mainNav .nav-item { list-style: none; }
+/* Horizontal nav only above 1200px. Below that a logged-in user's 8+ links plus the
+   account menu cannot fit on one row, so they used to overflow and paint ON TOP of the
+   account menu. At <1200 the whole thing collapses to the hamburger (clean vertical
+   list); at >=1200 the three zones below are bounded so nothing can overlap. */
+@media (min-width: 1200px) {
+  #mainNav,
+  #mainNav .container { flex-wrap: nowrap; }
+  #mainNav .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-items: center;
+    min-width: 0;
+  }
+  #mainNav .navbar-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  /* Links are the only zone allowed to shrink/scroll; the More menu and the account
+     actions keep their intrinsic width and sit AFTER the links, so an overlong link row
+     scrolls within itself instead of spilling over the account menu. */
+  #mainNav .nav-primary { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+  #mainNav .nav-secondary,
+  #mainNav .nav-actions { flex: 0 0 auto; }
+  #mainNav .navbar-toggler { display: none; }
+}
+@media (max-width: 1199.98px) {
+  #mainNav .navbar-collapse:not(.show) { display: none; }
+}
+</style>
+    <link rel="stylesheet" href="/css/bootstrap.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/font-awesome.min.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/style.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/responsive.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/landing.css?v=wasm-a36f6b92d775a96e">
+    <link rel="stylesheet" href="/css/eq-system.css?v=wasm-a36f6b92d775a96e">
+    <style>
+:root {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  padding-left: var(--mobile-safe-left);
+  padding-right: var(--mobile-safe-right);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.app-root,
+.dashboard-page,
+.main-content {
+  min-width: 0;
+}
+
+.app-root {
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+#eq-cookie-banner {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition: opacity 360ms ease, transform 360ms ease;
+  will-change: opacity, transform;
+}
+
+#eq-cookie-banner.eq-cookie-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: eq-cookie-enter 360ms ease both;
+}
+
+@keyframes eq-cookie-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dashboard-page .main-content {
+  padding-bottom: calc(1.5rem + var(--mobile-safe-bottom));
+}
+
+@media (max-width: 991px) {
+  .navbar {
+    padding-top: calc(0.45rem + var(--mobile-safe-top));
+    padding-bottom: 0.45rem;
+  }
+
+  .navbar-compact .container {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: max(0.75rem, var(--mobile-safe-left));
+    padding-right: max(0.75rem, var(--mobile-safe-right));
+  }
+
+  .navbar-compact .navbar-brand {
+    min-width: 0;
+    max-width: calc(100% - 3.25rem);
+    font-size: 1.05rem;
+    gap: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .navbar-compact .navbar-brand i {
+    font-size: 1rem;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-brand span {
+    margin-left: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-compact .navbar-toggler {
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-left: auto;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .navbar-compact .navbar-collapse {
+    flex-basis: 100%;
+    max-height: calc(100dvh - 4.35rem - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+    overflow-y: auto;
+    margin-top: 0.45rem;
+    padding: 0.55rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .navbar-compact .navbar-collapse:not(.show) {
+    display: none;
+  }
+
+  .navbar-compact .navbar-collapse.show {
+    display: flex;
+  }
+
+  .navbar-compact .nav-primary,
+  .navbar-compact .nav-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem !important;
+  }
+
+  .navbar-compact .nav-secondary {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar-compact .nav-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-left: 0;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    min-height: 2.35rem;
+    padding: 0.48rem 0.55rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .navbar-compact .nav-more-toggle {
+    justify-content: center;
+  }
+
+  .navbar-compact .nav-more-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .nav-more-panel {
+    min-width: 0;
+  }
+
+  .language-switch,
+  .language-select {
+    width: 100%;
+  }
+
+  .language-switch {
+    grid-column: 1 / -1;
+    min-height: 2.35rem;
+    padding: 0.25rem 0.45rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+  }
+
+  .language-select {
+    min-width: 0;
+    padding: 0.32rem 0.45rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-compact .navbar-brand {
+    font-size: 0.98rem;
+  }
+
+  .navbar-compact .nav-link,
+  .navbar-compact .nav-actions .btn {
+    font-size: 0.72rem;
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-page .container {
+    width: min(100%, 100vw - 1rem - var(--mobile-safe-left) - var(--mobile-safe-right));
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-page .auth-form {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page .auth-form {
+    padding: 1.15rem;
+    border-radius: 18px;
+  }
+
+  .dashboard-page .auth-form.auth-form-register {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.15rem 0.95rem;
+  }
+
+  .dashboard-page .form-input,
+  .dashboard-page .btn,
+  .dashboard-page select.form-input {
+    min-height: 2.75rem;
+  }
+}
+</style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJ6DC968"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <noscript>This application requires JavaScript to run.</noscript>
+    <div id="main" data-eq-ssr-root><div class="app-root" data-node-hydration="4"><a class="eq-skip-link" href="#eq-main"><!--node-id5-->Pular para o conteúdo<!--#--></a><!--placeholder6--><nav class="navbar navbar-expand-xl fixed-top navbar-compact" id="mainNav" aria-label="Principal" data-node-hydration="7"><div class="container"><a href="/pt-br" class="navbar-brand" data-node-hydration="8,click:1"><img src="/images/EpochalQuantLogoV3(nobg).svg" alt="EpochalQuant" style="height: 1.5rem; width: auto; flex: 0 0 auto; display: inline-block; vertical-align: middle;" data-node-hydration="9"/><span data-node-hydration="10"><!--node-id11-->EpochalQuant<!--#--></span></a><button class="navbar-toggler" data-node-hydration="12,click:1"><svg class="eq-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="13"><!--placeholder14--><line x1="4" y1="7" x2="20" y2="7" data-node-hydration="15"></line><line x1="4" y1="12" x2="20" y2="12" data-node-hydration="16"></line><line x1="4" y1="17" x2="20" y2="17" data-node-hydration="17"></line></svg></button><div class="collapse navbar-collapse " id="navbarNav" data-node-hydration="18"><ul class="navbar-nav nav-primary"><li class="nav-item" data-node-hydration="19"><a href="/pt-br" class="nav-link" data-node-hydration="20,click:1"><!--node-id21-->Início<!--#--></a></li><li class="nav-item" data-node-hydration="22"><a href="/pt-br/blog" class="nav-link" data-node-hydration="23,click:1"><!--node-id24-->Blog<!--#--></a></li><li class="nav-item" data-node-hydration="25"><a href="/pt-br/news" class="nav-link" style="position: relative;" data-node-hydration="26,click:1"><!--node-id27-->News<!--#--><!--placeholder28--></a></li><li class="nav-item"><!--placeholder29--></li><li class="nav-item"><!--placeholder30--></li><li class="nav-item"><!--placeholder31--></li><li class="nav-item"><!--placeholder32--></li><li class="nav-item"><!--placeholder33--></li></ul><ul class="navbar-nav nav-secondary"><li class="nav-item nav-panel-item"><a href="/pt-br/login" class="nav-link" data-node-hydration="34,click:1"><!--node-id35-->Painel<!--#--></a></li><li class="nav-item nav-more"><details class="nav-more-menu"><summary class="nav-link nav-more-toggle"><!--node-id36-->Mais<!--#--></summary><div class="nav-more-panel"><a href="/pt-br/beginner-guide" class="nav-link" data-node-hydration="37,click:1"><!--node-id38-->Guia para iniciantes<!--#--></a><a href="/pt-br/backtest" class="nav-link" data-node-hydration="39,click:1"><!--node-id40-->Backtest<!--#--></a><a href="/pt-br/broker-api-guide" class="nav-link" data-node-hydration="41,click:1"><!--node-id42-->Configurar corretora<!--#--></a><a href="/pt-br/bot-json-guide" class="nav-link" data-node-hydration="43,click:1"><!--node-id44-->Guia de JSON do bot<!--#--></a><a href="/pt-br/download" class="nav-link" data-node-hydration="45,click:1"><!--node-id46-->Baixar app<!--#--></a><a href="/pt-br/pricing" class="nav-link" data-node-hydration="47,click:1"><!--node-id48-->Planos<!--#--></a><a href="/pt-br/register" class="nav-link" data-node-hydration="49,click:1"><!--node-id50-->Registrar<!--#--></a><a href="/pt-br/freebies" class="nav-link" data-node-hydration="51,click:1"><!--node-id52-->Guias<!--#--></a><a href="/pt-br/affiliate" class="nav-link" data-node-hydration="53,click:1"><!--node-id54-->Afiliados<!--#--></a><a href="/pt-br/reseller" class="nav-link" data-node-hydration="55,click:1"><!--node-id56-->Revendedores<!--#--></a><a href="/pt-br/business" class="nav-link" data-node-hydration="57,click:1"><!--node-id58-->Empresas<!--#--></a><a href="/pt-br/support" class="nav-link" data-node-hydration="59,click:1"><!--node-id60-->Suporte<!--#--></a><a href="/pt-br/profile" class="nav-link" data-node-hydration="61,click:1"><!--node-id62-->Perfil<!--#--></a></div></details></li></ul><div class="nav-actions"><a href="/pt-br/login" class="btn btn-outline-custom" data-node-hydration="63,click:1"><!--node-id64-->Entrar<!--#--></a><a href="/pt-br/register" class="btn btn-primary-custom nav-cta" data-node-hydration="65,click:1"><!--node-id66-->Crie um bot grátis<!--#--></a><div class="language-switch"><svg class="eq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="presentation" aria-hidden="true" data-node-hydration="67"><!--placeholder68--><circle cx="12" cy="12" r="9" data-node-hydration="69"></circle><line x1="3" y1="12" x2="21" y2="12" data-node-hydration="70"></line><path d="M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18z" data-node-hydration="71"></path></svg><label class="sr-only" for="language-select"><!--node-id72-->Idioma<!--#--></label><select class="language-select" id="language-select" value="pt-br" data-node-hydration="73,change:1"><option value="en-us" data-node-hydration="74"><!--node-id75-->English<!--#--></option><option value="pt-br" selected=true data-node-hydration="76"><!--node-id77-->Português (BR)<!--#--></option><option value="es" data-node-hydration="78"><!--node-id79-->Español<!--#--></option></select></div></div></div></div></nav><!--placeholder80--><main id="eq-main" tabindex="-1"><style data-node-hydration="81"><!--node-id82-->
+    .eq-seo-shell { position: relative; overflow: hidden; padding: 6.5rem 0 5rem; }
+    .eq-seo-inner { position: relative; z-index: 1; max-width: 1080px; }
+    .eq-seo-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: var(--accent-green-light); background: rgba(0,182,133,.12); border: 1px solid rgba(0,182,133,.3); padding: .35rem .8rem; border-radius: 999px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .75rem; }
+    .eq-seo-h1 { color: var(--text-light); font-weight: 800; font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: 1.06; margin: 1rem 0 .85rem; }
+    .eq-seo-lede { color: var(--text-muted); font-size: 1.08rem; line-height: 1.7; max-width: 60rem; }
+    .eq-seo-h2 { color: var(--text-light); font-weight: 700; font-size: clamp(1.4rem, 2.2vw, 1.85rem); margin: 2.75rem 0 .9rem; }
+    .eq-seo-p { color: var(--text-muted); line-height: 1.75; max-width: 60rem; }
+    .eq-seo-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; margin-top: 1.35rem; }
+    .eq-seo-fact { background: rgba(255,255,255,.03); border: 1px solid var(--glass-border); border-radius: 12px; padding: .8rem .95rem; }
+    .eq-seo-fact dt { color: rgba(255,255,255,.55); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; margin: 0; }
+    .eq-seo-fact dd { color: var(--text-light); margin: .35rem 0 0; font-weight: 600; line-height: 1.45; }
+    .eq-seo-fact a { color: var(--accent-green-light); text-decoration: none; }
+    .eq-seo-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+    .eq-seo-chip { display: inline-flex; align-items: center; gap: .4rem; color: var(--text-light); background: rgba(255,255,255,.04); border: 1px solid var(--glass-border); border-radius: 999px; padding: .42rem .85rem; font-size: .85rem; font-weight: 600; text-decoration: none; transition: border-color .15s ease, color .15s ease; }
+    .eq-seo-chip:hover { color: var(--accent-green-light); border-color: rgba(0,182,133,.45); }
+    .eq-seo-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.6rem; }
+    .eq-seo-pillar h3 { color: var(--text-light); font-size: 1.02rem; font-weight: 700; margin: 0 0 .4rem; }
+    .eq-seo-pillar p { color: var(--text-muted); line-height: 1.65; margin: 0; font-size: .95rem; }
+    .eq-seo-steps { color: var(--text-muted); line-height: 1.8; max-width: 60rem; padding-left: 1.15rem; }
+    .eq-seo-steps li { margin-bottom: .5rem; }
+    .eq-seo-verdicts { list-style: none; padding: 0; margin: 1.1rem 0 0; display: grid; gap: .7rem; }
+    .eq-seo-verdicts li { color: var(--text-muted); line-height: 1.7; background: rgba(255,255,255,.025); border: 1px solid var(--glass-border); border-left: 3px solid rgba(0,182,133,.5); border-radius: 10px; padding: .8rem 1rem; }
+    .eq-seo-faq { border: 1px solid var(--glass-border); border-radius: 12px; padding: .85rem 1rem; margin-bottom: .7rem; background: rgba(255,255,255,.02); }
+    .eq-seo-faq summary { color: var(--text-light); font-weight: 700; cursor: pointer; }
+    .eq-seo-faq p { color: var(--text-muted); line-height: 1.7; margin: .65rem 0 0; }
+    .eq-seo-cta { display: flex; gap: .8rem; flex-wrap: wrap; margin: 1.8rem 0 0; }
+    .eq-seo-note { color: rgba(255,255,255,.55); font-size: .86rem; line-height: 1.65; margin-top: 2.5rem; border-top: 1px solid var(--glass-border); padding-top: 1.1rem; max-width: 60rem; }
+    .eq-seo-table { width: 100%; border-collapse: collapse; margin-top: 1.3rem; }
+    .eq-seo-table th, .eq-seo-table td { text-align: left; padding: .75rem .85rem; border-bottom: 1px solid var(--glass-border); vertical-align: top; line-height: 1.6; }
+    .eq-seo-table th { color: var(--text-light); font-weight: 700; font-size: .9rem; }
+    .eq-seo-table td { color: var(--text-muted); font-size: .93rem; }
+    .eq-seo-table td:first-child { color: var(--text-light); font-weight: 600; }
+<!--#--></style><section class="gradient-bg eq-seo-shell" data-node-hydration="83"><div class="legal-bg-orb legal-bg-orb-left"></div><div class="legal-bg-orb legal-bg-orb-right"></div><div class="container eq-seo-inner"><span class="eq-seo-eyebrow"><!--node-id84-->Trading automatizado de cripto<!--#--></span><h1 class="eq-seo-h1"><!--node-id85-->Opere UNI com estratégias automatizadas<!--#--></h1><p class="eq-seo-lede"><!--node-id86-->Construa, faça backtest, teste em modo simulado e automatize uma estratégia de Uniswap (UNI) em um único ambiente com controle de risco — na corretora que você já usa.<!--#--></p><div class="eq-seo-pillars" data-node-hydration="87"><div class="eq-seo-pillar"><h3><!--node-id88-->Teste antes de arriscar<!--#--></h3><p><!--node-id89-->Faça backtest e teste em modo simulado toda configuração primeiro. A validação walk-forward está em todos os planos, inclusive no gratuito.<!--#--></p></div><div class="eq-seo-pillar"><h3><!--node-id90-->Mantenha a custódia<!--#--></h3><p><!--node-id91-->Suas moedas nunca saem da sua conta na corretora. Conecte uma chave de API somente para negociação, com saques desativados.<!--#--></p></div><div class="eq-seo-pillar"><h3><!--node-id92-->Controle o risco<!--#--></h3><p><!--node-id93-->Limites de posição, disjuntores de drawdown, stop-loss e modo simulado como padrão antes de qualquer capital real.<!--#--></p></div></div><h2 class="eq-seo-h2" data-node-hydration="94"><!--node-id95-->UNI em resumo<!--#--></h2><dl class="eq-seo-facts" data-node-hydration="96"><div class="eq-seo-fact" data-node-hydration="97"><dt><!--node-id98-->Ticker<!--#--></dt><dd><!--node-id99-->UNI<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="100"><dt><!--node-id101-->Rede<!--#--></dt><dd><!--node-id102-->Ethereum<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="103"><dt><!--node-id104-->Lançamento<!--#--></dt><dd><!--node-id105-->2020<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="106"><dt><!--node-id107-->Classe do ativo<!--#--></dt><dd><!--node-id108-->Token de protocolo DeFi<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="109"><dt><!--node-id110-->Pares de cotação comuns<!--#--></dt><dd><!--node-id111-->UNI/USDT · UNI/USD<!--#--></dd></div><div class="eq-seo-fact" data-node-hydration="112"><dt><!--node-id113-->Futuros perpétuos<!--#--></dt><dd><!--node-id114-->Sim — em Binance Futures, BloFin<!--#--></dd></div></dl><h2 class="eq-seo-h2" data-node-hydration="115"><!--node-id116-->Que tipo de mercado é UNI<!--#--></h2><p class="eq-seo-p" data-node-hydration="117"><!--node-id118-->Token de governança ou de taxas de um protocolo on-chain. A liquidez costuma ser boa nas grandes corretoras, mas menor que a das layer-1, então slippage e filtros de valor mínimo pesam mais no dimensionamento das ordens.<!--#--></p><h2 class="eq-seo-h2" data-node-hydration="119"><!--node-id120-->Onde automatizar UNI<!--#--></h2><p class="eq-seo-p" data-node-hydration="121"><!--node-id122-->A EpochalQuant se conecta a estas corretoras pela API pública de negociação. Escolha uma para ver as credenciais, o tipo de mercado e as regras de tamanho de ordem que se aplicam.<!--#--></p><div class="eq-seo-chips" data-node-hydration="123"><a href="/pt-br/trade-on/binance" class="eq-seo-chip" data-node-hydration="124,click:1"><!--node-id125-->Binance<!--#--></a><a href="/pt-br/trade-on/coinbase" class="eq-seo-chip" data-node-hydration="126,click:1"><!--node-id127-->Coinbase Advanced<!--#--></a><a href="/pt-br/trade-on/kraken" class="eq-seo-chip" data-node-hydration="128,click:1"><!--node-id129-->Kraken<!--#--></a><a href="/pt-br/trade-on/bybit" class="eq-seo-chip" data-node-hydration="130,click:1"><!--node-id131-->Bybit<!--#--></a><a href="/pt-br/trade-on/okx" class="eq-seo-chip" data-node-hydration="132,click:1"><!--node-id133-->OKX<!--#--></a><a href="/pt-br/trade-on/bitget" class="eq-seo-chip" data-node-hydration="134,click:1"><!--node-id135-->Bitget<!--#--></a><a href="/pt-br/trade-on/kucoin" class="eq-seo-chip" data-node-hydration="136,click:1"><!--node-id137-->KuCoin<!--#--></a><a href="/pt-br/trade-on/mexc" class="eq-seo-chip" data-node-hydration="138,click:1"><!--node-id139-->MEXC<!--#--></a><a href="/pt-br/trade-on/coinex" class="eq-seo-chip" data-node-hydration="140,click:1"><!--node-id141-->CoinEx<!--#--></a><a href="/pt-br/trade-on/binance-futures" class="eq-seo-chip" data-node-hydration="142,click:1"><!--node-id143-->Binance Futures<!--#--></a><a href="/pt-br/trade-on/blofin" class="eq-seo-chip" data-node-hydration="144,click:1"><!--node-id145-->BloFin<!--#--></a></div><h2 class="eq-seo-h2" data-node-hydration="146"><!--node-id147-->Como automatizar UNI passo a passo<!--#--></h2><ol class="eq-seo-steps" data-node-hydration="148"><li><!--node-id149-->Conecte a corretora onde você já tem UNI, usando uma chave de API somente para negociação com saques desativados.<!--#--></li><li><!--node-id150-->Escolha o mercado UNI/USDT e configure uma estratégia — grid, rompimento, funding fade ou suas próprias regras de indicadores.<!--#--></li><li><!--node-id151-->Faça o backtest e rode a validação walk-forward. Se a estratégia só funcionou nos dados em que foi ajustada, o veredito vai dizer isso.<!--#--></li><li><!--node-id152-->Rode em modo simulado com preços ao vivo. Só promova para capital real depois de ver como ela se comporta — e comece pequeno.<!--#--></li></ol><h2 class="eq-seo-h2" data-node-hydration="153"><!--node-id154-->O que nossa própria pesquisa diz sobre estratégias de UNI<!--#--></h2><p class="eq-seo-p" data-node-hydration="155"><!--node-id156-->Rodamos cerca de 3,5 milhões de backtests e publicamos os fracassos junto com o único resultado que sobreviveu. Estes vereditos valem para as famílias de estratégia que você pode rodar aqui, e nenhum deles é uma previsão.<!--#--></p><ul class="eq-seo-verdicts" data-node-hydration="157"><li><!--node-id158-->Tokens de protocolo reagem a votações de governança, decisões de fee-switch e migrações de TVL que o histórico de preços sozinho não codifica. Uma regra ajustada apenas em candles está se ajustando a eventos que não consegue antecipar, o que é uma das razões de falharem de forma tão consistente fora da amostra.<!--#--></li><li data-node-hydration="159"><!--node-id160-->Funding fade — a única vantagem que ratificamos. Operar contra o funding extremo em perpétuos de BTC e ETH superou custos realistas fora da amostra (t = 3,36 agregado). Exige um mercado de futuros perpétuos, então não se aplica a ativos apenas à vista.<!--#--></li><li><!--node-id161-->Estratégias de indicadores de preço — nenhuma configuração que testamos sobreviveu à validação walk-forward multi-período. Backtests únicos e lisonjeiros são exatamente o que o walk-forward existe para pegar.<!--#--></li><li><!--node-id162-->Drawdown Shield — um filtro de tendência com alvo de volatilidade reduziu o drawdown máximo em cerca de 35-40% nos backtests. É uma ferramenta de risco, hoje existe apenas em backtest e não é uma promessa de retorno.<!--#--></li></ul><p class="eq-seo-p" style="margin-top: .9rem;" data-node-hydration="163"><!--node-id164-->Grid, rompimento Donchian e market making também foram testados. Veja todos os vereditos, inclusive os que reprovaram.<!--#--> <a href="/pt-br/trade" style="color: var(--accent-green-light); text-decoration: none; font-weight: 600;" data-node-hydration="165,click:1"><!--node-id166-->Ver todos os mercados<!--#--></a></p><h2 class="eq-seo-h2" data-node-hydration="167"><!--node-id168-->UNI: perguntas frequentes<!--#--></h2><details class="eq-seo-faq" data-node-hydration="169"><summary><!--node-id170-->Posso automatizar operações com UNI?<!--#--></summary><p><!--node-id171-->Sim, em qualquer conta conectada que liste o mercado. A EpochalQuant envia ordens pela API de negociação da corretora usando credenciais que você controla. Confirme se sua conta, sua região e os tipos de ordem necessários suportam o mercado antes de ativar a execução real.<!--#--></p></details><details class="eq-seo-faq" data-node-hydration="172"><summary><!--node-id173-->Qual estratégia funciona melhor para UNI?<!--#--></summary><p><!--node-id174-->Não vamos indicar uma, porque nossos próprios testes não sustentam essa afirmação. Nenhuma configuração de indicador de preço que testamos sobreviveu à validação walk-forward, e a única vantagem que ratificamos — funding fade — só vale para futuros perpétuos dos maiores ativos. Construa uma estratégia, rode a validação e deixe o veredito decidir.<!--#--></p></details><details class="eq-seo-faq" data-node-hydration="175"><summary><!--node-id176-->Preciso transferir meu UNI para algum lugar?<!--#--></summary><p><!--node-id177-->Não. Suas moedas ficam na sua conta da corretora. A EpochalQuant guarda uma chave de API criptografada somente para negociação e nunca tem permissão de saque.<!--#--></p></details><h2 class="eq-seo-h2" data-node-hydration="178"><!--node-id179-->Outros mercados<!--#--></h2><div class="eq-seo-chips" data-node-hydration="180"><a href="/pt-br/trade/bitcoin" class="eq-seo-chip" data-node-hydration="181,click:1"><!--node-id182-->BTC<!--#--></a><a href="/pt-br/trade/ethereum" class="eq-seo-chip" data-node-hydration="183,click:1"><!--node-id184-->ETH<!--#--></a><a href="/pt-br/trade/solana" class="eq-seo-chip" data-node-hydration="185,click:1"><!--node-id186-->SOL<!--#--></a><a href="/pt-br/trade/xrp" class="eq-seo-chip" data-node-hydration="187,click:1"><!--node-id188-->XRP<!--#--></a><a href="/pt-br/trade/cardano" class="eq-seo-chip" data-node-hydration="189,click:1"><!--node-id190-->ADA<!--#--></a><a href="/pt-br/trade/dogecoin" class="eq-seo-chip" data-node-hydration="191,click:1"><!--node-id192-->DOGE<!--#--></a><a href="/pt-br/trade/bnb" class="eq-seo-chip" data-node-hydration="193,click:1"><!--node-id194-->BNB<!--#--></a><a href="/pt-br/trade/avalanche" class="eq-seo-chip" data-node-hydration="195,click:1"><!--node-id196-->AVAX<!--#--></a><a href="/pt-br/trade/chainlink" class="eq-seo-chip" data-node-hydration="197,click:1"><!--node-id198-->LINK<!--#--></a><a href="/pt-br/trade/polkadot" class="eq-seo-chip" data-node-hydration="199,click:1"><!--node-id200-->DOT<!--#--></a><a href="/pt-br/trade/litecoin" class="eq-seo-chip" data-node-hydration="201,click:1"><!--node-id202-->LTC<!--#--></a><a href="/pt-br/trade/stellar" class="eq-seo-chip" data-node-hydration="203,click:1"><!--node-id204-->XLM<!--#--></a><a href="/pt-br/trade/tron" class="eq-seo-chip" data-node-hydration="205,click:1"><!--node-id206-->TRX<!--#--></a><a href="/pt-br/trade/polygon" class="eq-seo-chip" data-node-hydration="207,click:1"><!--node-id208-->POL<!--#--></a><a href="/pt-br/trade" class="eq-seo-chip" data-node-hydration="209,click:1"><!--node-id210-->Ver todos os mercados<!--#--></a></div><div class="eq-seo-cta" data-node-hydration="211"><a href="/pt-br/register" class="btn btn-primary" data-node-hydration="212,click:1"><!--node-id213-->Comece a construir uma estratégia<!--#--></a><a href="/pt-br/broker-api-guide" class="btn btn-outline-custom" data-node-hydration="214,click:1"><!--node-id215-->Guia de chaves de API<!--#--></a><a href="/pt-br/pricing" class="btn btn-outline-custom" data-node-hydration="216,click:1"><!--node-id217-->Ver preços<!--#--></a></div><p class="eq-seo-note" data-node-hydration="218"><!--node-id219-->A EpochalQuant é um software de negociação, não consultoria financeira, e não promete retornos. Backtests são hipotéticos e desempenho passado não prevê resultados futuros. Disponibilidade de mercados, tipos de ordem, permissões de API e listagens dependem da sua corretora e jurisdição e mudam sem aviso.<!--#--></p></div></section></main><!--placeholder220--><!--placeholder221--><div style="position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 1100; display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; max-width: min(calc(100vw - 1.5rem), 22rem);" data-node-hydration="222"><!--placeholder223--><button type="button" style="display: inline-flex; align-items: center; gap: clamp(0.5rem, 2.2vw, 0.65rem); padding: clamp(0.72rem, 2.8vw, 0.85rem) clamp(1rem, 4vw, 1.25rem); border-radius: 999px; background: rgba(8, 15, 26, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: var(--text-light); font-size: clamp(0.9rem, 3vw, 1rem); font-weight: 700; cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); backdrop-filter: blur(12px);" data-node-hydration="224,click:1"><span style="display: inline-flex; align-items: center; justify-content: center; width: clamp(1.6rem, 5.8vw, 1.85rem); height: clamp(1.6rem, 5.8vw, 1.85rem); border-radius: 999px; background: rgba(0, 200, 150, 0.22); color: var(--accent-green);"><i class="fas fa-robot" style="font-size: clamp(0.82rem, 3vw, 0.95rem);"></i></span><!--node-id225-->Conversar com a IA<!--#--></button></div><!--placeholder226--></div></div>
+    <div id="eq-client-root" data-eq-client-root></div>
+    <script src="/static/bootstrap_pre.js?v=wasm-a36f6b92d775a96e"></script>
+    <script type="module" src="/static/bootstrap.js?v=wasm-a36f6b92d775a96e"></script>
+</body>
+</html>

@@ -107,8 +107,16 @@ A dark but powerful upgrade incentive: **higher tier = keep more of your winning
 - **Keep paper trading generous.** Paper is the top of the upsell funnel; throttling it starves Live.
 
 ## Bugs found while mapping (fix before pricing changes)
-- **Tier enum mismatch:** `auth.rs:41` maps Fund=5/Enterprise=6, but `users.rs:613` maps
-  Enterprise=5/Fund=6. A tier-int round-trip can swap Fund↔Enterprise entitlements. Fix before any
-  billing logic keys off the numeric tier.
+- ~~**Tier enum mismatch:** `auth.rs:41` maps Fund=5/Enterprise=6, but `users.rs:613` maps
+  Enterprise=5/Fund=6.~~ **FIXED 2026-08-18.** The `users.rs` half of this was already corrected;
+  the live offender turned out to be a *different* file — the frontend backend's own private
+  `UserTier` enum (`EpochalQuant_Frontend/backend/src/auth.rs`), which had **no `Fund` variant at
+  all**: it mapped 5→Enterprise and let 6 fall through to Free. Since that enum is serialized into
+  the `tier` JWT claim the bot backend gates on, every Fund subscriber (tier 5) was silently granted
+  **Enterprise** entitlements, and every Enterprise customer (tier 6) was downgraded to **Free** and
+  locked out. Fund MRR also reported as $0 via `tier_key_from_number(5) => "enterprise"`, whose price
+  is 0 (custom). Canonical scheme is Fund=5 / Enterprise=6, matching what the Stripe and crypto
+  writers persist; the frontend was moved to match the DB (never the reverse — renumbering would
+  reinterpret existing rows). Locked in by `auth::tier_tests` round-trip tests.
 - **Monte Carlo policy inversion:** Enterprise 1M iters < Fund 2M (`monte_carlo.rs:238`) — Fund
   out-ranks Enterprise on this one axis. Confirm intended.

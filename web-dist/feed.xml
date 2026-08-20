@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>EpochalQuant Research</title>
+    <link>https://epochalquant.cloud/en-us/blog/</link>
+    <description>Evidence-led research on quantitative crypto trading, backtesting, market structure, and risk.</description>
+    <language>en-US</language>
+    <atom:link href="https://epochalquant.cloud/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>We Tested 3.5 Million Crypto Strategies. Here Is What Actually Survived</title>
+      <link>https://epochalquant.cloud/en-us/blog/3-5-million-crypto-backtests/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/3-5-million-crypto-backtests/</guid>
+      <description>Our GPU search found impressive backtests—and a locked holdout showed why most of them were noise.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Quantitative Trading</category>
+      <category>Backtesting</category>
+    </item>
+    <item>
+      <title>The Biggest Backtesting Mistake: Looking at Your Holdout Twice</title>
+      <link>https://epochalquant.cloud/en-us/blog/locked-holdout-backtesting/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/locked-holdout-backtesting/</guid>
+      <description>Why a test period becomes unreliable the moment it influences strategy selection.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Backtesting</category>
+      <category>Overfitting</category>
+    </item>
+    <item>
+      <title>Deflated Sharpe Ratio: Why a Great Backtest Score Can Mean Nothing</title>
+      <link>https://epochalquant.cloud/en-us/blog/deflated-sharpe-ratio/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/deflated-sharpe-ratio/</guid>
+      <description>A practical explanation of multiple testing and the statistic that discounts lucky winners.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Quantitative Trading</category>
+      <category>Statistics</category>
+    </item>
+    <item>
+      <title>Why Most Crypto Trading Indicators Do Not Survive Honest Testing</title>
+      <link>https://epochalquant.cloud/en-us/blog/why-crypto-indicators-fail/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/why-crypto-indicators-fail/</guid>
+      <description>What our locked-holdout research found about RSI, MACD, Bollinger Bands, and price-derived signals.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Trading Strategies</category>
+      <category>Research</category>
+    </item>
+    <item>
+      <title>What Is Overfitting in Algorithmic Trading?</title>
+      <link>https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading/</guid>
+      <description>How attractive historical results turn into fragile strategies—and the safeguards that expose them.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Algorithmic Trading</category>
+      <category>Overfitting</category>
+    </item>
+    <item>
+      <title>Funding Rates Explained: What Perpetual Futures Crowding Can Tell You</title>
+      <link>https://epochalquant.cloud/en-us/blog/funding-rates-explained/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/funding-rates-explained/</guid>
+      <description>A beginner-friendly guide to perpetual funding rates, crowding, and cost-aware research.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Perpetual Futures</category>
+      <category>Market Structure</category>
+    </item>
+    <item>
+      <title>Order Flow Imbalance Explained: Reading Aggressive Crypto Trading</title>
+      <link>https://epochalquant.cloud/en-us/blog/order-flow-imbalance-explained/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/order-flow-imbalance-explained/</guid>
+      <description>What OFI measures, why it differs from a price indicator, and why a feature is not automatically a trade.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Market Structure</category>
+      <category>Order Flow</category>
+    </item>
+    <item>
+      <title>Why Risk Management Beats Prediction in Crypto Trading</title>
+      <link>https://epochalquant.cloud/en-us/blog/risk-management-beats-prediction/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/risk-management-beats-prediction/</guid>
+      <description>Our strongest result was a defensive overlay that reduced drawdowns across an 18-coin study.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Risk Management</category>
+      <category>Drawdown</category>
+    </item>
+    <item>
+      <title>Why Drawdown Matters More Than Win Rate</title>
+      <link>https://epochalquant.cloud/en-us/blog/drawdown-more-important-than-win-rate/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/drawdown-more-important-than-win-rate/</guid>
+      <description>A strategy can win often and still be uninvestable. Here is what to measure instead.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Risk Management</category>
+      <category>Trading Psychology</category>
+    </item>
+    <item>
+      <title>Why Crypto Market Regimes Matter More Than Entry Signals</title>
+      <link>https://epochalquant.cloud/en-us/blog/crypto-market-regimes/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/crypto-market-regimes/</guid>
+      <description>Research across bull, bear, and range conditions shows where strategies are defensive—and where they fail.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Market Regimes</category>
+      <category>Research</category>
+    </item>
+    <item>
+      <title>Grid Bots Are a Range and Bear-Market Tool, Not a Bull-Market Engine</title>
+      <link>https://epochalquant.cloud/en-us/blog/grid-bots-bear-market-tool/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/grid-bots-bear-market-tool/</guid>
+      <description>What a cross-regime test says about grid trading’s upside trade-off and drawdown behavior.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Grid Trading</category>
+      <category>Market Regimes</category>
+    </item>
+    <item>
+      <title>Trend Following Is Crash Insurance, Not a Free Source of Alpha</title>
+      <link>https://epochalquant.cloud/en-us/blog/trend-following-crash-insurance/</link>
+      <guid isPermaLink="true">https://epochalquant.cloud/en-us/blog/trend-following-crash-insurance/</guid>
+      <description>The real trade-off behind Donchian breakouts: smaller bear losses in exchange for bull lag and range whipsaws.</description>
+      <author>EpochalQuant Research Team</author>
+      <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Trend Following</category>
+      <category>Risk Management</category>
+    </item>
+  </channel>
+</rss>

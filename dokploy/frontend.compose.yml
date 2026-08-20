@@ -42,7 +42,8 @@ services:
   frontend:
     container_name: frontend-${STACK_COLOR:-blue}
     image: ${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
-    pull_policy: always
+    # Avoid registry downloads during routine Dokploy reconciliations.
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - APP_ENV=${FRONTEND_APP_ENV:-production}
       - STACK_COLOR=${STACK_COLOR:-blue}

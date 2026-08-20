@@ -20,7 +20,12 @@ pub fn HistoryScreen() -> Element {
             return rsx! {
                 Header { title: entry.label(), subtitle: Some(entry.taken_at.clone()) }
                 button { class: "link", onclick: move |_| opened.set(None), "← All readings" }
-                StoredReading { reading: entry.reading.clone(), scanner: entry.scanner.clone() }
+                StoredReading {
+                    reading: entry.reading.clone(),
+                    scanner: entry.scanner.clone(),
+                    patterns: entry.patterns.clone(),
+                    plan: entry.plan.clone(),
+                }
             };
         }
         // The entry disappeared (history cleared while it was open). Fall

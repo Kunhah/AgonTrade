@@ -1,7 +1,7 @@
 # Chart photo reader (EpochalQuant Vision)
 
 Status: **implemented, undeployed**
-Date: 2026-08-08
+Date: 2026-08-08, extended 2026-08-19
 Scope: `EpochalQuant_Bot/src/vision/`, `src/api/chart_reader.rs`,
 `src/trading/scanner.rs`, and the `EpochalQuant_Vision` mobile client.
 
@@ -21,6 +21,47 @@ backtested. Ours produces bars the user can export as CSV and indicators
 computed by the same code path as everything else on the platform. That is the
 whole positioning, and it is the same argument the platform already makes about
 research (see `POSITIONING.md`).
+
+## 1a. What the reader returns now (2026-08-19)
+
+The original reader returned bars plus the scanner's indicator panel. It now
+returns four layers, kept separate in the response so a client can render any
+one of them alone and a reader can disagree with the last while trusting the
+first three:
+
+| Layer | Contents | Module |
+|---|---|---|
+| `reading` | The recovered bars, quality, calibration provenance | `vision` |
+| `scanner` | The indicator panel, with scale-dependent metrics withheld | `trading::scanner` |
+| `patterns` | 22 chart patterns, 27 candlestick formations, support/resistance zones, trendlines, swing structure | `trading::patterns` |
+| `plan` | A deterministic bias/entry/stop/target plan, its checks, and the case against it | `trading::playbook` |
+| `education` | Glossary entries for every label used above | `trading::education` |
+
+**Pattern detection is affine-invariant.** Every tolerance in `patterns.rs` is
+a fraction of the series' own high–low range rather than of price, so the same
+shapes are detected with and without a price scale — an uncalibrated photo gets
+real pattern detections rather than none. The property is enforced by
+`patterns_are_affine_invariant`, which runs the detector on a series and on the
+same series pushed through `p → a + b·p` and requires identical structural
+output, and by `the_plan_is_the_same_plan_under_an_affine_map` one layer up.
+
+**No pattern carries a confidence percentage.** A detection reports
+`fit_error_pct` (worst anchor deviation, as a percentage of the pattern's own
+height), `symmetry_pct`, its anchor points, its trigger, its invalidation, its
+measured target and `what_would_invalidate`. Those are checkable; a percentage
+is not.
+
+**The plan can stand aside, and often does.** `Bias::StandAside` is produced
+when the observations do not reach two points of net agreement, when no level
+defines an entry or a stop, when the stop would sit inside the chart's noise, or
+when the best target is worse than 1:1. Every plan also publishes `against` —
+the observations that pointed the other way — because selection is the failure
+mode of chart reading and the cheapest defence is keeping the disconfirming
+evidence on the same screen.
+
+See `COMPETITIVE_PARITY.md` for the feature-by-feature mapping against the
+app-store readers, and `MARKET_ANALYTICS.md` for the live-market surface the
+app now also carries.
 
 ## 2. Pipeline
 
@@ -107,8 +148,17 @@ floor, so a file that arrived by some other route is caught too.
 | Route | Auth | Meter | Purpose |
 |---|---|---|---|
 | `POST /api/chart-reader/analyze` | JWT | `chart_reader` | Raw image bytes + hints as query params |
-| `POST /api/chart-reader/scan` | JWT | `get_market_data` | Re-run indicators on bars the client holds |
+| `POST /api/chart-reader/scan` | JWT | `get_market_data` | Re-run every layer on bars the client holds |
 | `GET /api/chart-reader/capabilities` | JWT | none | Model status, accuracy, what calibration unlocks |
+| `GET /api/chart-reader/education` | **public** | none | The glossary. Static reference text with no market data in it; the app caches it so the education screen works offline |
+
+`analyze` and `scan` also accept `account_equity` and `risk_fraction`, used
+only to work the plan's sizing example. Neither is stored.
+
+`education` is registered on the **public** router deliberately. The protected
+group applies `jwt_auth_middleware` to everything in it — the same trap that
+once put `/api/auth/login` behind a token — and gating a glossary would only
+stop someone looking up what a shape is while they are looking at one.
 
 Per-tier daily readings: Starter 20, Basic 60, Pro 250, Advanced 1 000,
 VIP 4 000, Fund 20 000, Enterprise unlimited. The Starter allowance is

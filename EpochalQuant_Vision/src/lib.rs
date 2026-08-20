@@ -13,6 +13,8 @@
 
 pub mod api;
 pub mod format;
+pub mod i18n;
+pub mod market;
 pub mod history;
 pub mod settings;
 pub mod storage;
