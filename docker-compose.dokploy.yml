@@ -24,7 +24,7 @@ services:
     # prints, replace the tag below, then paste this compose into Dokploy.
     # The tag is new to the host every release, so `missing` pulls it -- while
     # ordinary restarts, which don't change this line, never re-pull at all.
-    image: docker.io/kunhah/epochalquant-frontend:20260830-layersplit-21b2695b
+    image: docker.io/kunhah/epochalquant-frontend:20260830-layersplit2-21b2695b
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - APP_ENV=${FRONTEND_APP_ENV:-production}
