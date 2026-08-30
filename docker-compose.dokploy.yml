@@ -3,15 +3,28 @@ services:
   # Frontend (public)
   # -------------------------
   frontend:
-    # Pinned to an immutable tag, not `:latest`. `:latest` is a moving target:
-    # with pull_policy=missing (below) a host that already has `:latest`
-    # locally never re-checks the registry, so a new push is invisible no
-    # matter how many times you redeploy (hit 2026-08-29). Pinning here means
-    # every real release is a new, never-seen-before tag, so `missing` pulls
-    # it correctly -- and ordinary restarts/reconciliations, which don't
-    # change this line, never re-pull at all. Bump this line (to the `Version
-    # : <tag>` printed by scripts/publish_images.sh) and redeploy to ship.
-    image: ${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:20260829-195452-a987cf6d}
+    # Pinned to an immutable tag, and deliberately NOT wrapped in
+    # ${EPOCHALQUANT_FRONTEND_IMAGE:-...}.
+    #
+    # Two separate traps meet on this line. First, `:latest` is a moving tag:
+    # with pull_policy=missing (below) a host that already holds `:latest`
+    # never re-checks the registry, so a fresh push stays invisible no matter
+    # how often you redeploy. Second -- and this is what made the first trap
+    # so hard to see -- the `${VAR:-default}` form only falls back to the
+    # default when VAR is *unset*, and our .env sets
+    # EPOCHALQUANT_FRONTEND_IMAGE=...:latest. That .env is pasted wholesale
+    # into Dokploy's environment panel (it has to be; the compose won't boot
+    # without the secrets alongside it), so the variable is always set and
+    # always won. Pinning the default was therefore silently ignored, and the
+    # deploy log showed every container as `Running` rather than `Recreated`
+    # because the resolved image reference had genuinely not changed.
+    # Hardcoding the literal here means no env paste can shadow it.
+    #
+    # To ship: run scripts/publish_images.sh, take the `Version : <tag>` it
+    # prints, replace the tag below, then paste this compose into Dokploy.
+    # The tag is new to the host every release, so `missing` pulls it -- while
+    # ordinary restarts, which don't change this line, never re-pull at all.
+    image: docker.io/kunhah/epochalquant-frontend:20260829-195452-a987cf6d
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - APP_ENV=${FRONTEND_APP_ENV:-production}
