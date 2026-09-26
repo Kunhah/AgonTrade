@@ -45,6 +45,14 @@ spec:
               valueFrom: { configMapKeyRef: { name: epochalquant-config, key: FRONTEND_CASSANDRA_KEYSPACE } }
             - name: RESEND_API_KEY
               valueFrom: { secretKeyRef: { name: epochalquant-secrets, key: RESEND_API_KEY } }
+            {{- if .Values.features.telegram }}
+            - name: TELOXIDE_TOKEN
+              valueFrom: { secretKeyRef: { name: epochalquant-secrets, key: TELOXIDE_TOKEN } }
+            {{- end }}
+            {{- if .Values.features.discord }}
+            - name: DISCORD_TOKEN
+              valueFrom: { secretKeyRef: { name: epochalquant-secrets, key: DISCORD_TOKEN } }
+            {{- end }}
             {{- if .Values.billing.stripe }}
             {{- range $k := list "STRIPE_SECRET_KEY" "STRIPE_WEBHOOK_SECRET" }}
             - name: {{ $k }}

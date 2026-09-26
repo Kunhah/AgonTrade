@@ -9,6 +9,12 @@
 #   VALKEY_MEM_LIMIT          default 768m  (>= maxmemory + AOF/RDB buffers)
 services:
   valkey:
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is ABANDONED by Docker, not
+    # killed; the orphan then exits into the process table and stays there.
+    # They accumulate until the container cannot even be stopped. tini reaps
+    # them and costs one process.
+    init: true
     image: valkey/valkey:latest
     command:
       - "valkey-server"
@@ -32,7 +38,7 @@ services:
       - valkey_data:/data
     # Container mem_limit must exceed --maxmemory; Valkey also needs
     # room for AOF rewrite, RDB fork copy-on-write, and TCP buffers.
-    cpus: ${VALKEY_CPU_LIMIT:-0.5}
+    cpus: ${VALKEY_CPU_LIMIT:-0.10}
     mem_limit: ${VALKEY_MEM_LIMIT:-768m}
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]

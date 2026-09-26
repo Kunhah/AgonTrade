@@ -159,6 +159,7 @@ want to verify your work:
 | `MASTER_ENCRYPTION_KEY` | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
 | `PASSWORD_PEPPER` | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
 | `INTERNAL_SYNC_SECRET` | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
+| `FREE_TOOLS_COOKIE_SECRET` | — | — | — | — | — | — | optional | optional |
 | `POSTGRES_DATABASE_URL` | (it IS this) | — | — | — | ✓ | ✓ | ✓ | ✓ |
 | `TELOXIDE_TOKEN` | — | — | — | — | ✓ (live) | (when active) | — | — |
 | `STRIPE_SECRET_KEY` | — | — | — | — | — | — | ✓ | ✓ |
@@ -170,6 +171,142 @@ want to verify your work:
 | `BACKEND_APP_DOMAIN` | — | — | — | — | api... | api... | — | — |
 | `FRONTEND_APP_DOMAIN` | — | — | — | — | — | — | epochalquant.cloud | epochalquant.cloud |
 | `*_CPU_LIMIT` / `*_MEM_LIMIT` | — | — | — | — | prod | idle | prod | idle |
+
+### Free online tools (`/tools/...`)
+
+The four free tools are metered per browser per day (IP + a signed cookie),
+counted in Valkey by the frontend backend. Two knobs, neither of them new
+infrastructure:
+
+* `INTERNAL_SYNC_SECRET` — already required and already identical across
+  frontend and backend. It now also gates the bot's
+  `/api/public/chart-reader/analyze`, the internal-only route the anonymous
+  chart reader proxies to. Nothing to add; just do not let the two services
+  drift apart, or the free reader answers 502 while the signed-in one works.
+* `FREE_TOOLS_COOKIE_SECRET` — optional. Signs the anonymous-visitor cookie.
+  Unset, it falls back to `INTERNAL_SYNC_SECRET`, which is fine; set it only if
+  you want the quota identity rotatable on its own. With neither set, the
+  frontend signs with a per-process random key and every restart hands the
+  world a fresh allowance.
+
+If Valkey is unreachable the tools keep working, uncounted — deliberately.
+
+## Arbitrage: cost controls and what to paste (read before deploying it)
+
+The arbitrage service is the one component whose cost is dominated by *inbound
+market data*, not by users. One deployment pulled **33.2 GB in about 10 hours**
+out of ~42 GB total host inbound, while the frontend took 26 MB and the backend
+129 MB. So this is not a web-traffic problem and no amount of frontend caching
+touches it. Two things caused it:
+
+* **Profile workers.** `ARB_RUN_PROFILES=true` held roughly 50 persistent
+  HTTPS/WSS connections to exchanges and EVM RPC providers.
+* **The volatile screener.** It downloads the *complete* ticker universe from
+  five exchanges every cycle, and used to do so every 30 seconds. It is a
+  dashboard discovery job, not an execution feed.
+
+### Everything expensive is now opt-in
+
+The whole service sits behind a Compose profile, and each costly worker behind
+its own flag, all defaulting to off:
+
+| Value | Default | Turn on when |
+|---|---|---|
+| `COMPOSE_PROFILES=arbitrage` | unset (service not created) | you actually want the arbitrage service deployed |
+| `ARB_RUN_PROFILES` | `false` | arbitrage trading is genuinely live |
+| `VOLATILE_SCREENER_ENABLED` | `false` | the dashboard's volatile screen is wanted |
+| `PERP_SPREAD_SCREENER_ENABLED` | `false` | the perp-spread table is wanted |
+| `STABLECOIN_SCREENER_ENABLED` | `false` | the stablecoin screen is wanted |
+| `ARB_LATENCY_DISABLED` | `true` (hardcoded) | see the note below |
+
+A missing or malformed `ARB_RUN_PROFILES` now means **API-only**, not enabled.
+That inversion matters: the old code treated anything other than an explicit
+`false`/`0`/`no` as "run everything", so a blank or typo'd value in Dokploy
+silently started every active profile after a deploy.
+
+`ARB_LATENCY_DISABLED=true` is written literally into the Compose file rather
+than interpolated from the environment, precisely *because* the shared
+deployment `.env` historically set it to `false`. Interpolation would let that
+stale value defeat the safe default. If you need the latency monitor, edit the
+Compose file deliberately — do not re-add an env var for it.
+
+### Remove these stale values from the Dokploy environment panel
+
+Old values left in the panel will still be honoured by `${VAR:-default}`
+interpolation, which defeats every default above. Delete them outright rather
+than setting them to `false`:
+
+```
+ARB_RUN_PROFILES=true
+VOLATILE_SCREENER_ENABLED=true
+VOLATILE_SCREENER_INTERVAL_SECS=30
+PERP_SPREAD_SCREENER_ENABLED=true
+STABLECOIN_SCREENER_ENABLED=true
+ARB_LATENCY_DISABLED=false
+ARB_TOKIO_WORKER_THREADS=4
+```
+
+Also confirm `COMPOSE_PROFILES` does not still list the research collectors
+(`collector`, `l2-collector`, `bybit-l2-collector`,
+`options-surface-collector`, `recorder`). Each is a continuous recorder and
+should stay off unless a specific research task needs it.
+
+Values actually found on the production host, for reference:
+
+* `epochalquant-full-stack-ibvubd` (the stack that pulled the 33.2 GB) had
+  `ARB_LATENCY_DISABLED="false"` sitting in its `.env`. This is exactly the
+  value the hardcoded `true` above exists to defeat — delete it.
+* There is a **second, older** Dokploy app, `arbitrage-arbitragefullstack-bx5cc5`,
+  built from different images (`kunhah/arbitrage-bot`, `kunhah/arbitrage-web`)
+  and its own `docker-compose.yml`. It is currently stopped, and its `.env`
+  carries `ARB_RUN_PROFILES="true"`, `STABLECOIN_SCREENER_ENABLED="true"` and
+  `POLYMARKET_DIPARB_ENABLED="true"`. **None of the hardening in this repo's
+  Compose file applies to it** — it does not use `docker-compose.dokploy.yml`.
+  Those are explicit enables, so the source-level opt-in defaults will not stop
+  them either. If that app is still wanted, clear those values before starting
+  it; if it is dead, delete the app so it cannot be started by accident.
+
+### Production-safe default
+
+Paste nothing. An ordinary deploy of `docker-compose.dokploy.yml` with none of
+the above set gives you: no arbitrage container at all, and if you do add
+`COMPOSE_PROFILES=arbitrage`, an API-only service that serves the dashboard and
+opens no market-data connections until you enable a worker.
+
+### Keep this one on
+
+`TIMEFRAME_AGGREGATION_ENABLED` defaults to `true` and should stay there. It
+makes the engine open **one** socket per `(broker, symbol)` at the finest active
+timeframe and synthesize coarser candles locally. Turning it off multiplies
+inbound exchange traffic by the number of active timeframes — it is a cost
+*reduction*, not a feature to trim.
+
+### When arbitrage is intentionally enabled
+
+Market-data streams are shared process-wide, keyed by
+`(venue, symbol, feed kind)`, so a second profile on the same market attaches to
+the running stream instead of opening a duplicate connection. Exchange metadata
+(listings, fee tables, symbol universes) is cached — `STABLECOIN_METADATA_CACHE_SECS`
+(default 6 h) and `STABLECOIN_CATALOG_CACHE_SECS` (default 5 min) — while live
+tickers are never cached. The latency monitor, when enabled, races endpoints
+once and then checks only the incumbent plus one rotating challenger every
+300 s, instead of sweeping every alternate endpoint every 20 s.
+
+Verify from inside the process rather than by packet-counting the host:
+
+```
+GET /api/v1/observability
+```
+
+It reports active shared feeds, how many duplicate connections were avoided
+(`feeds.reused`), requests and bytes per venue, cache hit rates, scanner run
+counts, and which expensive workers are actually enabled.
+
+### Expected cost when enabled
+
+A measured five-exchange volatile scan uses ~1.85 MB inbound and ~130 KB
+outbound. At the 300 s default that is roughly **22 MB/hour** (~220 MB per
+10 hours) for that scanner — against 33.2 GB/10 h for the old configuration.
 
 ## Stripe webhook URL (after first deploy)
 

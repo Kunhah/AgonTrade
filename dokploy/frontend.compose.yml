@@ -40,6 +40,12 @@ services:
   # stacks reach this container as `frontend-blue` / `frontend-green`
   # (per the alias below) on dokploy-network.
   frontend:
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is ABANDONED by Docker, not
+    # killed; the orphan then exits into the process table and stays there.
+    # They accumulate until the container cannot even be stopped. tini reaps
+    # them and costs one process.
+    init: true
     container_name: frontend-${STACK_COLOR:-blue}
     image: ${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
     # Avoid registry downloads during routine Dokploy reconciliations.
@@ -90,6 +96,8 @@ services:
       - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
 
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
+      - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:-}
+      - DISCORD_TOKEN=${DISCORD_TOKEN:-}
 
       # PostgreSQL
       - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set}
@@ -116,7 +124,15 @@ services:
       - VAULT_84217_USERNAME=${VAULT_84217_USERNAME:-}
 
       - ALLOWED_ORIGINS=${FRONTEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud}
-      - RUST_LOG=${FRONTEND_RUST_LOG:-info,epochalquant_backend::postgres=debug}
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also turns on every dependency's info stream — sqlx (which logs
+      # the text of every statement it runs), hyper, rustls and tungstenite
+      # behind it. On a server handling every browser request that is
+      # formatting work and write syscalls for lines nobody reads.
+      # The `::postgres=debug` override is kept available but off by default:
+      # it was a debugging aid, and debug-level logging of the database layer
+      # is the single noisiest thing this process can be asked to do.
+      - RUST_LOG=${FRONTEND_RUST_LOG:-warn,epochalquant_backend=info}
 
       # Stripe (set on each color independently or share via Dokploy
       # shared env). Without these set, /api/payment/* returns 503.
@@ -140,7 +156,7 @@ services:
       - STRIPE_PRODUCT_VIP=${STRIPE_PRODUCT_VIP:-}
       - STRIPE_PRODUCT_FUND=${STRIPE_PRODUCT_FUND:-}
 
-    cpus: ${FRONTEND_CPU_LIMIT:-0.5}
+    cpus: ${FRONTEND_CPU_LIMIT:-0.30}
     mem_limit: ${FRONTEND_MEM_LIMIT:-512m}
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:5000/health"]

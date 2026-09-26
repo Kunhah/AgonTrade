@@ -12,6 +12,12 @@
 #   CASSANDRA_MEM_LIMIT       default 1536m (heap + off-heap + page cache headroom)
 services:
   cassandra:
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is ABANDONED by Docker, not
+    # killed; the orphan then exits into the process table and stays there.
+    # They accumulate until the container cannot even be stopped. tini reaps
+    # them and costs one process.
+    init: true
     image: cassandra:4.1
     environment:
       - CASSANDRA_CLUSTER_NAME=EpochalQuantCluster
@@ -30,14 +36,24 @@ services:
     # backend/frontend/agent containers on the same VPS. mem_limit
     # must stay comfortably above MAX_HEAP_SIZE — Cassandra also uses
     # off-heap for memtables, bloom filters, and OS page cache.
-    cpus: ${CASSANDRA_CPU_LIMIT:-1.0}
+    cpus: ${CASSANDRA_CPU_LIMIT:-0.40}
     mem_limit: ${CASSANDRA_MEM_LIMIT:-1536m}
     volumes:
       - cassandra_data:/var/lib/cassandra
     healthcheck:
       test: ["CMD-SHELL", "cqlsh localhost 9042 -e 'SELECT now() FROM system.local;'"]
-      interval: 20s
-      timeout: 20s
+      # interval MUST stay comfortably above timeout. At 20s/20s a probe that
+      # hangs is abandoned at the exact moment the next one fires, so they
+      # overlap forever and each abandoned cqlsh leaks a process. Observed in
+      # production: failing streak 977, ~768 zombie python3 processes, and
+      # finally a PID 1 that had itself become a zombie - at which point
+      # `docker stop` refused the container outright.
+      # cqlsh boots a whole Python interpreter, so this probe is expensive;
+      # 60s steady-state with a fast start_interval keeps startup detection
+      # responsive without paying that cost every 20 seconds forever.
+      interval: 60s
+      start_interval: 10s
+      timeout: 15s
       retries: 40
       start_period: 240s
     networks:

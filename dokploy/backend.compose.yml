@@ -37,6 +37,12 @@ services:
   # stacks reach this container as `backend-blue` / `backend-green`
   # (per the alias below) on dokploy-network.
   backend:
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is ABANDONED by Docker, not
+    # killed; the orphan then exits into the process table and stays there.
+    # They accumulate until the container cannot even be stopped. tini reaps
+    # them and costs one process.
+    init: true
     container_name: backend-${STACK_COLOR:-blue}
     image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
     # Pull only on an explicitly requested release deployment.
@@ -44,7 +50,15 @@ services:
     environment:
       # Server
       - APP_ENV=${BACKEND_APP_ENV:-production}
-      - RUST_LOG=${BACKEND_RUST_LOG:-info,epochalquant_backend::postgres=debug}
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also turns on every dependency's info stream — sqlx (which logs
+      # the text of every statement it runs), hyper, rustls and tungstenite
+      # behind it. On a server handling every browser request that is
+      # formatting work and write syscalls for lines nobody reads.
+      # The `::postgres=debug` override is kept available but off by default:
+      # it was a debugging aid, and debug-level logging of the database layer
+      # is the single noisiest thing this process can be asked to do.
+      - RUST_LOG=${BACKEND_RUST_LOG:-warn,epochalquant=info,epochalquant_backend=info}
       - PORT=5000
       - GRPC_PORT=5001
       - STACK_COLOR=${STACK_COLOR:-blue}
@@ -112,7 +126,7 @@ services:
     # Scale-on-switch knobs. Live color uses production limits; idle
     # color uses the small defaults below until you scale it up before
     # cutover. Override via env on each Dokploy app.
-    cpus: ${BACKEND_CPU_LIMIT:-0.5}
+    cpus: ${BACKEND_CPU_LIMIT:-0.50}
     mem_limit: ${BACKEND_MEM_LIMIT:-512m}
     labels:
       # Two routers, one per color. Only the active color has
@@ -200,6 +214,12 @@ services:
   # runs on the live color. Enable by setting `COMPOSE_PROFILES=telegram`
   # on the live color's Dokploy app; leave it empty on the idle color.
   telegram:
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is ABANDONED by Docker, not
+    # killed; the orphan then exits into the process table and stays there.
+    # They accumulate until the container cannot even be stopped. tini reaps
+    # them and costs one process.
+    init: true
     container_name: telegram-${STACK_COLOR:-blue}
     image: ${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
@@ -210,9 +230,10 @@ services:
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
       - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
       - EPOCHALQUANT_API_URL=http://backend-${STACK_COLOR:-blue}:5000
+      - EPOCHALQUANT_NOTIFICATION_API_URL=http://frontend-${STACK_COLOR:-blue}:5000
       - EPOCHALQUANT_AGENT_URL=http://agent:3000
       - RUST_LOG=info
-    cpus: ${TELEGRAM_CPU_LIMIT:-0.25}
+    cpus: ${TELEGRAM_CPU_LIMIT:-0.10}
     mem_limit: ${TELEGRAM_MEM_LIMIT:-256m}
     networks:
       dokploy-network:

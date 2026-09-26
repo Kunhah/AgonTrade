@@ -11,7 +11,26 @@ NO_CACHE=${NO_CACHE:-0}
 VERIFY_FRONTEND=${VERIFY_FRONTEND:-1}
 USE_BUILDX=${USE_BUILDX:-auto}
 PUSH_LATEST=${PUSH_LATEST:-1}
+# How many times to retry a registry push before giving up on it.
+PUSH_RETRIES=${PUSH_RETRIES:-3}
+# `:latest` aliases that could not be pushed. Non-fatal, but reported at the end
+# so a flake is never silent. A file rather than an array because PARALLEL_BUILDS
+# runs each service in a `( ... ) &` subshell, and a subshell's array assignments
+# never reach the parent that prints the summary.
+FAILED_LATEST_LOG="$(mktemp -t epochalquant-latest-push-XXXXXX)"
+# "<image base>\t<versioned ref>" for every service whose versioned and stable
+# tags both reached the registry. A file for the same subshell reason as above.
+# Read on exit to print the exact docker-compose edits for this release.
+PUBLISHED_LOG="$(mktemp -t epochalquant-published-XXXXXX)"
+log_dir=""
+trap on_exit EXIT
 MIN_FREE_MB=${MIN_FREE_MB:-4096}
+# The compose file Dokploy deploys. It pins literal image tags, so a publish
+# changes nothing there until those tags are edited; the exit summary says how.
+DOKPLOY_COMPOSE_FILE=${DOKPLOY_COMPOSE_FILE:-}
+# 1 = rewrite those pinned tags in place on exit (default). 0 = only print the
+# edit. Either way nothing is committed or pushed; that stays a deliberate step.
+UPDATE_COMPOSE=${UPDATE_COMPOSE:-1}
 CARGO_INCREMENTAL=${CARGO_INCREMENTAL:-0}
 # Frontend wasm build shape. Only affects the `frontend` image build.
 #   0 = wasm-pack monolith. The proven path, and the ONLY one ever validated in a browser.
@@ -54,9 +73,121 @@ telegram_image=${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-tele
 discord_image=${EPOCHALQUANT_DISCORD_IMAGE:-docker.io/kunhah/epochalquant-discord:latest}
 arbitrage_image=${EPOCHALQUANT_ARBITRAGE_IMAGE:-docker.io/kunhah/epochalquant-arbitrage:latest}
 
+DOKPLOY_COMPOSE_FILE=${DOKPLOY_COMPOSE_FILE:-$ROOT_DIR/docker-compose.dokploy.yml}
+
 die() {
   echo "ERROR: $*" >&2
   exit 1
+}
+
+# Prints, for every image published in this run, each active `image:` line in
+# the Dokploy compose file that references it, what it says now and what it
+# should say, then applies that edit (UPDATE_COMPOSE=1) or prints the sed
+# command that would. Runs on failure too: a run that dies on service 4 has
+# still shipped services 1-3, and those pins are worth updating (the others keep
+# their current tags, so the file never points at an image that is not pushed).
+print_compose_updates() {
+  [[ -s "$PUBLISHED_LOG" ]] || return 0
+  local compose="$DOKPLOY_COMPOSE_FILE"
+  local rel="${compose#"$ROOT_DIR"/}"
+  echo
+  echo "📝 Dokploy compose: $rel"
+  if [[ ! -f "$compose" ]]; then
+    echo "   (file not found; set DOKPLOY_COMPOSE_FILE to point at it)"
+    return 0
+  fi
+
+  local sed_exprs=()
+  local base new line_no old_ref line_text
+  while IFS=$'\t' read -r base new; do
+    local matches
+    # Active (uncommented) `image:` lines only; pull out the "<base>:<tag>" ref.
+    matches="$(awk -v base="${base}:" '
+      /^[[:space:]]*image:/ {
+        i = index($0, base)
+        if (i) { ref = substr($0, i); sub(/[}[:space:]].*$/, "", ref); print NR "\t" ref "\t" $0 }
+      }' "$compose")"
+    echo
+    echo "   ${base##*/}  ->  ${new##*:}"
+    if [[ -z "$matches" ]]; then
+      echo "     not used by any active service in $rel; nothing to change"
+      continue
+    fi
+    local needs_change=0
+    while IFS=$'\t' read -r line_no old_ref line_text; do
+      if [[ "$old_ref" == "$new" ]]; then
+        echo "     line $line_no: already $new"
+        continue
+      fi
+      needs_change=1
+      echo "     line $line_no: ${old_ref##*:}  ->  ${new##*:}"
+      if [[ "$line_text" == *'${'* ]]; then
+        echo "       (this line reads an env var first; clear it in Dokploy or it overrides the tag)"
+      fi
+    done <<<"$matches"
+    (( needs_change )) && sed_exprs+=("/^[[:space:]]*image:/s#${base}:[^}[:space:]]*#${new}#")
+  done <"$PUBLISHED_LOG"
+
+  if (( ${#sed_exprs[@]} == 0 )); then
+    echo
+    echo "   $rel already points at everything published. Nothing to change."
+    return 0
+  fi
+  local expr sed_args=() cmd="sed -i"
+  for expr in "${sed_exprs[@]}"; do
+    sed_args+=(-e "$expr")
+    cmd+=" -e '$expr'"
+  done
+  echo
+  if [[ "$UPDATE_COMPOSE" == "1" ]]; then
+    if sed -i "${sed_args[@]}" "$compose"; then
+      echo "   ✅ Updated $rel. Review, commit, push, then redeploy the compose app in Dokploy:"
+      echo "     git -C $(printf '%q' "$ROOT_DIR") diff -- $(printf '%q' "$rel")"
+      return 0
+    fi
+    echo "   ⚠️  Could not rewrite $rel automatically; apply it by hand:" >&2
+  else
+    echo "   Apply all of the above with (UPDATE_COMPOSE=0, so the file was left as is):"
+  fi
+  echo "     $cmd $rel"
+  echo "   Then commit, push, and redeploy the compose app in Dokploy."
+}
+
+on_exit() {
+  local status=$?
+  # Only the top-level shell reports and cleans up; a PARALLEL_BUILDS subshell
+  # exiting must not print a partial summary or delete the shared logs.
+  [[ "$BASHPID" == "$$" ]] || return "$status"
+  print_compose_updates || true
+  rm -f "$FAILED_LATEST_LOG" "$PUBLISHED_LOG"
+  [[ -n "$log_dir" ]] && rm -rf "$log_dir"
+  return "$status"
+}
+
+# Registry pushes fail for two very different reasons, and `set -e` used to treat
+# them the same. A rejected push is a real problem. A `net/http: timeout awaiting
+# response headers` from Docker Hub, on a push whose every layer already reported
+# "Layer already exists", is weather -- and because the services publish in
+# sequence, one such flake aborted the whole run, sometimes after the important
+# tags had already landed. Retry with a short backoff before deciding it is real.
+push_with_retry() {
+  local ref="$1"
+  local attempts="${PUSH_RETRIES:-3}"
+  local delay=5
+  local n=1
+  while true; do
+    if docker push "$ref"; then
+      return 0
+    fi
+    if (( n >= attempts )); then
+      echo "WARN: push of $ref failed after $attempts attempts" >&2
+      return 1
+    fi
+    echo "  push of $ref failed (attempt $n/$attempts); retrying in ${delay}s ..." >&2
+    sleep "$delay"
+    delay=$(( delay * 2 ))
+    n=$(( n + 1 ))
+  done
 }
 
 ensure_docker_running
@@ -221,10 +352,14 @@ build_and_push() {
   docker pull "$stable" >/dev/null 2>&1 || true
   docker pull "$versioned" >/dev/null 2>&1 || true
 
-  # Save rollback BEFORE overwrite
+  # Save rollback BEFORE overwrite. Retried like every other push: a bare
+  # `docker push` here let a single Docker Hub timeout abort the whole run
+  # before this service was even built. Still fatal after retries, because
+  # moving $stable without a saved rollback would lose the previous release.
   if docker image inspect "$stable" >/dev/null 2>&1; then
     docker tag "$stable" "${base_image}:${ROLLBACK_TAG}"
-    docker push "${base_image}:${ROLLBACK_TAG}"
+    push_with_retry "${base_image}:${ROLLBACK_TAG}" \
+      || die "could not push rollback tag ${base_image}:${ROLLBACK_TAG}; refusing to move $stable without it"
   fi
 
   local initial_cache_mode="cache"
@@ -314,15 +449,27 @@ build_and_push() {
     fi
   fi
 
-  docker push "$versioned"
+  # The two authoritative references. A failure here is fatal: nothing downstream
+  # can deploy an image that is not in the registry.
+  push_with_retry "$versioned" \
+    || die "could not push $versioned to the registry; nothing was published for $service"
 
   # 🔥 Zero-downtime pointer switch
   docker tag "$versioned" "$stable"
-  docker push "$stable"
+  push_with_retry "$stable" \
+    || die "pushed $versioned but could not move $stable onto it; the deploy pointer is stale, re-run to retry"
+  printf '%s\t%s\n' "$base_image" "$versioned" >>"$PUBLISHED_LOG"
 
+  # `:latest` is a convenience alias, and by this point the versioned tag and
+  # $stable are both already in the registry -- the release has effectively
+  # shipped. Losing the alias to a registry hiccup is not a reason to abandon the
+  # services still queued behind this one, so this one warns instead of aborting.
+  # The summary at the end reports it, and `docker push <image>:latest` fixes it.
   if [[ "$PUSH_LATEST" == "1" ]]; then
     docker tag "$versioned" "$latest"
-    docker push "$latest"
+    if ! push_with_retry "$latest"; then
+      echo "$latest" >>"$FAILED_LATEST_LOG"
+    fi
   fi
 }
 
@@ -343,7 +490,6 @@ dispatch_service() {
 
 if [[ "${PARALLEL_BUILDS:-0}" =~ ^[1-9][0-9]*$ ]]; then
   log_dir="$(mktemp -d -t epochalquant-publish-XXXXXX)"
-  trap 'rm -rf "$log_dir"' EXIT
   echo "Parallel builds enabled: PARALLEL_BUILDS=$PARALLEL_BUILDS  logs=$log_dir"
 
   running_pids=()
@@ -404,3 +550,15 @@ echo "✅ Deploy complete"
 echo "Version : $IMAGE_TAG"
 echo "Stable  : $STABLE_TAG (zero-downtime pointer)"
 echo "Rollback: $ROLLBACK_TAG"
+
+# The versioned and stable tags are in the registry by now -- those are fatal on
+# failure. Only the convenience alias can reach this point broken, so say so
+# plainly rather than letting a green "Deploy complete" imply otherwise.
+if [[ -s "$FAILED_LATEST_LOG" ]]; then
+  echo
+  echo "⚠️  The ':latest' alias did not publish for:"
+  sed 's/^/     /' "$FAILED_LATEST_LOG"
+  echo "   The release itself shipped -- $IMAGE_TAG and $STABLE_TAG are both live."
+  echo "   To fix the alias, re-run just the push:"
+  sed 's|^|     docker push |' "$FAILED_LATEST_LOG"
+fi

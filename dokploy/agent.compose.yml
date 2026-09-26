@@ -16,6 +16,12 @@
 #   AGENT_MEM_LIMIT        default 384m
 services:
   agent:
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is ABANDONED by Docker, not
+    # killed; the orphan then exits into the process table and stays there.
+    # They accumulate until the container cannot even be stopped. tini reaps
+    # them and costs one process.
+    init: true
     image: ${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
     # Pull a new image only when a release explicitly opts in.
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
@@ -39,7 +45,7 @@ services:
       - VALKEY_POOL_MAX_SIZE=${VALKEY_POOL_MAX_SIZE:-20}
       - VALKEY_POOL_MIN_IDLE=${VALKEY_POOL_MIN_IDLE:-2}
       - VALKEY_POOL_CONN_TIMEOUT_SECS=${VALKEY_POOL_CONN_TIMEOUT_SECS:-5}
-    cpus: ${AGENT_CPU_LIMIT:-0.5}
+    cpus: ${AGENT_CPU_LIMIT:-0.20}
     mem_limit: ${AGENT_MEM_LIMIT:-384m}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/health"]

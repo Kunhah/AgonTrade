@@ -3,6 +3,16 @@ services:
   # Frontend (public)
   # -------------------------
   frontend:
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_FRONTEND_CPU_LIMIT:-0.30}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
     # Pinned to an immutable tag, and deliberately NOT wrapped in
     # ${EPOCHALQUANT_FRONTEND_IMAGE:-...}.
     #
@@ -20,11 +30,20 @@ services:
     # because the resolved image reference had genuinely not changed.
     # Hardcoding the literal here means no env paste can shadow it.
     #
+    # This applied to the frontend alone for one release, which quietly left the
+    # same hole open everywhere else: backend, agent, arbitrage and telegram were
+    # still `${..._IMAGE:-...:latest}`, so a rebuild of any of them was published
+    # to the registry and then never pulled, for exactly the two reasons above.
+    # Every service image in this file is now a literal tag.
+    #
     # To ship: run scripts/publish_images.sh, take the `Version : <tag>` it
-    # prints, replace the tag below, then paste this compose into Dokploy.
+    # prints, replace the tags below, then paste this compose into Dokploy.
     # The tag is new to the host every release, so `missing` pulls it -- while
-    # ordinary restarts, which don't change this line, never re-pull at all.
-    image: docker.io/kunhah/epochalquant-frontend:20260830-layersplit2-21b2695b
+    # ordinary restarts, which don't change these lines, never re-pull at all.
+    #
+    # The services do not have to share a tag: the script stamps one per
+    # invocation, so publishing only the frontend leaves the others on theirs.
+    image: docker.io/kunhah/epochalquant-frontend:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - APP_ENV=${FRONTEND_APP_ENV:-production}
@@ -64,6 +83,10 @@ services:
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
       - ALLOW_EMAIL_DELIVERY_FALLBACK=${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
+      # Notification worker sends opt-in market intelligence through the same
+      # bot identities users interact with.
+      - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:-}
+      - DISCORD_TOKEN=${DISCORD_TOKEN:-}
       - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set with a strong password; the postgres:postgres default is unsafe}
       - DATABASE_SSLMODE=${DATABASE_SSLMODE:-}
       - DATABASE_SSL_ROOT_CERT=${DATABASE_SSL_ROOT_CERT:-}
@@ -84,7 +107,12 @@ services:
       - VAULT_84217_PASSWORD=${VAULT_84217_PASSWORD:-}
       - VAULT_84217_USERNAME=${VAULT_84217_USERNAME:-}
       - ALLOWED_ORIGINS=${FRONTEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud,https://epochalquant.trading,https://www.epochalquant.trading,http://localhost:8080,http://127.0.0.1:8080,http://localhost:5000,http://127.0.0.1:5000,http://72.62.107.127:8080,http://72.62.107.127:5000}
-      - RUST_LOG=info
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also turns on every dependency's info stream — sqlx (which logs
+      # the text of every statement it runs), hyper, rustls and tungstenite
+      # behind it. On a server handling every browser request that is
+      # formatting work and write syscalls for lines nobody reads.
+      - RUST_LOG=${FRONTEND_RUST_LOG:-warn,epochalquant_backend=info}
     ports:
       # Host port defaults to 8080 and forwards to container port 5000.
       - "${FRONTEND_PORT:-8080}:5000"
@@ -108,12 +136,28 @@ services:
   # Backend API (internal/public)
   # -------------------------
   backend:
-    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_BACKEND_CPU_LIMIT:-0.50}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
+    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
       - APP_ENV=${BACKEND_APP_ENV:-production}
-      - RUST_LOG=info
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also turns on every dependency's info stream — most importantly
+      # sqlx, which logs the text of every statement it executes, and scylla,
+      # hyper and rustls behind it. On a service doing thousands of small
+      # queries a minute that is formatting and write syscalls for log lines
+      # nobody reads.
+      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
       - PORT=5000
       - GRPC_PORT=5001
 
@@ -170,7 +214,10 @@ services:
       # Timeframe aggregation: when true, the engine opens one WS per
       # (broker, symbol) at the finest active timeframe and synthesizes
       # higher timeframes locally. See docs/TIMEFRAME_AGGREGATION.md.
-      - TIMEFRAME_AGGREGATION_ENABLED=${TIMEFRAME_AGGREGATION_ENABLED:-false}
+      # Share one finest-timeframe market-data socket per (broker, symbol) and
+      # synthesize coarser candles locally. Leaving this off multiplies inbound
+      # exchange traffic by the number of active timeframes for that market.
+      - TIMEFRAME_AGGREGATION_ENABLED=${TIMEFRAME_AGGREGATION_ENABLED:-true}
       # Never download a multi-year market-history archive while deploying.
       # Set this to 1 only for a one-off, operator-approved bootstrap.
       - EPOCHALQUANT_SEED_PAST_DATA=${EPOCHALQUANT_SEED_PAST_DATA:-0}
@@ -225,7 +272,13 @@ services:
       - dokploy-network
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:5000/health"]
-      interval: 15s
+      # Every probe is a `runc exec`: a fork, a container namespace entry and a
+      # short-lived process, charged to this host forever, to re-answer a
+      # question that stops changing once the service is up. `start_interval`
+      # keeps startup detection fast — dependents gate on `service_healthy` —
+      # while the steady-state cadence backs off once the container is healthy.
+      interval: 30s
+      start_interval: 5s
       timeout: 5s
       retries: 20
       start_period: 180s
@@ -242,13 +295,29 @@ services:
   # Reuses the backend image (the live_collector binary is built into it). Needs
   # only outbound internet (no DB/Cassandra/Valkey), so no depends_on.
   collector:
-    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_COLLECTOR_CPU_LIMIT:-0.20}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
+    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Forward OI/liquidation capture is research ingestion, not a production
     # dependency. It keeps an all-market WebSocket open, so make it explicit.
     profiles: ["research-oi"]
     environment:
-      - RUST_LOG=info
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also turns on every dependency's info stream — most importantly
+      # sqlx, which logs the text of every statement it executes, and scylla,
+      # hyper and rustls behind it. On a service doing thousands of small
+      # queries a minute that is formatting and write syscalls for log lines
+      # nobody reads.
+      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
     # Bypass the bot entrypoint (which seeds past_data + execs the API); run the
     # collector directly. --data-dir MUST be the in-container volume mount, not
     # the data_dir baked into the research config.
@@ -275,7 +344,17 @@ services:
   # default symbols). Reuses the backend image (l2_collector binary baked in).
   # Outbound internet only — no depends_on. Uptime is the point — restart always.
   l2-collector:
-    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_L2_COLLECTOR_CPU_LIMIT:-0.20}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
+    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Full tick capture is intentionally opt-in. It receives every Binance
     # aggTrade for every configured market, which is material public ingress
@@ -286,7 +365,13 @@ services:
     # monthly transfer allocation for forward research data.
     profiles: ["l2-research"]
     environment:
-      - RUST_LOG=info
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also turns on every dependency's info stream — most importantly
+      # sqlx, which logs the text of every statement it executes, and scylla,
+      # hyper and rustls behind it. On a service doing thousands of small
+      # queries a minute that is formatting and write syscalls for log lines
+      # nobody reads.
+      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
     entrypoint: ["/app/l2_collector"]
     command: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "--data-dir", "/app/past_data", "--retain-days", "30", "--sample-ms", "100"]
     volumes:
@@ -303,14 +388,30 @@ services:
   # the Binance collector uses, so the two are comparable by construction and
   # the existing Binance paths are untouched.
   bybit-l2-collector:
-    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_BYBIT_L2_COLLECTOR_CPU_LIMIT:-0.20}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
+    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Keep the second-venue full-tick stream behind the same explicit research
     # profile as Binance. Its sample interval reduces disk writes, not the
     # inbound WebSocket feed: aggTrades still arrive in full.
     profiles: ["l2-research"]
     environment:
-      - RUST_LOG=info
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also turns on every dependency's info stream — most importantly
+      # sqlx, which logs the text of every statement it executes, and scylla,
+      # hyper and rustls behind it. On a service doing thousands of small
+      # queries a minute that is formatting and write syscalls for log lines
+      # nobody reads.
+      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
     entrypoint: ["/app/bybit_l2_collector"]
     command: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "--data-dir", "/app/past_data", "--retain-days", "30", "--sample-ms", "100"]
     volumes:
@@ -324,13 +425,29 @@ services:
   # This is read-only and deliberately records compact snapshots rather than a
   # full chain, so the shared research volume stays small.
   options-surface-collector:
-    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_OPTIONS_COLLECTOR_CPU_LIMIT:-0.10}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
+    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Options snapshots are compact but still continuous external polling.
     # Collect them only during a defined research window.
     profiles: ["research-options"]
     environment:
-      - RUST_LOG=info
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also turns on every dependency's info stream — most importantly
+      # sqlx, which logs the text of every statement it executes, and scylla,
+      # hyper and rustls behind it. On a service doing thousands of small
+      # queries a minute that is formatting and write syscalls for log lines
+      # nobody reads.
+      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
     entrypoint: ["/app/options_surface_collector"]
     command: ["--data-dir", "/app/past_data", "--interval-secs", "300"]
     volumes:
@@ -344,10 +461,24 @@ services:
   # AI Chatbot Agent (internal)
   # -------------------------
   agent:
-    image: ${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_AGENT_CPU_LIMIT:-0.20}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
+    image: docker.io/kunhah/epochalquant-agent:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
-      - RUST_LOG=info
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also enables every dependency's info stream (hyper, rustls,
+      # sqlx and friends), which is formatting work and write syscalls for
+      # lines nobody reads.
+      - RUST_LOG=${EQ_AGENT_RUST_LOG:-warn,epochalquant=info,EpochalQuant=info}
       - PORT=3000
       - BACKEND_URL=http://backend:5000
       - GROQ_API_KEY=${GROQ_API_KEY:-}
@@ -370,7 +501,13 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
-      interval: 30s
+      # Every probe is a `runc exec`: a fork, a container namespace entry and a
+      # short-lived process, charged to this host forever, to re-answer a
+      # question that stops changing once the service is up. `start_interval`
+      # keeps startup detection fast — dependents gate on `service_healthy` —
+      # while the steady-state cadence backs off once the container is healthy.
+      interval: 60s
+      start_interval: 5s
       timeout: 5s
       retries: 10
       start_period: 30s
@@ -389,20 +526,57 @@ services:
   # backend's tables) and Valkey. Validates the SAME Ed25519 session token the
   # backend issues, so the dashboard's Arbitrage panel reaches it via the
   # frontend's /api/arbitrage/* reverse proxy.
+  #
+  # Opt-in: this profile is deliberately disabled during ordinary Dokploy
+  # deployments. To deploy it later, set COMPOSE_PROFILES=arbitrage in the
+  # Dokploy environment (or deploy with `--profile arbitrage`).
   arbitrage:
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_ARBITRAGE_CPU_LIMIT:-0.30}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
     # Built and pushed to Docker Hub by scripts/publish_images.sh (its SERVICES
     # list includes `arbitrage`), then pulled here exactly like every other
     # service. No `build:` block on purpose: Dokploy must deploy the prebuilt
     # image from the registry, not compile Rust on the deploy host — and a
     # `build:` present alongside a stale local `:local` tag is precisely how a
     # deploy ends up running old code.
-    image: ${EPOCHALQUANT_ARBITRAGE_IMAGE:-docker.io/kunhah/epochalquant-arbitrage:latest}
+    image: docker.io/kunhah/epochalquant-arbitrage:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    profiles: ["arbitrage"]
     environment:
       - RUST_LOG=epochalquant_arbitrage=info
       - ARB_RUN_MODE=service
       - ARB_API_BIND=0.0.0.0:8090
-      - ARB_RUN_PROFILES=true
+      # This workload is primarily network I/O, so extra scheduler workers buy
+      # no quote latency and cost context switches and per-thread allocator
+      # churn. The production host has 2 vCPUs; keep the default at or below the
+      # core count rather than above it (Tokio otherwise sizes the pool from the
+      # CPUs it can see). Raise it only on a demonstrably larger host.
+      - TOKIO_WORKER_THREADS=${ARB_TOKIO_WORKER_THREADS:-2}
+      - ARB_PROFILE_START_CONCURRENCY=${ARB_PROFILE_START_CONCURRENCY:-2}
+      # The client-facing module is locked by default, so its market-data plane
+      # must also be off by default. Each active profile owns exchange feeds;
+      # running old research/paper profiles consumed tens of GB in hours.
+      # Explicitly set true only when arbitrage trading is actually enabled.
+      - ARB_RUN_PROFILES=${ARB_RUN_PROFILES:-false}
+      # Read-only dashboard scanners also fetch whole exchange universes. Keep
+      # them dormant with the locked module; each can be opted in separately.
+      - VOLATILE_SCREENER_ENABLED=${VOLATILE_SCREENER_ENABLED:-false}
+      # The volatile dashboard scanner downloads complete ticker universes from
+      # five exchanges. It is discovery-only, so five minutes is the sensible
+      # production cadence; lower it explicitly only for an investigation.
+      - VOLATILE_SCREENER_INTERVAL_SECS=${VOLATILE_SCREENER_INTERVAL_SECS:-300}
+      - PERP_SPREAD_SCREENER_ENABLED=${PERP_SPREAD_SCREENER_ENABLED:-false}
+      # Hardcoded because the shared deployment .env historically set this to
+      # false; interpolation would silently defeat the production-safe default.
+      - ARB_LATENCY_DISABLED=true
       # Dedicated schema on the shared Postgres instance. Reuses the shared
       # connection URL (fail-closed, strong password) unless explicitly overridden.
       - DATABASE_URL=${ARBITRAGE_DATABASE_URL:-${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set with a strong password}}
@@ -432,6 +606,10 @@ services:
       # needed; when enabled, use a five-minute cadence by default.
       - STABLECOIN_SCREENER_ENABLED=${STABLECOIN_SCREENER_ENABLED:-false}
       - STABLECOIN_SCREENER_INTERVAL_SECS=${STABLECOIN_SCREENER_INTERVAL_SECS:-300}
+      # Listings/fee metadata changes slowly but used to be re-downloaded and
+      # reparsed alongside every quote sweep. Live tickers remain uncached.
+      - STABLECOIN_METADATA_CACHE_SECS=${STABLECOIN_METADATA_CACHE_SECS:-21600}
+      - STABLECOIN_CATALOG_CACHE_SECS=${STABLECOIN_CATALOG_CACHE_SECS:-300}
       # Venues polled per cycle (blank = all eight). KuCoin and CoinEx publish
       # a per-symbol fee rate that overrides the venue defaults below.
       - STABLECOIN_SCREENER_VENUES=${STABLECOIN_SCREENER_VENUES:-}
@@ -504,7 +682,13 @@ services:
       - dokploy-network
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://127.0.0.1:8090/health"]
-      interval: 15s
+      # Every probe is a `runc exec`: a fork, a container namespace entry and a
+      # short-lived process, charged to this host forever, to re-answer a
+      # question that stops changing once the service is up. `start_interval`
+      # keeps startup detection fast — dependents gate on `service_healthy` —
+      # while the steady-state cadence backs off once the container is healthy.
+      interval: 30s
+      start_interval: 5s
       timeout: 5s
       retries: 20
       start_period: 60s
@@ -535,7 +719,17 @@ services:
   # setting ARB_RECORD_VENUES + ARB_RECORD_SYMBOL; otherwise it records the
   # ARB_RECORD_PROFILE preset's universe.
   recorder:
-    image: ${EPOCHALQUANT_ARBITRAGE_IMAGE:-docker.io/kunhah/epochalquant-arbitrage:latest}
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_RECORDER_CPU_LIMIT:-0.20}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
+    image: docker.io/kunhah/epochalquant-arbitrage:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     profiles: ["recorder"]
     environment:
@@ -569,6 +763,16 @@ services:
   # PostgreSQL
   # -------------------------
   postgres:
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_POSTGRES_CPU_LIMIT:-0.30}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
     image: postgres:16
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
@@ -675,13 +879,42 @@ services:
       - "log_min_duration_statement=500"
       - "-c"
       - "password_encryption=scram-sha-256"
+      # --- CPU, on an instance capped at a third of a core ---
+      # JIT is on by default in PG16 and is a straight loss here. Any plan whose
+      # estimated cost clears jit_above_cost gets its expressions compiled through
+      # LLVM first — hundreds of milliseconds of CPU spent emitting machine code,
+      # charged to this container's quota, to speed up a query that on this data
+      # size would have finished in the time the compile took. It pays off on
+      # long analytical scans over millions of rows; nothing here is that.
+      - "-c"
+      - "jit=off"
+      # Parallel query is the same trade in a different shape. A gather node forks
+      # worker backends that then contend for the SAME quota as the leader, so the
+      # work is not spread across more CPU — it is the same CPU, now also paying
+      # for process startup, tuple queues and the final gather. Sequential plans
+      # are strictly cheaper until this container has real cores to give.
+      - "-c"
+      - "max_parallel_workers_per_gather=0"
+      - "-c"
+      - "max_parallel_maintenance_workers=0"
+      # Three autovacuum workers can be awake at once on a budget that cannot
+      # usefully run two. Vacuuming still keeps up at this write volume; it just
+      # stops competing with the queries it exists to serve.
+      - "-c"
+      - "autovacuum_max_workers=1"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       # TLS material (server cert/key + CA). Gitignored; provisioned on the host.
       - ./pgcerts:/certs:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
+      # Every probe is a `runc exec`: a fork, a container namespace entry and a
+      # short-lived process, charged to this host forever, to re-answer a
+      # question that stops changing once the service is up. `start_interval`
+      # keeps startup detection fast — dependents gate on `service_healthy` —
+      # while the steady-state cadence backs off once the container is healthy.
+      interval: 30s
+      start_interval: 5s
       timeout: 5s
       retries: 10
       start_period: 30s
@@ -695,15 +928,30 @@ services:
   # Telegram Bot
   # -------------------------
   telegram:
-    image: ${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_TELEGRAM_CPU_LIMIT:-0.10}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
+    image: docker.io/kunhah/epochalquant-telegram:20260926-002516-55ba0d0a
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?set_your_telegram_bot_token}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
       - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
       - EPOCHALQUANT_API_URL=http://backend:5000
+      - EPOCHALQUANT_NOTIFICATION_API_URL=http://frontend:5000
       - EPOCHALQUANT_AGENT_URL=http://agent:3000
-      - RUST_LOG=info
+      # Everything defaults to warn; only our own crate logs at info. A bare
+      # `info` also enables every dependency's info stream (hyper, rustls,
+      # sqlx and friends), which is formatting work and write syscalls for
+      # lines nobody reads.
+      - RUST_LOG=${EQ_TELEGRAM_RUST_LOG:-warn,epochalquant_telegram_bot=info}
     depends_on:
       backend:
         condition: service_healthy
@@ -721,6 +969,7 @@ services:
   #   environment:
   #     - DISCORD_TOKEN=${DISCORD_TOKEN:?set_your_discord_bot_token}
   #     - EPOCHALQUANT_API_URL=http://backend:5000
+  #     - EPOCHALQUANT_NOTIFICATION_API_URL=http://frontend:5000
   #     - EPOCHALQUANT_AGENT_URL=http://agent:3000
   #     - CASSANDRA_CONTACT_POINTS=cassandra:9042
   #     - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
@@ -734,6 +983,16 @@ services:
   # Cassandra
   # -------------------------
   cassandra:
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${CASSANDRA_CPU_LIMIT:-0.40}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
     image: cassandra:4.1
     environment:
       - CASSANDRA_CLUSTER_NAME=EpochalQuantCluster
@@ -741,10 +1000,31 @@ services:
       - CASSANDRA_RACK=rack1
       - CASSANDRA_NUM_TOKENS=16
       - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
-      - MAX_HEAP_SIZE=${CASSANDRA_MAX_HEAP_SIZE:-512M}
-      - HEAP_NEWSIZE=${CASSANDRA_HEAP_NEWSIZE:-128M}
+      # A 512M heap on this dataset collected often enough to show up as CPU:
+      # the retained logs include a 792 ms pause. Raising the heap is the
+      # opposite of a resource cap - it buys fewer, cheaper collections. Still
+      # far below the JVM's own default for an 8 GB host (~2 GB), so the page
+      # cache other services depend on is left intact.
+      - MAX_HEAP_SIZE=${CASSANDRA_MAX_HEAP_SIZE:-1G}
+      - HEAP_NEWSIZE=${CASSANDRA_HEAP_NEWSIZE:-256M}
       # Avoid selecting a GC here; Cassandra ships JVM-version-specific GC defaults.
-      - JVM_EXTRA_OPTS=${CASSANDRA_JVM_EXTRA_OPTS:-}
+      # PerfDisableSharedMem stops the JVM mmap-ing /tmp/hsperfdata and writing
+      # counters into it, which is a known source of safepoint pauses on slow or
+      # contended disks. It only disables `jstat`-style external monitoring,
+      # which nothing here uses.
+      #
+      # ActiveProcessorCount is the important one for CPU. `cpus:` above is a CFS
+      # bandwidth quota, and the JVM does not read quotas — `availableProcessors()`
+      # reports the host's core count. Cassandra then sizes nearly everything from
+      # that number: concurrent_reads and concurrent_writes, concurrent_compactors,
+      # memtable flush writers, the Netty event-loop group, and the GC's own worker
+      # threads. On an 8-core host a node capped at 0.4 of a core was therefore
+      # building thread pools for eight, so every read, flush and young collection
+      # fanned out across threads that then had to take turns inside a quota one of
+      # them could have used by itself — the work got no faster and the context
+      # switching, cache traffic and GC thread wake-ups were pure overhead. Telling
+      # the JVM the truth makes those pools match the budget.
+      - JVM_EXTRA_OPTS=${CASSANDRA_JVM_EXTRA_OPTS:--XX:+PerfDisableSharedMem -XX:ActiveProcessorCount=${CASSANDRA_ACTIVE_PROCESSORS:-2}}
     ulimits:
       nofile:
         soft: 100000
@@ -752,8 +1032,15 @@ services:
     volumes:
       - cassandra_data:/var/lib/cassandra
     healthcheck:
+      # Each probe forks cqlsh - a Python interpreter plus a fresh CQL
+      # connection - so at 20s this was the single most frequent recurring CPU
+      # cost on a 2-vCPU host, forever, purely to re-answer a question that
+      # stops changing once the node is up. `start_interval` keeps startup
+      # detection fast (dependents gate on service_healthy) while the
+      # steady-state cadence drops to a third of the probes.
       test: ["CMD-SHELL", "cqlsh localhost 9042 -e 'SELECT now() FROM system.local;'"]
-      interval: 20s
+      interval: 60s
+      start_interval: 10s
       timeout: 20s
       retries: 40
       start_period: 240s
@@ -766,6 +1053,16 @@ services:
   # Valkey
   # -------------------------
   valkey:
+    # Ceiling, not a reservation. Without one, any single service can
+    # consume the whole box and starve the rest - including sshd. Sized
+    # for a small shared VPS; raise per-host via the env var.
+    cpus: ${EQ_VALKEY_CPU_LIMIT:-0.10}
+    # PID 1 here is the application, which reaps only its own children. A
+    # healthcheck exec that outruns its timeout is abandoned by Docker, not
+    # killed, so the orphan exits into the process table and stays there. They
+    # accumulate until the container cannot even be stopped. tini does the
+    # reaping and costs one process.
+    init: true
     image: valkey/valkey:latest
     command:
       - "valkey-server"
@@ -789,7 +1086,17 @@ services:
       - valkey_data:/data
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
-      interval: 10s
+      # Every probe is a `runc exec`: a fork, a container namespace entry and a
+      # short-lived process, charged to this host forever, to re-answer a
+      # question that stops changing once the service is up. `start_interval`
+      # keeps startup detection fast — dependents gate on `service_healthy` —
+      # while the steady-state cadence backs off once the container is healthy.
+      interval: 30s
+      start_interval: 5s
+      # Docker rejects start_interval without start_period ("healthcheck.
+      # start_interval requires healthcheck.start_period to be set") at container
+      # create time; `docker compose config` does not catch it.
+      start_period: 30s
       timeout: 5s
       retries: 5
     networks:

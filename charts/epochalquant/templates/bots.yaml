@@ -25,6 +25,8 @@ spec:
           envFrom:
             - configMapRef: { name: epochalquant-config }
           env:
+            - name: EPOCHALQUANT_NOTIFICATION_API_URL
+              value: "http://frontend:80"
             - name: TELOXIDE_TOKEN
               valueFrom: { secretKeyRef: { name: epochalquant-secrets, key: TELOXIDE_TOKEN } }
           readinessProbe:
@@ -62,6 +64,8 @@ spec:
           envFrom:
             - configMapRef: { name: epochalquant-config }
           env:
+            - name: EPOCHALQUANT_NOTIFICATION_API_URL
+              value: "http://frontend:80"
             - name: DISCORD_TOKEN
               valueFrom: { secretKeyRef: { name: epochalquant-secrets, key: DISCORD_TOKEN } }
           readinessProbe:
