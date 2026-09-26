@@ -1,3 +1,75 @@
+# Shared by `frontend` and `frontend-axiom`: the two sites are one app behind
+# two brands, so they must agree on every backend, secret and store. A map
+# rather than a list so frontend-axiom can merge it and override single keys.
+x-frontend-environment: &frontend-environment
+  APP_ENV: "${FRONTEND_APP_ENV:-production}"
+  EPOCHALQUANT_BACKEND_URL: "http://backend:5000"
+  EPOCHALQUANT_BACKEND_WS_URL: "ws://backend:5000"
+  # gRPC port matches backend's GRPC_PORT=5001. Without this the
+  # frontend's ApiClient falls back to localhost:5001 inside its own
+  # container and every gRPC call (credentials, bots, etc.) fails with
+  # "transport error" surfacing as 500.
+  EPOCHALQUANT_BACKEND_GRPC_URL: "http://backend:5001"
+  EPOCHALQUANT_AGENT_URL: "http://agent:3000"
+  # Arbitrage container — the dashboard's /api/arbitrage/* calls proxy here.
+  EPOCHALQUANT_ARBITRAGE_URL: "${EPOCHALQUANT_ARBITRAGE_URL:-http://arbitrage:8090}"
+  # Gate the arbitrage module off for clients (contractual). Locked by
+  # default; the proxy rejects every /api/arbitrage/* call with 403. Set to
+  # false/0 to re-enable once cleared for clients.
+  ARBITRAGE_MODULE_LOCKED: "${ARBITRAGE_MODULE_LOCKED:-true}"
+  CASSANDRA_CONTACT_POINTS: "${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}"
+  CASSANDRA_KEYSPACE: "${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}"
+  APP_BASE_URL: "${FRONTEND_APP_BASE_URL:-https://epochalquant.trading}"
+  COOKIE_SECURE: "${COOKIE_SECURE:-true}"
+  EMAIL_DELIVERY_PROVIDER: "${EMAIL_DELIVERY_PROVIDER:-resend}"
+  JWT_SECRET: "${JWT_SECRET:-change_me_legacy_only}"
+  JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}"
+  JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET:-}"
+  JWT_PUBLIC_SECRET: "${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}"
+  JWT_ISSUER: "${JWT_ISSUER:-epochalquant}"
+  JWT_AUDIENCE: "${JWT_AUDIENCE:-epochalquant-users}"
+  MASTER_ENCRYPTION_KEY: "${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}"
+  PASSWORD_PEPPER: "${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}"
+  SMTP_HOST: "${SMTP_HOST:-}"
+  SMTP_PORT: "${SMTP_PORT:-587}"
+  SMTP_USERNAME: "${SMTP_USERNAME:-}"
+  SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+  SMTP_USE_STARTTLS: "${SMTP_USE_STARTTLS:-true}"
+  RESEND_API_KEY: "${RESEND_API_KEY:-}"
+  RESEND_FROM_EMAIL: "${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}"
+  ALLOW_EMAIL_DELIVERY_FALLBACK: "${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}"
+  INTERNAL_SYNC_SECRET: "${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}"
+  # Notification worker sends opt-in market intelligence through the same
+  # bot identities users interact with.
+  TELOXIDE_TOKEN: "${TELOXIDE_TOKEN:-}"
+  DISCORD_TOKEN: "${DISCORD_TOKEN:-}"
+  POSTGRES_DATABASE_URL: "${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set with a strong password; the postgres:postgres default is unsafe}"
+  DATABASE_SSLMODE: "${DATABASE_SSLMODE:-}"
+  DATABASE_SSL_ROOT_CERT: "${DATABASE_SSL_ROOT_CERT:-}"
+  PGHOST: "${POSTGRES_HOST:-postgres}"
+  PGPORT: "${POSTGRES_PORT:-5432}"
+  PGDATABASE: "${POSTGRES_DB:-epochalquant}"
+  PGUSER: "${POSTGRES_USER:-postgres}"
+  PGPASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value}"
+  VALKEY_URL: "${FRONTEND_VALKEY_URL:-redis://valkey:6379}"
+  VALKEY_POOL_MAX_SIZE: "${FRONTEND_VALKEY_POOL_MAX_SIZE:-20}"
+  VALKEY_POOL_MIN_IDLE: "${FRONTEND_VALKEY_POOL_MIN_IDLE:-2}"
+  VALKEY_POOL_CONN_TIMEOUT_SECS: "${FRONTEND_VALKEY_POOL_CONN_TIMEOUT_SECS:-5}"
+  VAULT_55521_AUTO_SEED: "${VAULT_55521_AUTO_SEED:-false}"
+  VAULT_73194_EMAIL: "${VAULT_73194_EMAIL:-}"
+  VAULT_73194_PASSWORD: "${VAULT_73194_PASSWORD:-}"
+  VAULT_73194_USERNAME: "${VAULT_73194_USERNAME:-}"
+  VAULT_84217_EMAIL: "${VAULT_84217_EMAIL:-}"
+  VAULT_84217_PASSWORD: "${VAULT_84217_PASSWORD:-}"
+  VAULT_84217_USERNAME: "${VAULT_84217_USERNAME:-}"
+  ALLOWED_ORIGINS: "${FRONTEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud,https://epochalquant.trading,https://www.epochalquant.trading,http://localhost:8080,http://127.0.0.1:8080,http://localhost:5000,http://127.0.0.1:5000,http://72.62.107.127:8080,http://72.62.107.127:5000}"
+  # Everything defaults to warn; only our own crate logs at info. A bare
+  # `info` also turns on every dependency's info stream — sqlx (which logs
+  # the text of every statement it runs), hyper, rustls and tungstenite
+  # behind it. On a server handling every browser request that is
+  # formatting work and write syscalls for lines nobody reads.
+  RUST_LOG: "${FRONTEND_RUST_LOG:-warn,epochalquant_backend=info}"
+
 services:
   # -------------------------
   # Frontend (public)
@@ -43,79 +115,64 @@ services:
     #
     # The services do not have to share a tag: the script stamps one per
     # invocation, so publishing only the frontend leaves the others on theirs.
-    image: docker.io/kunhah/epochalquant-frontend:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-frontend:20260926-114850-dd3d7f31
+    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    environment: *frontend-environment
+    ports:
+      # Host port 5000 -> container port 5000. 8080 belongs to frontend-axiom.
+      - "${FRONTEND_PORT:-5000}:5000"
+    depends_on:
+      backend:
+        condition: service_healthy
+      agent:
+        condition: service_healthy
+      cassandra:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - default
+      - dokploy-network
+    restart: unless-stopped
+
+  # -------------------------
+  # Axiom Finance frontend (public, host port 8080)
+  # -------------------------
+  # The same site under a second brand. Its image is built from the same
+  # EpochalQuant_Frontend source with SITE_BRAND=axiom, which rewrites the
+  # display name and logos at build time (scripts/apply_brand.sh), so any
+  # frontend change ships to both sites. It shares the backend, databases and
+  # accounts with `frontend`; only the name and logos differ.
+  frontend-axiom:
+    cpus: ${AXIOM_FRONTEND_CPU_LIMIT:-0.30}
+    init: true
+    # Literal tag for the same reasons as the frontend image above.
+    # scripts/publish_images.sh builds this image alongside the frontend and
+    # rewrites this tag; `unpublished` means it has not been run since this
+    # service was added, and the deploy will fail to pull until it is.
+    image: docker.io/kunhah/axiomfinance-frontend:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
-      - APP_ENV=${FRONTEND_APP_ENV:-production}
-      - EPOCHALQUANT_BACKEND_URL=http://backend:5000
-      - EPOCHALQUANT_BACKEND_WS_URL=ws://backend:5000
-      # gRPC port matches backend's GRPC_PORT=5001. Without this the
-      # frontend's ApiClient falls back to localhost:5001 inside its own
-      # container and every gRPC call (credentials, bots, etc.) fails with
-      # "transport error" surfacing as 500.
-      - EPOCHALQUANT_BACKEND_GRPC_URL=http://backend:5001
-      - EPOCHALQUANT_AGENT_URL=http://agent:3000
-      # Arbitrage container — the dashboard's /api/arbitrage/* calls proxy here.
-      - EPOCHALQUANT_ARBITRAGE_URL=${EPOCHALQUANT_ARBITRAGE_URL:-http://arbitrage:8090}
-      # Gate the arbitrage module off for clients (contractual). Locked by
-      # default; the proxy rejects every /api/arbitrage/* call with 403. Set to
-      # false/0 to re-enable once cleared for clients.
-      - ARBITRAGE_MODULE_LOCKED=${ARBITRAGE_MODULE_LOCKED:-true}
-      - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
-      - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
-      - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://epochalquant.trading}
-      - COOKIE_SECURE=${COOKIE_SECURE:-true}
-      - EMAIL_DELIVERY_PROVIDER=${EMAIL_DELIVERY_PROVIDER:-resend}
-      - JWT_SECRET=${JWT_SECRET:-change_me_legacy_only}
-      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
-      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
-      - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
-      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
-      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
-      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
-      - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
-      - SMTP_HOST=${SMTP_HOST:-}
-      - SMTP_PORT=${SMTP_PORT:-587}
-      - SMTP_USERNAME=${SMTP_USERNAME:-}
-      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
-      - SMTP_USE_STARTTLS=${SMTP_USE_STARTTLS:-true}
-      - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
-      - ALLOW_EMAIL_DELIVERY_FALLBACK=${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}
-      - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
-      # Notification worker sends opt-in market intelligence through the same
-      # bot identities users interact with.
-      - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:-}
-      - DISCORD_TOKEN=${DISCORD_TOKEN:-}
-      - POSTGRES_DATABASE_URL=${POSTGRES_DATABASE_URL:?POSTGRES_DATABASE_URL must be set with a strong password; the postgres:postgres default is unsafe}
-      - DATABASE_SSLMODE=${DATABASE_SSLMODE:-}
-      - DATABASE_SSL_ROOT_CERT=${DATABASE_SSL_ROOT_CERT:-}
-      - PGHOST=${POSTGRES_HOST:-postgres}
-      - PGPORT=${POSTGRES_PORT:-5432}
-      - PGDATABASE=${POSTGRES_DB:-epochalquant}
-      - PGUSER=${POSTGRES_USER:-postgres}
-      - PGPASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value}
-      - VALKEY_URL=${FRONTEND_VALKEY_URL:-redis://valkey:6379}
-      - VALKEY_POOL_MAX_SIZE=${FRONTEND_VALKEY_POOL_MAX_SIZE:-20}
-      - VALKEY_POOL_MIN_IDLE=${FRONTEND_VALKEY_POOL_MIN_IDLE:-2}
-      - VALKEY_POOL_CONN_TIMEOUT_SECS=${FRONTEND_VALKEY_POOL_CONN_TIMEOUT_SECS:-5}
-      - VAULT_55521_AUTO_SEED=${VAULT_55521_AUTO_SEED:-false}
-      - VAULT_73194_EMAIL=${VAULT_73194_EMAIL:-}
-      - VAULT_73194_PASSWORD=${VAULT_73194_PASSWORD:-}
-      - VAULT_73194_USERNAME=${VAULT_73194_USERNAME:-}
-      - VAULT_84217_EMAIL=${VAULT_84217_EMAIL:-}
-      - VAULT_84217_PASSWORD=${VAULT_84217_PASSWORD:-}
-      - VAULT_84217_USERNAME=${VAULT_84217_USERNAME:-}
-      - ALLOWED_ORIGINS=${FRONTEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud,https://epochalquant.trading,https://www.epochalquant.trading,http://localhost:8080,http://127.0.0.1:8080,http://localhost:5000,http://127.0.0.1:5000,http://72.62.107.127:8080,http://72.62.107.127:5000}
-      # Everything defaults to warn; only our own crate logs at info. A bare
-      # `info` also turns on every dependency's info stream — sqlx (which logs
-      # the text of every statement it runs), hyper, rustls and tungstenite
-      # behind it. On a server handling every browser request that is
-      # formatting work and write syscalls for lines nobody reads.
-      - RUST_LOG=${FRONTEND_RUST_LOG:-warn,epochalquant_backend=info}
+      <<: *frontend-environment
+      # Links in the emails this instance sends (verification, password reset).
+      APP_BASE_URL: "${AXIOM_APP_BASE_URL:-https://axiomfinance.duckdns.org}"
+      # Origins the browser may call from. The WebSocket proxy (live feed)
+      # rejects any origin not listed, so this must name Axiom's own hosts
+      # rather than inherit EpochalQuant's list.
+      ALLOWED_ORIGINS: "${AXIOM_ALLOWED_ORIGINS:-https://axiomfinance.duckdns.org,https://www.axiomfinance.duckdns.org,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080}"
+      RESEND_FROM_EMAIL: "${AXIOM_RESEND_FROM_EMAIL:-Axiom Finance <no-reply@epochalquant.cloud>}"
+      # `frontend` already runs the billing sweeps and notification workers
+      # against this same database; running them here too would double-send
+      # every alert and digest.
+      BACKGROUND_WORKERS_ENABLED: "false"
     ports:
-      # Host port defaults to 8080 and forwards to container port 5000.
-      - "${FRONTEND_PORT:-8080}:5000"
+      # Host port 8080 -> container port 5000 (the server always listens on
+      # 5000 inside the container). A Dokploy domain for this site must target
+      # service `frontend-axiom`, port 5000 -- Traefik talks to the container
+      # directly, never to the host port, so "port 8080" there is a 502.
+      - "${AXIOM_FRONTEND_PORT:-8080}:5000"
     depends_on:
       backend:
         condition: service_healthy
@@ -146,7 +203,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
@@ -305,7 +362,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Forward OI/liquidation capture is research ingestion, not a production
     # dependency. It keeps an all-market WebSocket open, so make it explicit.
@@ -354,7 +411,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Full tick capture is intentionally opt-in. It receives every Binance
     # aggTrade for every configured market, which is material public ingress
@@ -398,7 +455,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Keep the second-venue full-tick stream behind the same explicit research
     # profile as Binance. Its sample interval reduces disk writes, not the
@@ -435,7 +492,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Options snapshots are compact but still continuous external polling.
     # Collect them only during a defined research window.
@@ -471,7 +528,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-agent:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-agent:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       # Everything defaults to warn; only our own crate logs at info. A bare
@@ -547,7 +604,7 @@ services:
     # image from the registry, not compile Rust on the deploy host — and a
     # `build:` present alongside a stale local `:local` tag is precisely how a
     # deploy ends up running old code.
-    image: docker.io/kunhah/epochalquant-arbitrage:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-arbitrage:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     profiles: ["arbitrage"]
     environment:
@@ -729,7 +786,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-arbitrage:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-arbitrage:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     profiles: ["recorder"]
     environment:
@@ -938,7 +995,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-telegram:20260926-002516-55ba0d0a
+    image: docker.io/kunhah/epochalquant-telegram:20260926-114850-dd3d7f31
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?set_your_telegram_bot_token}

@@ -20,3 +20,6 @@
 [submodule "EpochalQuant_Arbitrage"]
 	path = EpochalQuant_Arbitrage
 	url = https://github.com/Kunhah/EpochalQuant_Arbitrage.git
+[submodule "EpochalQuant_Vision"]
+	path = EpochalQuant_Vision
+	url = https://github.com/Kunhah/EpochalQuant_Vision.git

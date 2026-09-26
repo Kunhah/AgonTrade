@@ -118,10 +118,14 @@ Product APIs support two access patterns:
 1. JWT bearer token
    - Full user access without charging shared-wallet credits.
 
-2. API key
-   - Intended for productized external API consumption.
-   - Access can be provided via `x-api-key` or `Authorization: ApiKey ...` semantics depending client implementation around the middleware.
-   - Calls consume credits from a shared product wallet.
+2. API key (`eqapi_live_...`)
+   - Intended for AI agents and scripts. Created by the account owner on the profile page ("Developer API keys") or via `POST /api/products/keys`; listed with `GET /api/products/keys`, revoked with `DELETE /api/products/keys/{key_id}`.
+   - Sent as `x-api-key: <key>` or `Authorization: ApiKey <key>`.
+   - Paid plans only: key creation and every API-key call are refused for `UserTier::Free` with 403 `paid_plan_required` (a downgraded user's keys stop working without being revoked; list/revoke stay open).
+   - Acts as the owner, bounded by the owner's tier limits. No credits are charged (`DEFAULT_CREDITS_PER_CALL = 0`); each call is still logged to `api_product_usage`.
+   - Auth failures return real status codes: 401 (missing/unknown/revoked/expired key), 403 (key lacks the product permission).
+   - A remote MCP server at `<site>/mcp` (Streamable HTTP, stateless, `EpochalQuant_Frontend/backend/src/mcp.rs`) exposes the same routes as tools and forwards each call with the caller's key, so auth and limits are identical. It also accepts the key as `Authorization: Bearer eqapi_live_...`.
+   - Agents onboard by reading `<site>/SKILL.md`, served by the frontend backend from `EpochalQuant_Frontend/backend/agent/SKILL.md`.
 
 ## 5. Service-by-Service Breakdown
 
@@ -413,7 +417,9 @@ These routes are especially important for third-party implementation because the
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/api/products/keys` | Creates a product API key. |
+| `POST` | `/api/products/keys` | Creates a product API key (max 20 active per user). |
+| `GET` | `/api/products/keys` | Lists the caller's active product API keys. |
+| `DELETE` | `/api/products/keys/{key_id}` | Revokes one of the caller's product API keys. |
 | `GET` | `/api/products/credits` | Reads current credit wallet state. |
 | `POST` | `/api/products/credits/purchase` | Purchase/top-up endpoint placeholder; currently disabled for direct top-up. |
 | `POST` | `/api/products/dex/evm/quote` | Product EVM quote API. |

@@ -5,7 +5,10 @@ IMAGE_TAG=${IMAGE_TAG:-}
 ROLLBACK_TAG=${ROLLBACK_TAG:-previous}
 STABLE_TAG=${STABLE_TAG:-stable}
 
-SERVICES=${SERVICES:-frontend,backend,agent,telegram,discord,arbitrage}
+# frontend-axiom is the same EpochalQuant_Frontend source rebranded as Axiom
+# Finance (SITE_BRAND=axiom). It is in the default set on purpose: the two sites
+# must ship together, so a frontend change never reaches only one of them.
+SERVICES=${SERVICES:-frontend,frontend-axiom,backend,agent,telegram,discord,arbitrage}
 
 NO_CACHE=${NO_CACHE:-0}
 VERIFY_FRONTEND=${VERIFY_FRONTEND:-1}
@@ -67,6 +70,9 @@ if [[ -z "$IMAGE_TAG" ]]; then
 fi
 
 frontend_image=${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
+axiom_frontend_image=${AXIOM_FRONTEND_IMAGE:-docker.io/kunhah/axiomfinance-frontend:latest}
+# Public origin the Axiom build bakes into canonical/OG/hreflang URLs.
+AXIOM_SITE_URL=${AXIOM_SITE_URL:-https://axiomfinance.duckdns.org}
 backend_image=${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
 agent_image=${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
 telegram_image=${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
@@ -262,7 +268,7 @@ smoke_test_for_service() {
   local service="$1"
   local versioned="$2"
   case "$service" in
-    frontend) smoke_test_image "$versioned" "/usr/local/bin/backend" ;;
+    frontend|frontend-axiom) smoke_test_image "$versioned" "/usr/local/bin/backend" ;;
     # The backend image also ships the four research collectors as separate
     # compose services. They are what a strategy test's dataset depends on, and
     # a missing/corrupt collector binary otherwise surfaces only as a container
@@ -297,11 +303,15 @@ do_build_image() {
   [[ "$cache_mode" == "no-cache" ]] && extra_args+=(--no-cache)
   # Per-route WASM code-splitting is a frontend-only build arg; only pass it there so the
   # other services' Dockerfiles don't warn about an unconsumed build-arg.
-  [[ "$service" == "frontend" ]] && extra_args+=(--build-arg "WASM_SPLIT=$WASM_SPLIT")
+  [[ "$service" == frontend* ]] && extra_args+=(--build-arg "WASM_SPLIT=$WASM_SPLIT")
   # The frontend backend embeds the root-level marketing articles with include_str!.
   # Keep them outside its primary context while explicitly making them available to
   # BuildKit as a named context.
-  [[ "$service" == "frontend" ]] && extra_args+=(--build-context "marketing=$ROOT_DIR/marketing")
+  [[ "$service" == frontend* ]] && extra_args+=(--build-context "marketing=$ROOT_DIR/marketing")
+  [[ "$service" == "frontend-axiom" ]] && extra_args+=(
+    --build-arg "SITE_BRAND=axiom"
+    --build-arg "EPOCHALQUANT_SITE_URL=$AXIOM_SITE_URL"
+  )
 
   if [[ "$USE_BUILDX" == "1" ]] || \
      ([[ "$USE_BUILDX" == "auto" ]] && docker buildx version >/dev/null 2>&1); then
@@ -377,7 +387,7 @@ build_and_push() {
   # the very variable that selected the risky path, so it was disabled exactly when needed.
   # A build mode must never choose which correctness checks apply. WASM_SPLIT is passed only
   # as an *expectation* to assert against, never as a reason to skip.
-  if [[ "$service" == "frontend" ]]; then
+  if [[ "$service" == frontend* ]]; then
     local expect_mode="wasmpack"
     [[ "$WASM_SPLIT" == "1" ]] && expect_mode="dx"
     verify_frontend_asset_graph "$versioned" "$expect_mode" \
@@ -385,7 +395,7 @@ build_and_push() {
   fi
 
   # ✅ Keep your frontend safety checks intact
-  if [[ "$service" == "frontend" && "$VERIFY_FRONTEND" == "1" ]]; then
+  if [[ "$service" == frontend* && "$VERIFY_FRONTEND" == "1" ]]; then
     docker run --rm --entrypoint /bin/sh "$versioned" -lc \
       "grep -R 'Confirm password' /web-dist/en-us/register/index.html >/dev/null" \
       || die "frontend validation failed"
@@ -393,6 +403,14 @@ build_and_push() {
     docker run --rm --entrypoint /bin/sh "$versioned" -lc \
       "! grep -R 'Register &#38; Credit Affiliate' /web-dist/en-us/register/index.html >/dev/null" \
       || die "old UI detected"
+
+    # The rebrand is a text rewrite at build time; prove it actually happened
+    # before this image can be served as a different company's site.
+    if [[ "$service" == "frontend-axiom" ]]; then
+      docker run --rm --entrypoint /bin/sh "$versioned" -lc \
+        "grep -q 'Axiom Finance' /web-dist/en-us/index.html && ! grep -qw 'EpochalQuant' /web-dist/en-us/index.html" \
+        || die "Axiom build still shows the EpochalQuant name; refusing to publish $versioned"
+    fi
 
     # Build-shape assertion: the image must actually be the shape we asked for.
     #
@@ -441,7 +459,7 @@ build_and_push() {
       || die "smoke test failed after no-cache rebuild; the Dockerfile or source is producing a broken binary. Refusing to publish $versioned."
     # The rebuild produced a different image, so re-verify its asset graph. Skipping this
     # would let the retry path publish exactly the kind of bundle the gate exists to stop.
-    if [[ "$service" == "frontend" ]]; then
+    if [[ "$service" == frontend* ]]; then
       local retry_expect_mode="wasmpack"
       [[ "$WASM_SPLIT" == "1" ]] && retry_expect_mode="dx"
       verify_frontend_asset_graph "$versioned" "$retry_expect_mode" \
@@ -479,6 +497,7 @@ dispatch_service() {
   local service="$1"
   case "$service" in
     frontend) build_and_push "frontend" "$frontend_image" "$ROOT_DIR/EpochalQuant_Frontend" ;;
+    frontend-axiom) build_and_push "frontend-axiom" "$axiom_frontend_image" "$ROOT_DIR/EpochalQuant_Frontend" ;;
     backend)  build_and_push "backend"  "$backend_image"  "$ROOT_DIR/EpochalQuant_Bot" ;;
     agent)    build_and_push "agent"    "$agent_image"    "$ROOT_DIR/EpochalQuant_Agent" ;;
     telegram) build_and_push "telegram" "$telegram_image" "$ROOT_DIR/EpochalQuant_Telegram" ;;
