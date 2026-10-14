@@ -1,0 +1,16 @@
+flowchart TD
+P["Perfil → Chaves de API pessoais"] --> PL{"Plano pago?"}
+PL -- não --> UP["Link para upgrade<br/>(lista e revogar continuam)"]
+PL -- sim --> CR["Dá um nome → cria chave eqapi_live_…<br/>mostrada uma única vez"]
+CR --> PR["Prompt pronto apontando o agente<br/>para /SKILL.md"]
+PR --> HOW{"Como o agente conecta"}
+HOW -- "REST" --> REST["/api/products/* com a chave"]
+HOW -- "MCP" --> MCP["POST /mcp com a chave<br/>(rotas viram ferramentas)"]
+REST & MCP --> LIM["Mesmos limites de plano<br/>e registro de uso do site"]
+CR --> LIST["Lista: criada em, último uso"] --> REV["Revogar"]
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+class P,PL,LIST,REV auth
+class UP,CR,PR,LIM paid
+class HOW,REST,MCP ext

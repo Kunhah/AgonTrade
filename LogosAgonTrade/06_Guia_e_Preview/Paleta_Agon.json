@@ -1,0 +1,15 @@
+{
+  "marca": "Agon",
+  "origem": "Extraído do símbolo e lettering da imagem final aprovada pelo usuário",
+  "cores": {
+    "navy_fundo": "#070D1C",
+    "navy_tipografia_clara": "#070D1C",
+    "azul_agon": "#002B86",
+    "azul_agon_alternativo": "#073997",
+    "ciano_destaque": "#00B2FC",
+    "branco": "#FFFFFF",
+    "preto": "#000000",
+    "off_white": "#F3F6FC"
+  },
+  "observacao": "SVGs utilizam contornos vetoriais reconstruídos por rastreio da imagem de referência. Gradientes e bordas foram recriados, preservando a geometria original. Para prova exata pixel a pixel, usar imagem original."
+}

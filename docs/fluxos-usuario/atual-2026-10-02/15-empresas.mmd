@@ -1,0 +1,22 @@
+flowchart TD
+B["/business"] --> BR["/business/request:<br/>organização, contato, escopo,<br/>implantação, escala"] --> SALES["Vendas responde em até 1 dia útil"] --> ENT["Conta Enterprise"]
+ENT --> ORG["Dashboard → Operações → Organização"]
+ORG --> O1["Membros e papéis (RBAC)"]
+ORG --> O2["SSO SAML"]
+ORG --> O3["White-label: nome, logo, cores"]
+ORG --> O4["Mesas de trading e limites de risco por mesa"]
+ORG --> O5["Webhooks e chaves de API da org"]
+ORG --> O6["Limites, retenção, SLA, governança"]
+ORG --> O7["Auditoria e pesquisa da org"]
+O2 --> LOGIN["Membros entram pelo botão SSO no /login"]
+ENT --> F["/funds (nível 5+)"]
+F --> F1["Criar fundo"]
+F1 --> F2["Contas gerenciadas de clientes"]
+F2 --> F3{"Cliente deu consentimento<br/>só para operar?"}
+F3 -- não --> F4["Conta não pode ser ativada"]
+F3 -- sim --> F5["Implantar estratégia validada<br/>(padrão: simulação)"]
+F5 --> F6["Performance agregada"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+class B,BR pub
+class SALES,ENT,ORG,O1,O2,O3,O4,O5,O6,O7,LOGIN,F,F1,F2,F3,F4,F5,F6 adm

@@ -1,0 +1,29 @@
+flowchart TD
+subgraph PM["Arb. de predição (Polymarket)"]
+  P0["Existe edge? Veredito: sem edge · marginal ·<br/>edge presente · sem dados (janela em horas)"]
+  P0 --> P1["Métricas: episódios executáveis, mercados vistos,<br/>edge no topo vs. em profundidade, tamanho<br/>executável, persistência, lucro teórico"]
+  P2["Configuração não custodial: sua carteira de<br/>depósito 0x… → Delegar / Atualizar / Revogar<br/>status: ativo · delegado · não configurado"]
+  P3["Bots de predição: Ativar / Pausar / Excluir"]
+  P4["Criar bot de predição: nome · paper ou real ·<br/>margem líquida mín. · taxa do vencedor ·<br/>reserva de gas · nocional máx. · liquidez mín. ·<br/>mercados: YES+NO binário, cesta neg-risk,<br/>lado de venda → Criar bot"]
+  P4 --> P3
+  P5["Oportunidades ao vivo (por bot ou todos):<br/>custo por set, sets, nocional, lucro estimado"]
+end
+subgraph LT["Latência"]
+  L1["Corretoras (REST) e RPCs de blockchain:<br/>última, p50, p95, mín, máx, disponível, bloco"]
+  L1 --> L2["Roteamento ao vivo ou consultivo · mais rápido<br/>de N · alternativas · Atualizar agora"]
+end
+subgraph BT["Backtest"]
+  B1["Reproduz livros de ofertas gravados (hoje pelo<br/>terminal do serviço; tela no painel chega em breve)"]
+end
+subgraph SW["Auto-sweep (por conta)"]
+  W1["Escolhe a conta"] --> W2["Configurações: ativar · stablecoin de destino ·<br/>limite (USD) · nocional mínimo · ativos excluídos ·<br/>margem de breakeven · reservas · preços mínimos ·<br/>taxa taker · intervalo · idade mínima · estilo<br/>mercado ou maker · validade maker → Salvar"]
+  W1 --> W3["Conversão manual: ativo de origem · quantidade ·<br/>para → Converter (ou 'Converter mesmo assim'<br/>se abaixo do breakeven)"]
+  W1 --> W4["Histórico de conversões: quando, rota,<br/>solicitado, executado, origem"]
+end
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class P0,P1,P2,P3,P4,P5,L1,L2,B1,W1,W2,W3,W4 paid

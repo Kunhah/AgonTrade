@@ -1,0 +1,26 @@
+flowchart TD
+L["/login"] --> M{"Método"}
+M -- "usuário + senha" --> CR["Credenciais"]
+M -- "SSO da organização" --> SSO["Informa ID da org<br/>→ login SAML no IdP"] --> DASH
+M -- "Google / X / Discord" --> OA["OAuth"] --> DASH
+M -- "Esqueci a senha" --> RP["/reset-password"]
+RP --> RP1["Informa e-mail"] --> RP2["Recebe link"] --> RP3["Define nova senha"] --> L
+CR --> E{"Pede código por e-mail?"}
+E -- "admin, 2FA por e-mail ligado,<br/>ou IP e dispositivo novos" --> EC["Digita código de 6 dígitos<br/>enviado por e-mail"]
+E -- não --> T
+EC --> T{"TOTP ativado?"}
+T -- sim --> TC["Digita código do app autenticador"] --> CK
+T -- não --> CK{"Veio com plano pago<br/>na URL?"}
+CK -- sim --> PAY["Cria checkout<br/>(ver seção 05)"]
+CK -- não --> AD{"É admin?"}
+AD -- sim --> ADM["Painel admin"]
+AD -- não --> DASH["/{lang}/dashboard"]
+DASH --> OUT["Sair (menu da conta)<br/>→ volta para a home"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+class L,M,CR,RP,RP1,RP2,RP3,E,EC,T,TC,CK,OA pub
+class DASH,OUT auth
+class PAY paid
+class SSO,AD,ADM adm

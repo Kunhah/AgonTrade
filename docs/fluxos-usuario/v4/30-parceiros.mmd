@@ -1,0 +1,24 @@
+flowchart TD
+subgraph AF["Afiliado"]
+A1["/affiliate"] --> A2["Ranking público de afiliados"]
+A1 --> A3["Registrar como afiliado"] --> A4["Link com ?ref="]
+A4 --> A5["Indicado se cadastra e paga"] --> A6["Comissão em níveis"]
+A6 --> A7["Ganhos: árvore de indicados, análises,<br/>saldo, histórico, saque"]
+end
+subgraph RS["Revenda"]
+R1["/reseller"] --> R2["Registrar como revendedor"]
+R2 --> R3["Gera link de revenda"]
+R2 --> R4["Comprar licenças com desconto:<br/>cotação → checkout"]
+R3 --> R5["Cliente compra pelo link"]
+R5 --> R6["Vendas registradas"]
+R6 --> R7["Ganhos: análises, saldo, histórico, saque"]
+end
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class A1,A2 pub
+class A3,A4,A7,R1,R2,R3,R6,R7 auth
+class A5,A6,R4,R5 paid

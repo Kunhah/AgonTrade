@@ -1,0 +1,30 @@
+flowchart TD
+SC["Aba Scanners"] --> T1["Desvio de stablecoin"]
+SC --> T2["Rotas voláteis"]
+SC --> T3["Convergência de perps"]
+SC --> T4["P2P"]
+SC --> T5["Funding"]
+SC --> T6["Triangular"]
+SC --> T7["DEX ↔ CEX"]
+T1 --> T1F["Filtros: dias mínimos de histórico · amplitude<br/>diária mínima (bps) · máximo de dias com peg rompido ·<br/>suportes mínimos · buscar par/corretora"]
+T1F --> T1R["Pares qualificados: corretoras, desconto atual,<br/>amplitude média, líquido após custo, suportes, alertas<br/>+ prévia de rejeitados"]
+T1R --> T1U["'Usar estratégia de desvio de stablecoin em paper'<br/>→ formulário do bot preenchido"]
+T2 --> T2F["Filtro: edge líquido mínimo (bps)"] --> T2R["Rotas: comprar na X → vender na Y,<br/>líquido de bruto, taxas, profundidade no topo"]
+T2R --> T2U["'Usar rota em paper' → formulário preenchido"]
+T3 --> T3R["Long na mais barata, short na mais cara:<br/>gap bruto, parte que converge, baseline,<br/>taxas, funding, profundidade (só sinal)"]
+T4 --> T4F["Moeda fiduciária · ticket (USDT) ·<br/>método de pagamento · só anúncios abertos<br/>a contas novas"]
+T4F --> T4R["Rotas: aceitar os dois anúncios ou aceitar<br/>e publicar o seu · bruto, custos, líquido,<br/>por ticket · rejeitadas · envio ao exterior via USDT ·<br/>anúncios por corretora · histórico 24h"]
+T4R --> T4P["Testar rotas P2P em paper: nome · líquido mínimo ·<br/>janela de pagamento · tempo de transferência ·<br/>operações simultâneas · tipos de rota<br/>→ 'Criar e iniciar bot em paper'"]
+T4P --> T4B["Bots P2P: Iniciar/Pausar · Zerar · Excluir ·<br/>resultados: encerradas, em andamento, ganhas/perdidas,<br/>P&L, anunciado vs. realizado"]
+T5 --> T5F["Tipo: perp/perp, spot/perp ou ambos ·<br/>corretoras em que você opera ·<br/>incluir rotas não verificadas"]
+T5F --> T5R["Rotas: long, short, carry/dia, custos, equilíbrio,<br/>líquido 24h/7d/30d, real 7d · maior e menor<br/>funding agora (só sinal)"]
+T6 --> T6R["Ciclos USDT → ALT → BTC → USDT por corretora:<br/>bruto, taxas, líquido, cabe no tamanho, por que não<br/>(só sinal)"]
+T7 --> T7R["Mesmo token on-chain (7 redes EVM e Solana)<br/>vs. corretora: direção, preços, gas, líquido $,<br/>roteado por (só sinal)"]
+SC --> REQ["Testes em paper solicitados:<br/>'par · corretora → carregar' num grid de 1 corretora"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class SC,T1,T2,T3,T4,T5,T6,T7,T1F,T1R,T1U,T2F,T2R,T2U,T3R,T4F,T4R,T4P,T4B,T5F,T5R,T6R,T7R,REQ paid

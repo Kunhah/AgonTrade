@@ -1,0 +1,23 @@
+flowchart LR
+subgraph SOL["Solana"]
+  S1["Contadores públicos do tesouro"] --> S2["Cola chave pública da carteira"]
+  S2 --> S3["Estado do vault e configuração de risco"]
+  S3 --> S4{"Ação"}
+  S4 --> S5["Inicializar vault"]
+  S4 --> S6["Depositar"]
+  S4 --> S7["Sacar"]
+  S4 --> S8["Atualizar risco"]
+  S5 & S6 & S7 & S8 --> S9["Assina no Phantom / Backpack / Solflare"]
+end
+subgraph EVM["EVM"]
+  E1["Conecta MetaMask, Rabby,<br/>Coinbase Wallet ou Brave"] --> E2["Escolhe rede e tokens"]
+  E2 --> E3["Cotação: rota + taxa"]
+  E3 --> E4{"Allowance suficiente?"}
+  E4 -- não --> E5["Assina aprovação"] --> E6
+  E4 -- sim --> E6["Assina swap"]
+  E6 --> E7["Status e histórico de swaps"]
+end
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+class S1,S2,S3,S4,S5,S6,S7,S8,E1,E2,E3,E4,E7 paid
+class S9,E5,E6 ext

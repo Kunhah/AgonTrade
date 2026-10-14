@@ -1,0 +1,38 @@
+flowchart TD
+NB["+ Novo bot (barra do bot em foco,<br/>aba Bots ou estado vazio)"] --> PRE{"Ponto de partida"}
+PRE -- "Preset de estratégia" --> P1["Equilibrado · Seletivo · Alto volume ·<br/>Com margem · Baixa latência · Maker de stablecoin ·<br/>Conservador · Triangular · Carry de funding"]
+PRE -- "Pacote pronto" --> P2["Universo de altcoins (120 pares) ·<br/>Presets de stablecoin · Reajuste de grid ·<br/>Braços A/B de retenção"]
+PRE -- "Candidato de um scanner" --> P3["'Usar em paper' (seção de scanners)"]
+PRE -- "Do zero" --> NAME
+P2 --> RUNNOW["'▶ rodar agora': cria e inicia em paper<br/>ou 'somar ao formulário'"]
+P1 & P2 & P3 --> NAME["Nome e descrição"]
+NAME --> MODE{"Modo de operação"}
+MODE -- "Paper trading (padrão)" --> PAIRS
+MODE -- "Operação real" --> LIVEQ{"Plano permite real<br/>e risco aceito no dashboard?"}
+LIVEQ -- não --> LIVEERR["Recusado: fazer upgrade ou<br/>aceitar o aviso de risco"]
+LIVEQ -- sim --> PAIRS
+PAIRS["Pares (ex.: BTC/USDT) + Adicionar par<br/>cada par: edge mínimo · idade máx. da cotação ·<br/>nocional por operação · slippage<br/>(Padrões para novos pares ▾)"]
+PAIRS --> NOT{"Nocional acima do teto do plano?"}
+NOT -- sim --> NOTERR["Recusado: reduzir o tamanho ou upgrade"]
+NOT -- não --> ACC["Contas de corretora (escolha 2 ou mais)<br/>cada uma: taxa taker · taxa maker ·<br/>intervalo de consulta · latência simulada (paper)<br/>· pares ativos nesta corretora"]
+ACC --> EX{"Execução"}
+EX -- Taker --> RISK
+EX -- Maker --> MK["Validade da ordem · melhoria de preço ·<br/>limite de reprecificação · carência · margem"] --> RISK
+EX -- Triangular --> TRI["Corretora única · moeda base (ex.: USDT) ·<br/>três pernas comprar/vender"] --> RISK
+EX -- "Cash & carry" --> CC["Long spot numa corretora,<br/>short no perpétuo em outra"] --> RISK
+RISK["Limites de risco: kill switch · perda diária ·<br/>rebaixamento do dia · exposição bruta, por par e<br/>por corretora · perdas seguidas"]
+RISK --> HOLD["Risco e retenções: reter em venda falha ·<br/>revender no breakeven · evitar execuções parciais ·<br/>exigir breakeven · permitir perps (avançado) ·<br/>alocação adaptativa por rota · stop da retenção ·<br/>tempo máximo retido · alvo que decai · stop por<br/>volatilidade · compensação reversa · saída maker ·<br/>venda em parcelas · comprar agora/vender depois ·<br/>desconto/repeg de stablecoin"]
+HOLD --> GRID["Grid de stablecoin (opcional): níveis de suporte ·<br/>múltiplo da parede do livro · parede mínima ·<br/>validade da ordem · limite de spread · consenso"]
+GRID --> VAL{"Validação"}
+VAL -- "sem nome, sem par, triangular incompleto,<br/>menos de 2 contas" --> NAME
+VAL -- ok --> CAPB{"Limite de bots do plano?"}
+CAPB -- estourou --> UPB["Upgrade"]
+CAPB -- ok --> SAVED["Salvo → bot aparece na barra em foco<br/>(parado, pronto para Iniciar)"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class NB,PRE,P1,P2,P3,RUNNOW,NAME,MODE,PAIRS,ACC,EX,MK,TRI,CC,RISK,HOLD,GRID,VAL,SAVED paid
+class LIVEQ,LIVEERR,NOT,NOTERR,CAPB,UPB paid

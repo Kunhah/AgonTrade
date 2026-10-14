@@ -1,0 +1,19 @@
+flowchart TD
+ST["Dashboard → Corretoras"] --> TY{"Tipo de corretora"}
+TY -- "CEX: Binance, Bybit, OKX,<br/>KuCoin, Bitget, MEXC, Kraken, BloFin" --> DL["Botão Conectar abre a página<br/>de criação de API na exchange<br/>+ checklist de permissões e IP"]
+DL --> PASTE["Cola API key, secret<br/>(e passphrase em OKX / Coinbase)"]
+TY -- "Coinbase" --> CB["OAuth Coinbase"] --> SAVE
+TY -- "Hyperliquid" --> HL["Conecta carteira e<br/>autoriza agent wallet"] --> SAVE
+TY -- "On-chain: PancakeSwap,<br/>SushiSwap, GMX V2" --> W["Informa carteira e rede"] --> APR["Aprova allowance no contrato<br/>(link para o contrato no explorer)"] --> SAVE
+PASTE --> SAVE["Chave salva criptografada"]
+SAVE --> LIST["Lista de chaves"]
+LIST --> ED["Editar: revela e rotaciona<br/>(mesmo ID, bots continuam ligados)"]
+LIST --> RV["Revogar"]
+SAVE --> LIM{"Limite de corretoras<br/>do plano"}
+LIM -- "atingido" --> UP["Convite para upgrade"]
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+class ST,TY,PASTE,SAVE,LIST,ED,RV,W auth
+class DL,CB,HL,APR ext
+class LIM,UP paid

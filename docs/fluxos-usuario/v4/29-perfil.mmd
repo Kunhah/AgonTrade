@@ -1,0 +1,25 @@
+flowchart TD
+P["Perfil"] --> LG{"Logado?"}
+LG -- não --> LGN["'Entre para ver seu perfil' → login"]
+LG -- sim --> S1["Dados: usuário, e-mail,<br/>status do e-mail, plano, 2FA"]
+S1 --> S2["Métodos de login: senha, Google, X, Discord,<br/>carteiras → vincular / desvincular"]
+S2 --> S3["Segurança: Ativar 2FA → QR code e chave<br/>→ digita código → Verificar (ou desativar)"]
+S3 --> S4["Notificações: canal (e-mail, Telegram chat ID,<br/>Discord webhook) → limites de ganho e perda de PnL,<br/>aviso de drawdown, relatório agendado,<br/>boletim de mercado grátis → Salvar → Enviar teste"]
+S4 --> S5["Alertas de preço: símbolo, acima ou abaixo,<br/>preço, nota → Adicionar · lista → Remover"]
+S5 --> S6["Uso do plano: quanto resta de cada limite"]
+S6 --> S7["Plano e cobrança: resumo → abrir portal<br/>· anual parcelado: status, cancelar, retomar"]
+S7 --> S8["Upgrade: escolhe plano → mensal, anual,<br/>anual à vista ou cripto → checkout"]
+S8 --> S9["Conexões: carteira e exchanges (seção 07)"]
+S9 --> S10["Chaves de API pessoais: nome → Criar<br/>(mostrada uma vez) → copiar prompt do agente<br/>· lista → Revogar"]
+S10 --> S11["Seus dados: exportar · excluir conta (confirma)"]
+S11 --> S12["Afiliado: criar meu link"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class P,LG,S1,S3,S4,S5,S6,S11,S12 auth
+class LGN pub
+class S7,S8,S10 paid
+class S2,S9 novo

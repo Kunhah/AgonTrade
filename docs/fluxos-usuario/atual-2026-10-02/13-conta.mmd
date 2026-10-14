@@ -1,0 +1,20 @@
+flowchart TD
+P["/profile"] --> ID["Dados: usuário, e-mail,<br/>status do e-mail, plano"]
+P --> SEC["Segurança"]
+SEC --> TOTP["Ativar 2FA: QR code →<br/>confirmar código"]
+P --> NOT["Notificações"]
+NOT --> N1["Canais: e-mail, Telegram, Discord"]
+NOT --> N2["Limites de ganho / perda de PnL<br/>e alerta de drawdown"]
+NOT --> N3["Relatório periódico de performance<br/>e boletim de mercado grátis"]
+NOT --> N4["Alertas de preço:<br/>símbolo, acima/abaixo, preço"]
+NOT --> N5["Enviar notificação de teste"]
+P --> USE["Uso do plano: quanto falta de cada limite"]
+P --> BILL["Cobrança: portal, anual parcelado,<br/>upgrade (cartão, anual, cripto)"]
+P --> KEYS["Chaves de corretoras"]
+P --> DEV["Chaves de API pessoais<br/>(agentes de IA)"]
+P --> DATA["Exportar meus dados · Excluir conta"]
+P --> AFF["Atalho: criar link de afiliado"]
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+class P,ID,SEC,TOTP,NOT,N1,N2,N3,N4,N5,USE,KEYS,DATA,AFF auth
+class BILL,DEV paid

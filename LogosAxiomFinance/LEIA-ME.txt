@@ -1,0 +1,32 @@
+AXIOM FINANCE — PACOTE DE IDENTIDADE VISUAL
+===========================================
+Base: última logomarca arredondada aprovada, com espaçamento compacto e símbolo geométrico A.
+
+TODAS AS LOGOMARCAS PNG DESTE PACOTE TÊM FUNDO VERDADEIRAMENTE TRANSPARENTE (CANAL ALFA).
+
+01_Logotipos:
+  01 - símbolo azul + letras brancas (preferencial no site de fundo preto)
+  02 - símbolo azul + letras pretas (para páginas claras)
+  03 - toda branca (site e interface escura)
+  04 - toda preta (papel timbrado, documentos claros)
+  05 - azul original do modelo aprovado
+  06 - símbolo verde/ciano + letras brancas (site com detalhes verdes)
+  07 - símbolo verde/ciano + letras pretas (background branco)
+  08 - símbolo azul/verde + letras brancas (versão digital)
+  09 - símbolo branco + letras navy (alternativa para aplicações claras; conferir legibilidade)
+  10 - toda navy (institucional)
+
+02_Simbolo:
+  versões colorida, branca, preta, navy e verde em 512 e 1024px.
+  apropriadas para avatar, favicon e ícone de aplicativo (com fundo a definir pelo site).
+
+03_Aplicacoes:
+  favicon.ico e PNGs já redimensionados para cabeçalhos de sites (600 e 1200 px).
+
+NOTAS IMPORTANTES:
+- Arquivos raster PNG. Não são arquivos SVG vetoriais.
+- A logo foi derivada diretamente da versão arredondada disponível nos arquivos fornecidos.
+- Versões brancas ficam invisíveis em visualizadores com fundo branco: use sobre preto/navy.
+- Versões pretas ficam invisíveis em fundo preto: use sobre branco.
+- Arquivos de demonstração do site gerados por IA anteriormente eram mockups; números, parcerias e promessas neles não devem ser tratados como dados reais.
+- Avaliação jurídica de anterioridade e disponibilidade da marca deve ser feita antes do registro.

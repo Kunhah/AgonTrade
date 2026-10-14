@@ -1,0 +1,17 @@
+flowchart TD
+NAV["Menu (logado)"] --> MK["/markets<br/>mesmo painel da aba Markets"]
+NAV --> SC["/scanner"]
+NAV --> OP["/options"]
+NAV --> AU["/automation"]
+NAV --> AN["/analytics"]
+NAV --> AG["/agent (chat IA)"]
+SC --> SC1["Escolhe regras: métrica, período,<br/>condição, valor, timeframe"] --> SC2["Mercados que batem<br/>+ padrões de gráfico concluídos"]
+SC2 --> SC3{"Limite de mercados<br/>por varredura"}
+OP --> OP1["Escolhe venue e subjacente"] --> OP2["Cadeia de opções, VRP, intenção, risco"]
+OP2 --> OP3["Ordem simples ou multi-perna"] --> OP4["Posições: hedge, rolar, fechar"]
+AN --> AN1["Performance da conta, PnL por bot,<br/>histórico de trades"]
+AG --> AG1["Pergunta livre ou sugestões:<br/>configurar bot, backtest vs real, sizing"]
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+class NAV,MK,SC,OP,AU,AN,AG,SC1,SC2,OP1,OP2,OP3,OP4,AN1,AG1 auth
+class SC3 paid

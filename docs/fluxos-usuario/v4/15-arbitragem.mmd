@@ -1,0 +1,24 @@
+flowchart TD
+M["Menu superior → Arbitragem"] --> HERO["Mesa de Arbitragem:<br/>estratégias delta-neutras, sem apostar na direção"]
+HERO --> PLAN["Faixa do plano: bots, ativos,<br/>contas, nocional máximo e<br/>'operação real disponível' ou 'só paper'"]
+HERO --> NAV["Navegação em 4 grupos"]
+NAV --> G1["Monitorar: Visão geral · Feed ao vivo · Histórico"]
+NAV --> G2["Construir: Bots · Backtest"]
+NAV --> G3["Mercados: Scanners · Arb. de predição"]
+NAV --> G4["Configuração: Contas · Latência · Auto-sweep"]
+HERO --> FB["Barra do bot em foco (em toda aba de bot):<br/>escolher bot · status · paper/real · nº de pares<br/>· Iniciar/Pausar · Editar · + Novo bot"]
+FB --> ST{"Situação da conta"}
+ST -- "sem conta de corretora" --> TOACC["Abre a aba Contas<br/>(seção seguinte)"]
+ST -- "conta, mas sem bot" --> TONEW["Abre o formulário Novo bot"]
+ST -- "já tem bot" --> OV["Visão geral"]
+OV --> STEPS["Primeiros passos: 1 conectar conta ·<br/>2 criar bot em paper · 3 rodar amostra ·<br/>4 revisar resultados (✓ quando feito)"]
+OV --> HEALTH["Saúde: serviço online/offline · feed ao vivo<br/>ou atrasado · bots rodando · contas ·<br/>atualidade das cotações · tentativas em 30 s ·<br/>taxa de execução limpa · edge realizado médio"]
+OV --> HOW["Como as estratégias funcionam: spot entre<br/>corretoras · rebate de maker · protegido por<br/>risco · paper primeiro"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class HERO,NAV,G1,G2,G3,G4,FB,ST,OV,STEPS,HEALTH,HOW,PLAN paid
+class M,TOACC,TONEW novo

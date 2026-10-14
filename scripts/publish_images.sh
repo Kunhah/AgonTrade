@@ -5,10 +5,26 @@ IMAGE_TAG=${IMAGE_TAG:-}
 ROLLBACK_TAG=${ROLLBACK_TAG:-previous}
 STABLE_TAG=${STABLE_TAG:-stable}
 
-# frontend-axiom is the same EpochalQuant_Frontend source rebranded as Axiom
-# Finance (SITE_BRAND=axiom). It is in the default set on purpose: the two sites
-# must ship together, so a frontend change never reaches only one of them.
-SERVICES=${SERVICES:-frontend,frontend-axiom,backend,agent,telegram,discord,arbitrage}
+# frontend-agon is the EpochalQuant_Frontend source branded as Agon Trade, the
+# brand being launched (2026-10) and the only site in the default set.
+# `frontend` (the EpochalQuant brand) is parked: add it to SERVICES explicitly
+# and deploy with COMPOSE_PROFILES=epochalquant to bring that site back.
+# discord is not in the default set: its service is commented out in the
+# Dokploy compose, so building it only cost ~2 minutes for an unused image.
+SERVICES=${SERVICES:-frontend-agon,backend,agent,telegram,arbitrage}
+# Release codegen units for the Rust services other than the frontend (whose
+# wasm size depends on 1). Unset = the Dockerfiles' default of 16; set 1 for
+# the fully serial, max-optimization build at roughly 2-3x the compile time.
+CODEGEN_UNITS=${CODEGEN_UNITS:-}
+# Skip a service whose source is unchanged since an image was last published
+# from it (see source_fingerprint). 1 = always rebuild every selected service.
+FORCE_REBUILD=${FORCE_REBUILD:-0}
+# 1 = `--pull`: re-resolve floating base tags (rust:1.88-slim, ...) on Docker
+# Hub every build. Off by default: each republish of a base tag invalidates
+# every layer above it, so a code-only release silently became a from-scratch
+# rebuild of apt, rustup and every crate. Turn on deliberately to pick up base
+# image security updates.
+PULL_BASE=${PULL_BASE:-0}
 
 NO_CACHE=${NO_CACHE:-0}
 VERIFY_FRONTEND=${VERIFY_FRONTEND:-1}
@@ -70,9 +86,10 @@ if [[ -z "$IMAGE_TAG" ]]; then
 fi
 
 frontend_image=${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
-axiom_frontend_image=${AXIOM_FRONTEND_IMAGE:-docker.io/kunhah/axiomfinance-frontend:latest}
-# Public origin the Axiom build bakes into canonical/OG/hreflang URLs.
-AXIOM_SITE_URL=${AXIOM_SITE_URL:-https://axiomfinance.duckdns.org}
+agon_frontend_image=${AGON_FRONTEND_IMAGE:-docker.io/kunhah/agontrade-frontend:latest}
+# Public origins each brand bakes into canonical/OG/hreflang URLs.
+AGON_SITE_URL=${AGON_SITE_URL:-https://agontrade.io}
+EPOCHALQUANT_SITE_URL=${EPOCHALQUANT_SITE_URL:-https://epochalquant.cloud}
 backend_image=${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
 agent_image=${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
 telegram_image=${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
@@ -196,6 +213,110 @@ push_with_retry() {
   done
 }
 
+# Generic form of push_with_retry, for registry-side operations (imagetools).
+retry_cmd() {
+  local attempts="${PUSH_RETRIES:-3}"
+  local delay=5
+  local n=1
+  while true; do
+    if "$@"; then
+      return 0
+    fi
+    if (( n >= attempts )); then
+      echo "WARN: '$*' failed after $attempts attempts" >&2
+      return 1
+    fi
+    echo "  '$*' failed (attempt $n/$attempts); retrying in ${delay}s ..." >&2
+    sleep "$delay"
+    delay=$(( delay * 2 ))
+    n=$(( n + 1 ))
+  done
+}
+
+# Digest of the image a registry ref points at, or non-zero if it does not
+# exist. `imagetools create` (buildx 0.36) wraps a single image in a one-entry
+# index, so a retagged ref has a different top-level digest from the pushed
+# image; unwrap that index so two refs compare equal iff they are one image.
+remote_digest() {
+  local raw
+  raw="$(docker buildx imagetools inspect --raw "$1" 2>/dev/null)" || return 1
+  [[ -n "$raw" ]] || return 1
+  printf '%s' "$raw" | python3 -c '
+import hashlib, json, sys
+raw = sys.stdin.buffer.read()
+doc = json.loads(raw)
+entries = doc.get("manifests") or []
+if len(entries) == 1:
+    print(entries[0]["digest"].split(":", 1)[1])
+else:
+    print(hashlib.sha256(raw).hexdigest())
+'
+}
+
+# Point one or more tags at an image that is already in the registry, without
+# pulling or pushing a single layer. A single-source `imagetools create` copies
+# the manifest as-is, so the digest is unchanged. This replaced pulling every
+# service's :stable just to push it back as :previous, and re-pushing each image
+# under :stable and :latest -- every one of those re-checked every layer against
+# Docker Hub, which is both slow and where the timeouts kept landing.
+retag_remote() {
+  local src="$1"
+  shift
+  local args=()
+  local dst
+  for dst in "$@"; do args+=(-t "$dst"); done
+  retry_cmd docker buildx imagetools create "${args[@]}" "$src" >/dev/null
+}
+
+# The ref the Dokploy compose currently pins for an image base, if any.
+compose_pinned_ref() {
+  local base="$1"
+  [[ -f "$DOKPLOY_COMPOSE_FILE" ]] || return 0
+  awk -v base="${base}:" '
+    /^[[:space:]]*image:/ {
+      i = index($0, base)
+      if (i) { ref = substr($0, i); sub(/[}[:space:]].*$/, "", ref); print ref; exit }
+    }' "$DOKPLOY_COMPOSE_FILE"
+}
+
+brand_for_service() {
+  case "$1" in
+    frontend) echo "epochalquant" ;;
+    frontend-agon) echo "agon" ;;
+  esac
+}
+
+site_url_for_service() {
+  case "$1" in
+    frontend) echo "$EPOCHALQUANT_SITE_URL" ;;
+    frontend-agon) echo "$AGON_SITE_URL" ;;
+  esac
+}
+
+# Hash of everything a service's image is built from: the context repo's HEAD,
+# its uncommitted diff, its untracked (non-ignored) files, the frontend's
+# `marketing` named context, and the build args this script varies. Published
+# as an extra `src-<hash>` tag, so the next run can see that an identical
+# source has already been built, tested and pushed, and skip all of it. Prints
+# nothing (no skip possible) when the context is not a git checkout.
+source_fingerprint() {
+  local service="$1"
+  local ctx="$2"
+  git -C "$ctx" rev-parse --verify -q HEAD >/dev/null 2>&1 || return 0
+  {
+    echo "service=$service wasm_split=$WASM_SPLIT incremental=$CARGO_INCREMENTAL cgu=$CODEGEN_UNITS"
+    echo "brand=$(brand_for_service "$service") site=$(site_url_for_service "$service")"
+    git -C "$ctx" rev-parse HEAD
+    git -C "$ctx" diff HEAD --binary --no-ext-diff --no-textconv
+    (cd "$ctx" && git ls-files -z --others --exclude-standard | xargs -0 -r sha256sum)
+    if [[ "$service" == frontend* ]]; then
+      git -C "$ROOT_DIR" rev-parse HEAD:marketing 2>/dev/null || true
+      git -C "$ROOT_DIR" diff HEAD --binary --no-ext-diff --no-textconv -- marketing
+      (cd "$ROOT_DIR" && git ls-files -z --others --exclude-standard -- marketing | xargs -0 -r sha256sum)
+    fi
+  } | sha256sum | cut -c1-16
+}
+
 ensure_docker_running
 
 # Disk safety check (unchanged)
@@ -268,7 +389,7 @@ smoke_test_for_service() {
   local service="$1"
   local versioned="$2"
   case "$service" in
-    frontend|frontend-axiom) smoke_test_image "$versioned" "/usr/local/bin/backend" ;;
+    frontend|frontend-agon) smoke_test_image "$versioned" "/usr/local/bin/backend" ;;
     # The backend image also ships the four research collectors as separate
     # compose services. They are what a strategy test's dataset depends on, and
     # a missing/corrupt collector binary otherwise surfaces only as a container
@@ -308,10 +429,13 @@ do_build_image() {
   # Keep them outside its primary context while explicitly making them available to
   # BuildKit as a named context.
   [[ "$service" == frontend* ]] && extra_args+=(--build-context "marketing=$ROOT_DIR/marketing")
-  [[ "$service" == "frontend-axiom" ]] && extra_args+=(
-    --build-arg "SITE_BRAND=axiom"
-    --build-arg "EPOCHALQUANT_SITE_URL=$AXIOM_SITE_URL"
+  [[ "$service" == frontend* ]] && extra_args+=(
+    --build-arg "SITE_BRAND=$(brand_for_service "$service")"
+    --build-arg "EPOCHALQUANT_SITE_URL=$(site_url_for_service "$service")"
   )
+  [[ "$PULL_BASE" == "1" ]] && extra_args+=(--pull)
+  [[ -n "$CODEGEN_UNITS" && "$service" != frontend* ]] \
+    && extra_args+=(--build-arg "CARGO_CODEGEN_UNITS=$CODEGEN_UNITS")
 
   if [[ "$USE_BUILDX" == "1" ]] || \
      ([[ "$USE_BUILDX" == "auto" ]] && docker buildx version >/dev/null 2>&1); then
@@ -324,7 +448,6 @@ do_build_image() {
 
     docker buildx build \
       --load \
-      --pull \
       "${cache_from_args[@]}" \
       --build-arg BUILDKIT_INLINE_CACHE=1 \
       --build-arg "CARGO_INCREMENTAL=$CARGO_INCREMENTAL" \
@@ -333,13 +456,51 @@ do_build_image() {
       "$context_dir"
   else
     docker build \
-      --pull \
       --build-arg BUILDKIT_INLINE_CACHE=1 \
       --build-arg "CARGO_INCREMENTAL=$CARGO_INCREMENTAL" \
       "${extra_args[@]}" \
       -t "$versioned" \
       "$context_dir"
   fi
+}
+
+# Builds hit Docker Hub too (base image metadata, `--cache-from` reads the
+# registry), so they flake the same way pushes do: a
+# `DeadlineExceeded` on `load metadata for rust:1.88-slim` killed the
+# frontend-agon build and everything queued after it. Retry only failures
+# whose output looks like registry/network weather; a compile error fails
+# identically every time and must surface on the first attempt.
+build_with_retry() {
+  local attempts="${BUILD_RETRIES:-3}"
+  local delay=15
+  local n=1
+  local log
+  log="$(mktemp)"
+  while true; do
+    if do_build_image "$@" 2>&1 | tee "$log"; then
+      rm -f "$log"
+      return 0
+    fi
+    if (( n >= attempts )) || ! grep -qE 'DeadlineExceeded|context deadline exceeded|i/o timeout|TLS handshake timeout|timeout awaiting response headers|connection reset by peer|unexpected EOF|failed to do request|429 Too Many Requests|503 Service Unavailable' "$log"; then
+      rm -f "$log"
+      return 1
+    fi
+    echo "  build failed on a registry/network error (attempt $n/$attempts); retrying in ${delay}s ..." >&2
+    sleep "$delay"
+    delay=$(( delay * 2 ))
+    n=$(( n + 1 ))
+  done
+}
+
+# Save the current $stable as the rollback tag BEFORE it moves. Fatal after
+# retries, because moving $stable without a saved rollback would lose the
+# previous release. A first-ever publish has no $stable, so nothing to save.
+save_rollback() {
+  local base_image="$1"
+  local stable="$2"
+  remote_digest "$stable" >/dev/null || return 0
+  retag_remote "$stable" "${base_image}:${ROLLBACK_TAG}" \
+    || die "could not push rollback tag ${base_image}:${ROLLBACK_TAG}; refusing to move $stable without it"
 }
 
 build_and_push() {
@@ -358,24 +519,38 @@ build_and_push() {
   echo "Service : $service"
   echo "Tag     : $versioned"
 
-  # Pull cache + stable for rollback safety
-  docker pull "$stable" >/dev/null 2>&1 || true
-  docker pull "$versioned" >/dev/null 2>&1 || true
+  local fingerprint src_tag=""
+  fingerprint="$(source_fingerprint "$service" "$context_dir")" || fingerprint=""
+  [[ -n "$fingerprint" ]] && src_tag="${base_image}:src-${fingerprint}"
 
-  # Save rollback BEFORE overwrite. Retried like every other push: a bare
-  # `docker push` here let a single Docker Hub timeout abort the whole run
-  # before this service was even built. Still fatal after retries, because
-  # moving $stable without a saved rollback would lose the previous release.
-  if docker image inspect "$stable" >/dev/null 2>&1; then
-    docker tag "$stable" "${base_image}:${ROLLBACK_TAG}"
-    push_with_retry "${base_image}:${ROLLBACK_TAG}" \
-      || die "could not push rollback tag ${base_image}:${ROLLBACK_TAG}; refusing to move $stable without it"
+  # Unchanged source: this exact tree was already built, smoke-tested and
+  # pushed. Reuse that image instead of spending a full Rust build on it.
+  local src_digest=""
+  if [[ -n "$src_tag" && "$FORCE_REBUILD" != "1" ]] && src_digest="$(remote_digest "$src_tag")"; then
+    local pinned pinned_digest=""
+    pinned="$(compose_pinned_ref "$base_image")"
+    [[ -n "$pinned" ]] && pinned_digest="$(remote_digest "$pinned" || true)"
+    if [[ -n "$pinned_digest" && "$pinned_digest" == "$src_digest" ]]; then
+      echo "  Source unchanged ($src_tag) and the compose already runs it; nothing to do."
+      return 0
+    fi
+    echo "  Source unchanged ($src_tag); reusing that image without rebuilding."
+    save_rollback "$base_image" "$stable"
+    retag_remote "$src_tag" "$versioned" "$stable" \
+      || die "could not tag $src_tag as $versioned/$stable"
+    printf '%s\t%s\n' "$base_image" "$versioned" >>"$PUBLISHED_LOG"
+    if [[ "$PUSH_LATEST" == "1" ]] && ! retag_remote "$src_tag" "$latest"; then
+      echo "$latest" >>"$FAILED_LATEST_LOG"
+    fi
+    return 0
   fi
+
+  save_rollback "$base_image" "$stable"
 
   local initial_cache_mode="cache"
   [[ "$NO_CACHE" == "1" ]] && initial_cache_mode="no-cache"
 
-  do_build_image "$initial_cache_mode" "$versioned" "$stable" "$context_dir" "$service"
+  build_with_retry "$initial_cache_mode" "$versioned" "$stable" "$context_dir" "$service"
 
   # Asset-graph gate. Walks the shipped bundle's real reference graph (HTML -> script/link
   # -> JS -> ESM imports -> ...), resolves every specifier the way a browser would, and
@@ -406,10 +581,10 @@ build_and_push() {
 
     # The rebrand is a text rewrite at build time; prove it actually happened
     # before this image can be served as a different company's site.
-    if [[ "$service" == "frontend-axiom" ]]; then
+    if [[ "$service" == "frontend-agon" ]]; then
       docker run --rm --entrypoint /bin/sh "$versioned" -lc \
-        "grep -q 'Axiom Finance' /web-dist/en-us/index.html && ! grep -qw 'EpochalQuant' /web-dist/en-us/index.html" \
-        || die "Axiom build still shows the EpochalQuant name; refusing to publish $versioned"
+        "grep -q 'Agon Trade' /web-dist/en-us/index.html && ! grep -qw 'EpochalQuant' /web-dist/en-us/index.html" \
+        || die "Agon build still shows the EpochalQuant name; refusing to publish $versioned"
     fi
 
     # Build-shape assertion: the image must actually be the shape we asked for.
@@ -454,7 +629,7 @@ build_and_push() {
         || true
     fi
     docker image rm -f "$versioned" >/dev/null 2>&1 || true
-    do_build_image "no-cache" "$versioned" "$stable" "$context_dir" "$service"
+    build_with_retry "no-cache" "$versioned" "$stable" "$context_dir" "$service"
     smoke_test_for_service "$service" "$versioned" \
       || die "smoke test failed after no-cache rebuild; the Dockerfile or source is producing a broken binary. Refusing to publish $versioned."
     # The rebuild produced a different image, so re-verify its asset graph. Skipping this
@@ -472,9 +647,11 @@ build_and_push() {
   push_with_retry "$versioned" \
     || die "could not push $versioned to the registry; nothing was published for $service"
 
-  # 🔥 Zero-downtime pointer switch
-  docker tag "$versioned" "$stable"
-  push_with_retry "$stable" \
+  # 🔥 Zero-downtime pointer switch, done on the registry (no layer re-push).
+  # The src- tag rides along so the next run can skip this source.
+  local pointer_tags=("$stable")
+  [[ -n "$src_tag" ]] && pointer_tags+=("$src_tag")
+  retag_remote "$versioned" "${pointer_tags[@]}" \
     || die "pushed $versioned but could not move $stable onto it; the deploy pointer is stale, re-run to retry"
   printf '%s\t%s\n' "$base_image" "$versioned" >>"$PUBLISHED_LOG"
 
@@ -482,10 +659,9 @@ build_and_push() {
   # $stable are both already in the registry -- the release has effectively
   # shipped. Losing the alias to a registry hiccup is not a reason to abandon the
   # services still queued behind this one, so this one warns instead of aborting.
-  # The summary at the end reports it, and `docker push <image>:latest` fixes it.
+  # The summary at the end reports it with the command that fixes it.
   if [[ "$PUSH_LATEST" == "1" ]]; then
-    docker tag "$versioned" "$latest"
-    if ! push_with_retry "$latest"; then
+    if ! retag_remote "$versioned" "$latest"; then
       echo "$latest" >>"$FAILED_LATEST_LOG"
     fi
   fi
@@ -497,7 +673,7 @@ dispatch_service() {
   local service="$1"
   case "$service" in
     frontend) build_and_push "frontend" "$frontend_image" "$ROOT_DIR/EpochalQuant_Frontend" ;;
-    frontend-axiom) build_and_push "frontend-axiom" "$axiom_frontend_image" "$ROOT_DIR/EpochalQuant_Frontend" ;;
+    frontend-agon) build_and_push "frontend-agon" "$agon_frontend_image" "$ROOT_DIR/EpochalQuant_Frontend" ;;
     backend)  build_and_push "backend"  "$backend_image"  "$ROOT_DIR/EpochalQuant_Bot" ;;
     agent)    build_and_push "agent"    "$agent_image"    "$ROOT_DIR/EpochalQuant_Agent" ;;
     telegram) build_and_push "telegram" "$telegram_image" "$ROOT_DIR/EpochalQuant_Telegram" ;;
@@ -579,5 +755,5 @@ if [[ -s "$FAILED_LATEST_LOG" ]]; then
   sed 's/^/     /' "$FAILED_LATEST_LOG"
   echo "   The release itself shipped -- $IMAGE_TAG and $STABLE_TAG are both live."
   echo "   To fix the alias, re-run just the push:"
-  sed 's|^|     docker push |' "$FAILED_LATEST_LOG"
+  sed "s|^\(.*\):latest\$|     docker buildx imagetools create -t \1:latest \1:${STABLE_TAG}|" "$FAILED_LATEST_LOG"
 fi

@@ -1,0 +1,25 @@
+flowchart TD
+B["/business"] --> BR["Formulário: organização, contato,<br/>escopo, implantação, escala"] --> SALES["Vendas responde em até 1 dia útil"] --> ENT["Conta Enterprise"]
+ENT --> ORG["Operações → Organização"]
+ORG --> O1["Membros e papéis (RBAC)"]
+ORG --> O2["SSO SAML"]
+ORG --> O3["White-label: nome, logo, cores"]
+ORG --> O4["Mesas de trading e risco por mesa"]
+ORG --> O5["Webhooks e chaves de API da org"]
+ORG --> O6["Limites, retenção, SLA, governança"]
+ORG --> O7["Auditoria e pesquisa da org"]
+O2 --> LOGIN["Membros entram pelo botão SSO no login"]
+FUND["Plano Fund ou Enterprise"] --> F["/funds"]
+F --> F1["Criar fundo"] --> F2["Contas gerenciadas de clientes"]
+F2 --> F3{"Cliente deu consentimento<br/>só para operar?"}
+F3 -- não --> F4["Conta não pode ser ativada"]
+F3 -- sim --> F5["Implantar estratégia validada<br/>(padrão: simulação)"]
+F5 --> F6["Performance agregada"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class B,BR pub
+class SALES,ENT,ORG,O1,O2,O3,O4,O5,O6,O7,LOGIN,FUND,F,F1,F2,F3,F4,F5,F6 adm

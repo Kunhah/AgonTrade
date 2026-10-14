@@ -1,0 +1,27 @@
+flowchart TD
+MK["Markets"] --> D["Painel de derivativos"]
+MK --> S["Sentimento"]
+MK --> T["Ferramentas de mercado"]
+MK --> R["Leitor de gráfico"]
+MK --> N["Notícias e tom"]
+MK --> Z["Tamanho de posição"]
+MK --> G["Glossário"]
+D --> D1["Mercados cobertos · open interest · funding<br/>ponderado por OI · leituras · o que se destaca<br/>(Auto 60s · Atualizar)"]
+D1 --> D2["Tabela por mercado: preço, variação 24h, OI,<br/>ΔOI 24h e 7d, OI/volume, funding previsto e anual,<br/>liquidações long/short, spread, % no bid, fluxo<br/>(ordenar por qualquer coluna)"]
+D2 --> D3["Clique no mercado → detalhe: preço ao vivo,<br/>posição na faixa 24h, OI 7 dias, funding liquidado,<br/>linha do tempo de liquidações, microestrutura,<br/>cobertura dos dados"]
+S --> S1["Índice de sentimento 0–100 (medo extremo →<br/>ganância extrema) · variação 1h/24h · confiança ·<br/>lotação (longs ou shorts lotados)"]
+S1 --> S2["Componentes: nota, peso, contribuição,<br/>dado bruto · leituras recentes · Atualizar"]
+T --> T1["Símbolos · corretora · intervalo · lado<br/>→ indicadores e comparação entre corretoras"]
+R --> R1["Envia foto ou print · símbolo e timeframe<br/>opcionais · preço máximo e mínimo do gráfico"]
+R1 --> R2["Qualidade da leitura · plano de trade (entrada,<br/>stop, alvo, risco/retorno) · prós e contras ·<br/>estrutura · candles · suportes e resistências ·<br/>indicadores"]
+N --> N1["Filtrar por ativo → Carregar manchetes"]
+N1 --> N2["Tom das manchetes · com que frequência a nota<br/>acerta · erros de direção · pontuar suas<br/>próprias manchetes"]
+Z --> Z1["Entrada · stop · tamanho da conta · risco por<br/>trade (%) · alavancagem (opcional) → Calcular"]
+G --> G1["Padrões, candles, indicadores, níveis,<br/>planejamento: como medimos, o que não é,<br/>como costuma falhar"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class MK,D,S,T,R,N,Z,G,D1,D2,D3,S1,S2,T1,R1,R2,N1,N2,Z1,G1 auth

@@ -1,0 +1,22 @@
+flowchart TD
+ORI["Origem: cadastro, /pricing,<br/>home, perfil (upgrade), /billing no bot"] --> LG{"Logado?"}
+LG -- não --> LOGIN["Login com plano na URL"] --> CRT
+LG -- sim --> CRT["Cria pagamento<br/>plano + ciclo + forma + cupom + revenda"]
+CRT --> G{"Forma de pagamento"}
+G -- "Cartão / Link / PayPal / carteira" --> HOST["Checkout hospedado<br/>(Stripe, Paddle ou FastSpring,<br/>conforme configuração)"]
+G -- "Cripto" --> INV["Página da fatura cripto<br/>/payment/crypto/{id}<br/>token, destinatário, valor"]
+INV --> POLL["Status atualiza sozinho<br/>até confirmar na rede"]
+HOST --> WH["Webhook do provedor"]
+POLL --> WH2["Pagamento confirmado"]
+WH & WH2 --> PROV["Plano liberado<br/>+ bots sincronizados<br/>+ e-mail + comissão de afiliado/revenda"]
+PROV --> DASH["Dashboard com novos limites"]
+DASH --> PORT["Portal de cobrança<br/>(cartão, faturas, cancelar)"]
+DASH --> INST["Anual parcelado:<br/>status, pausar, retomar"]
+DASH --> OVR["Excedente de volume:<br/>definir valor extra permitido"]
+INV -. "expira sem renovar" .-> LAPSE["Plano volta ao anterior"]
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+class ORI,LG,LOGIN,DASH auth
+class CRT,G,INV,POLL,PROV,PORT,INST,OVR,LAPSE paid
+class HOST,WH,WH2 ext

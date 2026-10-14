@@ -1,0 +1,21 @@
+flowchart TD
+A["/automation"] --> T["Gatilhos por evento"]
+A --> WH["Alertas TradingView / webhook"]
+A --> VO["Excedente de volume"]
+A --> TRL["Status / ativar teste grátis"]
+T --> T1["Define condição"] --> T2{"Ação"}
+T2 -- "notificar" --> N["Notificação"]
+T2 -- "executar trade (Pro+)" --> BOT["Ordem no bot escolhido"]
+WH --> WH1["Gera URL secreta do webhook<br/>para um bot"] --> WH2["TradingView envia alerta"] --> BOT
+VO --> VO1["Define valor extra em USD<br/>para operar além do limite"]
+N --> CH{"Canal"}
+CH --> C1["E-mail"]
+CH --> C2["Telegram (chat ID)"]
+CH --> C3["Discord (webhook)"]
+CH --> C4["Sino no site"]
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+class A,T,T1,T2,N,CH,C4,TRL auth
+class WH,WH1,BOT,VO,VO1 paid
+class WH2,C1,C2,C3 ext

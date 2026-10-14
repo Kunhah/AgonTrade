@@ -1,0 +1,26 @@
+flowchart TD
+S["/register"] --> OA{"Como quer entrar?"}
+OA -- "Google / X / Discord" --> OAF["OAuth no provedor"] --> SESS["Sessão criada"] --> DASH["Dashboard"]
+OA -- "Formulário" --> P1["Passo 1: usuário, e-mail, senha"]
+P1 --> P2["Passo 2: plano + ciclo<br/>(mensal / anual / anual parcelado)<br/>+ forma de pagamento (cartão / cripto)"]
+P2 --> LEG["Aceita Termos e aviso de risco"]
+LEG --> CAP["Captcha (Turnstile)"]
+CAP --> VAL{"Validação"}
+VAL -- "e-mail descartável,<br/>usuário em uso,<br/>senha fraca" --> P1
+VAL -- ok --> OK["/register/success<br/>'Verifique seu e-mail'"]
+OK --> MAIL["E-mail de confirmação"]
+MAIL --> CONF["Clica no link"]
+CONF --> TR{"Já usou teste<br/>ou já paga?<br/>Limite por IP?"}
+TR -- não --> TRIAL["Teste Pro de 14 dias ativado"]
+TR -- sim --> NOTR["Conta confirmada sem teste"]
+TRIAL & NOTR --> LOGIN["Login com ?registered=1<br/>+ tier, billing, ref"]
+LOGIN --> ALW["Cartão opcional:<br/>aprovar allowance on-chain<br/>(e registrar indicação)"]
+ALW --> NEXT["Segue para o fluxo de login"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+class S,OA,P1,P2,LEG,CAP,VAL,OK,CONF,TR,NOTR,LOGIN,NEXT pub
+class OAF,MAIL ext
+class SESS,DASH auth
+class TRIAL,ALW paid

@@ -1,0 +1,38 @@
+flowchart TD
+subgraph ENT["Pontos de entrada"]
+E1["+ Criar bot no menu superior"]
+E2["Botão no topo do dashboard"]
+E3["Estado vazio: 'Você ainda não tem bots'"]
+E4["Scanner: 'Criar bot neste mercado'"]
+E5["Card de bot em simulação:<br/>'Promover para real'"]
+end
+ENT --> S1["Passo 1 · Mercado<br/>busca o ativo (ex.: BTC)"]
+S1 --> S1v{"Tem exchange conectada?"}
+S1v -- não --> S1b
+S1v -- sim --> S1c["Onde operar: carteira (padrão)<br/>ou exchange conectada"] --> S1b
+S1b{"Spot ou Futuros?"}
+S1b -- Spot --> S2
+S1b -- Futuros --> LEV["Escolhe só a alavancagem<br/>(2x a 10x)"] --> S2
+S2["Passo 2 · Estratégia<br/>a recomendada já vem selecionada<br/>(lista de estratégias validadas)"]
+S2 --> S3["Passo 3 · Quanto usar<br/>valor em USD por operação"]
+S3 --> S4{"Passo 4 · Simulação ou real?"}
+S4 -- "Simulação (padrão)" --> GO
+S4 -- Real --> CON{"Carteira ou exchange conectada?"}
+S4 -- Real --> ACK["Marca: entendo os riscos"]
+ACK --> GO
+CON -- não --> CONN["Conecta ali mesmo<br/>(seção 07, carteira primeiro)"] --> GO
+CON -- sim --> GO
+GO["Resumo numa tela + botão 'Criar e iniciar'"]
+GO --> LB{"Limite de bots do plano?"}
+LB -- estourou --> UP["Upgrade"]
+LB -- ok --> RUN["Bot criado e rodando<br/>→ abre o painel do bot"]
+S2 -.-> ADV["Ajustes avançados<br/>(formulário completo: seção 09)"]
+ADV -.-> GO
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class LB,UP paid
+class E1,E2,E3,E4,E5,S1,S1v,S1c,S1b,LEV,S2,S3,S4,CON,CONN,ACK,GO,RUN,ADV novo

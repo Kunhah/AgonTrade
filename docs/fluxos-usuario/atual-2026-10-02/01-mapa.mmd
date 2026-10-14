@@ -1,0 +1,37 @@
+flowchart LR
+subgraph IN["Canais de entrada"]
+  A1["Home / Preços"]
+  A2["Blog, Notícias,<br/>páginas SEO /trade /compare"]
+  A3["Ferramentas grátis /tools"]
+  A4["Freebies (isca por e-mail)"]
+  A5["Link de afiliado ou revenda"]
+  A6["Bot Telegram / Discord"]
+  A7["App Android / Vision"]
+  A8["Agente de IA via API/MCP"]
+end
+IN --> R["Cadastro<br/>(form ou Google / X / Discord)"]
+R --> C["Confirma e-mail<br/>→ teste Pro 14 dias"]
+C --> L["Login<br/>(+ código e-mail / TOTP)"]
+L --> P{"Escolheu plano pago<br/>no cadastro?"}
+P -- sim --> PAY["Checkout<br/>cartão ou cripto"]
+P -- não --> D
+PAY --> D["Dashboard"]
+D --> B1["Conectar corretora"]
+B1 --> B2["Criar bot → pesquisar → iniciar"]
+D --> B3["Mercados, Scanner, Opções"]
+D --> B4["Automação e alertas"]
+D --> B5["Marketplace / Presets"]
+D --> B6["On-chain Solana / EVM"]
+D --> B7["Perfil, plano, notificações"]
+D --> B8["Afiliado / Revenda"]
+D --> B9["Organização e Fundos"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+class A1,A2,A3,A4,A5,R,C,L pub
+class A6,A7,A8 ext
+class D,B1,B2,B3,B4,B5,B7,B8 auth
+class PAY,B6 paid
+class B9 adm

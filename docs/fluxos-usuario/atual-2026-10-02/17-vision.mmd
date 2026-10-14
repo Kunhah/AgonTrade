@@ -1,0 +1,11 @@
+flowchart LR
+I["Instala APK"] --> RD["Tela Read:<br/>foto ou screenshot<br/>+ limites de preço opcionais"]
+RD --> UP["Envia imagem para análise"]
+UP --> RES["Tela Result:<br/>qualidade e avisos → plano de trade →<br/>estrutura, padrões, S/R, indicadores → barras"]
+RES --> CSV["Exportar barras CSV"]
+I --> MKT["Markets: 40+ ferramentas ao vivo"]
+I --> NEWS["News: manchetes com tom"]
+I --> LRN["Learn: glossário"]
+I --> ACC["Account: idioma, watchlist,<br/>plano, privacidade, servidor"]
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+class I,RD,UP,RES,CSV,MKT,NEWS,LRN,ACC ext

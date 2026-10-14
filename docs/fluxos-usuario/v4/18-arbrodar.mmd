@@ -1,0 +1,34 @@
+flowchart TD
+S["Iniciar (barra do bot em foco ou aba Bots)"] --> ACT{"Limite de bots ativos do plano?"}
+ACT -- estourou --> UPA["Pausar outro bot ou upgrade"]
+ACT -- ok --> RUN["Rodando (paper ou real)"]
+RUN --> TICK["A cada tick: lê os livros das corretoras,<br/>calcula spread bruto − taxas − margem de<br/>slippage/breakeven = edge líquido"]
+TICK --> DEC{"Edge líquido ≥ edge exigido?"}
+DEC -- não --> NM["Quase-oportunidade registrada<br/>(motivo: sem profundidade, preço mudou,<br/>maker não executado, saída longe, etc.)"]
+DEC -- sim --> RK{"Limites de risco permitem?"}
+RK -- não --> REJ["Recusada por risco<br/>(contada por motivo)"]
+RK -- sim --> EXE["Executa as duas pernas"]
+EXE --> OUT{"Resultado"}
+OUT -- "duas pernas" --> OK1["Sucesso: comprou numa, vendeu na outra"]
+OUT -- "só a compra" --> HB{"Reter em venda falha?"}
+HB -- sim --> HELD["Posição retida → revende no breakeven,<br/>stop, tempo máximo ou alvo que decai"]
+HB -- não --> H1["Hedge de compra (limita a perda)"]
+OUT -- "só a venda" --> H2["Hedge de venda"]
+OUT -- "nenhuma" --> FAIL["Falha (rejeição da corretora<br/>ou cotação desatualizada)"]
+RUN --> FEED["Feed ao vivo"]
+FEED --> F1["Saúde: taxa de acerto · edge médio ·<br/>atualidade das cotações · melhor gap ao vivo"]
+FEED --> F2["Cotações por corretora vs. melhor ·<br/>saldos livres · oportunidades · execuções"]
+FEED --> F3["Quase-oportunidades → clique mostra o cálculo:<br/>preços, taxas, edge exigido, quanto faltou"]
+FEED --> F4["Log de atividades (Todos/Erro/Aviso/Info)<br/>· oportunidades detectadas"]
+RUN --> PR["Resultados do teste em paper: execuções limpas ·<br/>resultados lucrativos · lucro médio · saídas com<br/>hedge · falhas · alocação adaptativa por rota"]
+RUN --> RC["Controles de risco: P&L de hoje · rebaixamento ·<br/>operações de hoje · perdas seguidas · exposição<br/>bruta · utilização de cada limite · exposição por<br/>corretora e por par · rotas em pausa"]
+RC --> HALT{"Limite estourou?"}
+HALT -- "sim (ex.: perda diária)" --> STOPPED["Operações interrompidas:<br/>retoma sozinho em X ou precisa reativar"]
+RUN --> PAUSE["Pausar"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class S,ACT,UPA,RUN,TICK,DEC,NM,RK,REJ,EXE,OUT,OK1,HB,HELD,H1,H2,FAIL,FEED,F1,F2,F3,F4,PR,RC,HALT,STOPPED,PAUSE paid

@@ -1,0 +1,25 @@
+flowchart TD
+A["Ajustes avançados"] --> G1["Identidade: nome do bot,<br/>simulação ou real"]
+G1 --> G2["Mercado: onde operar (carteira ou exchange),<br/>símbolo, spot ou futuros, timeframe<br/>aviso: 15m ou menos, as taxas comem a margem"]
+G2 --> G3["Estratégia validada como ponto de partida<br/>(preenche o resto do formulário)"]
+G3 --> G4["Tamanho: quantidade fixa, valor fixo em USD,<br/>% do patrimônio ou risco por trade<br/>+ alavancagem, tipo de margem, lado da posição"]
+G4 --> G5["Limites de risco do bot"]
+G5 --> G6["Saídas de proteção<br/>presets Conservador, Equilibrado, Agressivo<br/>stop-loss, take-profit, saída em escada,<br/>trailing stop, break-even, tempo máximo na posição"]
+G6 --> G7["Filtro de mercado: volatilidade e volume<br/>presets: evitar caos, evitar mercado parado,<br/>exigir volume normal"]
+G7 --> G8["Filtro de sentimento: faixa do índice medo/ganância,<br/>segurar entradas com compras lotadas (só ao vivo)"]
+G8 --> G9["Indicadores: reversão à média, seguir tendência<br/>ou adaptativo; watchlist; só o sinal mais forte;<br/>conjunto mínimo; config JSON de indicadores"]
+G9 --> G10["JSON bruto: presets de exemplo,<br/>template vazio, sincronizar do formulário"]
+G10 --> VAL{"Validação"}
+VAL -- "falta nome, mercado, quantidade,<br/>alocação, conexão para real;<br/>JSON inválido" --> G1
+VAL -- ok --> REV["Revisão: bot, mercado, modo,<br/>tamanho, preset, conexão"]
+REV --> CR["Criar e iniciar / Só criar"]
+REV --> BK["Rodar backtest / Monte Carlo<br/>antes de criar (seção 10)"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class A,G1,G3,G5,G6,G7,G8,G9,G10,VAL,REV auth
+class G4,BK paid
+class G2,CR novo

@@ -1,0 +1,28 @@
+flowchart TD
+IN["Precisa operar em real"] --> Q{"Como você quer operar?"}
+Q -- "Carteira cripto (recomendado)" --> W0{"Entrou com carteira?"}
+W0 -- sim --> W5
+W0 -- não --> W1["Carteira do navegador<br/>(MetaMask, Rabby, Coinbase Wallet, Brave)"]
+W1 --> W2["Aprova a conexão na carteira"]
+W2 --> W3{"Rede suportada?"}
+W3 -- não --> W4["A carteira pede para trocar de rede"] --> W5
+W3 -- sim --> W5["Autorização única para o bot operar:<br/>allowance dos tokens (spot)<br/>e carteira-agente (futuros)"]
+W5 --> W6["Explica o que o contrato pode e não pode fazer<br/>+ link do contrato no explorer"]
+W6 --> W7["Assina"] --> OK["Pronto para operar<br/>volta para onde estava"]
+Q -- "Conta em exchange (API)" --> X1["Escolhe a exchange: Binance, Bybit, OKX,<br/>KuCoin, Bitget, MEXC, Kraken, BloFin, Coinbase"]
+X1 --> X2{"Coinbase?"}
+X2 -- sim --> X3["OAuth Coinbase"] --> OK
+X2 -- não --> X4["Botão Conectar abre a página de API da exchange<br/>+ checklist: permissões de leitura e trade,<br/>sem saque, IP liberado"]
+X4 --> X5["Cola chave, segredo<br/>(e passphrase em OKX)"] --> OK
+OK --> LIM{"Limite de conexões do plano"}
+LIM -- atingido --> UP["Convite para upgrade"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class IN,X1,X2,X5,OK auth
+class X3,X4 ext
+class LIM,UP paid
+class Q,W0,W1,W2,W3,W4,W5,W6,W7 novo

@@ -1,0 +1,36 @@
+flowchart TD
+S["/register"] --> M{"Método escolhido"}
+M -- "E-mail" --> E1["Usuário, e-mail, senha"]
+M -- "Google / X / Discord" --> O1["Autoriza no provedor"] --> O2["Volta para /register<br/>com nome e e-mail preenchidos<br/>(ainda sem sessão)"]
+M -- "Carteira" --> W1["Conecta a carteira do navegador:<br/>MetaMask, Rabby, Coinbase Wallet, Brave<br/>(no celular: navegador do app da carteira)"]
+W1 --> W2["Assina uma mensagem de login<br/>(sem custo, não é transação)"]
+W2 --> W3["Endereço verificado,<br/>volta para /register"]
+W3 --> W4["Informa e-mail (obrigatório)<br/>e confirma pelo link"]
+E1 & O2 & W4 --> U["Confirma nome de usuário"]
+U --> P["Plano + ciclo<br/>(mensal / anual / anual parcelado)<br/>+ forma de pagamento"]
+P --> LGL["Aceita Termos e aviso de risco"]
+LGL --> CAP["Captcha"]
+CAP --> VAL{"Validação"}
+VAL -- "e-mail descartável, usuário em uso,<br/>carteira já cadastrada" --> U
+VAL -- ok --> ACC["Conta criada"]
+ACC --> EV{"E-mail já verificado?"}
+EV -- "não" --> CM["Tela 'verifique seu e-mail'<br/>→ clica no link"]
+EV -- "sim (provedor OAuth)" --> TR
+CM --> TR{"Elegível ao teste?<br/>(nunca testou, limite por IP)"}
+TR -- sim --> T14["Teste Pro de 14 dias ativado"]
+TR -- não --> NT["Sem teste"]
+T14 & NT --> SES["Sessão criada automaticamente<br/>(o link do e-mail já faz login)"]
+SES --> PP{"Escolheu plano pago?"}
+PP -- sim --> CK["Checkout (seção 06)"] --> DB
+PP -- não --> DB["Dashboard com onboarding"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class S,M,E1,U,P,LGL,CAP,VAL,ACC,EV,CM,TR,NT pub
+class O1 ext
+class T14,CK paid
+class DB auth
+class O2,W1,W2,W3,W4,SES novo

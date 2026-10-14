@@ -1,6 +1,7 @@
-# Shared by `frontend` and `frontend-axiom`: the two sites are one app behind
+# Shared by `frontend-agon` (the live site) and `frontend` (the EpochalQuant
+# brand, parked behind the `epochalquant` profile). The two are one app behind
 # two brands, so they must agree on every backend, secret and store. A map
-# rather than a list so frontend-axiom can merge it and override single keys.
+# rather than a list so each can merge it and override single keys.
 x-frontend-environment: &frontend-environment
   APP_ENV: "${FRONTEND_APP_ENV:-production}"
   EPOCHALQUANT_BACKEND_URL: "http://backend:5000"
@@ -13,10 +14,10 @@ x-frontend-environment: &frontend-environment
   EPOCHALQUANT_AGENT_URL: "http://agent:3000"
   # Arbitrage container — the dashboard's /api/arbitrage/* calls proxy here.
   EPOCHALQUANT_ARBITRAGE_URL: "${EPOCHALQUANT_ARBITRAGE_URL:-http://arbitrage:8090}"
-  # Gate the arbitrage module off for clients (contractual). Locked by
-  # default; the proxy rejects every /api/arbitrage/* call with 403. Set to
-  # false/0 to re-enable once cleared for clients.
-  ARBITRAGE_MODULE_LOCKED: "${ARBITRAGE_MODULE_LOCKED:-true}"
+  # Gate for the arbitrage module (was locked for contractual reasons).
+  # Unlocked by default with the arbitrage terminal (2026-10); set to true
+  # and the proxy rejects every /api/arbitrage/* call with 403 again.
+  ARBITRAGE_MODULE_LOCKED: "${ARBITRAGE_MODULE_LOCKED:-false}"
   CASSANDRA_CONTACT_POINTS: "${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}"
   CASSANDRA_KEYSPACE: "${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}"
   APP_BASE_URL: "${FRONTEND_APP_BASE_URL:-https://epochalquant.trading}"
@@ -38,6 +39,19 @@ x-frontend-environment: &frontend-environment
   RESEND_API_KEY: "${RESEND_API_KEY:-}"
   RESEND_FROM_EMAIL: "${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}"
   ALLOW_EMAIL_DELIVERY_FALLBACK: "${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}"
+  # Social login. oauth.rs sends Google/X/Discord the redirect URI
+  # {OAUTH_BACKEND_BASE}/api/auth/{provider}/callback, which must be listed
+  # verbatim in that provider's console; after login it sends the browser
+  # to OAUTH_REDIRECT_BASE. Unset, both fall back to localhost and every
+  # login fails with redirect_uri_mismatch.
+  OAUTH_BACKEND_BASE: "${OAUTH_BACKEND_BASE:-https://epochalquant.cloud}"
+  OAUTH_REDIRECT_BASE: "${OAUTH_REDIRECT_BASE:-https://epochalquant.cloud}"
+  GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+  GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+  X_CLIENT_ID: "${X_CLIENT_ID:-}"
+  X_CLIENT_SECRET: "${X_CLIENT_SECRET:-}"
+  DISCORD_CLIENT_ID: "${DISCORD_CLIENT_ID:-}"
+  DISCORD_CLIENT_SECRET: "${DISCORD_CLIENT_SECRET:-}"
   INTERNAL_SYNC_SECRET: "${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}"
   # Notification worker sends opt-in market intelligence through the same
   # bot identities users interact with.
@@ -72,9 +86,15 @@ x-frontend-environment: &frontend-environment
 
 services:
   # -------------------------
-  # Frontend (public)
+  # EpochalQuant frontend (OFF by default, host port 5000)
   # -------------------------
+  # Agon Trade is the brand being launched (2026-10), so the EpochalQuant
+  # site is not built by scripts/publish_images.sh and does not start. To
+  # bring it back: publish with SERVICES=frontend,..., then deploy with
+  # COMPOSE_PROFILES=epochalquant. frontend-agon keeps the background
+  # workers either way, so this one must never run them too.
   frontend:
+    profiles: ["epochalquant"]
     # Ceiling, not a reservation. Without one, any single service can
     # consume the whole box and starve the rest - including sshd. Sized
     # for a small shared VPS; raise per-host via the env var.
@@ -115,11 +135,13 @@ services:
     #
     # The services do not have to share a tag: the script stamps one per
     # invocation, so publishing only the frontend leaves the others on theirs.
-    image: docker.io/kunhah/epochalquant-frontend:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-frontend:20261007-175739-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
-    environment: *frontend-environment
+    environment:
+      <<: *frontend-environment
+      BACKGROUND_WORKERS_ENABLED: "false"
     ports:
-      # Host port 5000 -> container port 5000. 8080 belongs to frontend-axiom.
+      # Host port 5000 -> container port 5000. 8080 belongs to frontend-agon.
       - "${FRONTEND_PORT:-5000}:5000"
     depends_on:
       backend:
@@ -138,41 +160,43 @@ services:
     restart: unless-stopped
 
   # -------------------------
-  # Axiom Finance frontend (public, host port 8080)
+  # Agon Trade frontend (public, host port 8080) -- the live site
   # -------------------------
-  # The same site under a second brand. Its image is built from the same
-  # EpochalQuant_Frontend source with SITE_BRAND=axiom, which rewrites the
-  # display name and logos at build time (scripts/apply_brand.sh), so any
-  # frontend change ships to both sites. It shares the backend, databases and
-  # accounts with `frontend`; only the name and logos differ.
-  frontend-axiom:
-    cpus: ${AXIOM_FRONTEND_CPU_LIMIT:-0.30}
+  # Built from EpochalQuant_Frontend with SITE_BRAND=agon (the Dockerfile
+  # default), which rewrites the display name and logos at build time
+  # (scripts/apply_brand.sh). It is the primary site and runs the billing
+  # sweeps and notification workers. Each AGON_* setting falls back to the
+  # AXIOM_* name it had before the 2026-10-13 rebrand, so values already set in
+  # the Dokploy env panel keep working until they are renamed there.
+  frontend-agon:
+    cpus: ${AGON_FRONTEND_CPU_LIMIT:-${AXIOM_FRONTEND_CPU_LIMIT:-0.30}}
     init: true
-    # Literal tag for the same reasons as the frontend image above.
-    # scripts/publish_images.sh builds this image alongside the frontend and
-    # rewrites this tag; `unpublished` means it has not been run since this
-    # service was added, and the deploy will fail to pull until it is.
-    image: docker.io/kunhah/axiomfinance-frontend:20260926-114850-dd3d7f31
+    # Literal tag for the same reasons as the frontend image above;
+    # scripts/publish_images.sh rewrites it on every publish.
+    image: docker.io/kunhah/agontrade-frontend:20261014-020827-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       <<: *frontend-environment
       # Links in the emails this instance sends (verification, password reset).
-      APP_BASE_URL: "${AXIOM_APP_BASE_URL:-https://axiomfinance.duckdns.org}"
+      APP_BASE_URL: "${AGON_APP_BASE_URL:-${AXIOM_APP_BASE_URL:-https://agontrade.io}}"
       # Origins the browser may call from. The WebSocket proxy (live feed)
-      # rejects any origin not listed, so this must name Axiom's own hosts
+      # rejects any origin not listed, so this must name the live site's own hosts
       # rather than inherit EpochalQuant's list.
-      ALLOWED_ORIGINS: "${AXIOM_ALLOWED_ORIGINS:-https://axiomfinance.duckdns.org,https://www.axiomfinance.duckdns.org,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080}"
-      RESEND_FROM_EMAIL: "${AXIOM_RESEND_FROM_EMAIL:-Axiom Finance <no-reply@epochalquant.cloud>}"
-      # `frontend` already runs the billing sweeps and notification workers
-      # against this same database; running them here too would double-send
-      # every alert and digest.
-      BACKGROUND_WORKERS_ENABLED: "false"
+      ALLOWED_ORIGINS: "${AGON_ALLOWED_ORIGINS:-${AXIOM_ALLOWED_ORIGINS:-https://agontrade.io,https://www.agontrade.io,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080}}"
+      RESEND_FROM_EMAIL: "${AGON_RESEND_FROM_EMAIL:-${AXIOM_RESEND_FROM_EMAIL:-Agon Trade <no-reply@epochalquant.cloud>}}"
+      # Social login lands back on the live site's own host, under its own Google
+      # client (its console must list agontrade.io, with and without www).
+      # Falls back to the shared client if no site-specific one is set.
+      OAUTH_BACKEND_BASE: "${AGON_OAUTH_BACKEND_BASE:-${AXIOM_OAUTH_BACKEND_BASE:-https://agontrade.io}}"
+      OAUTH_REDIRECT_BASE: "${AGON_OAUTH_REDIRECT_BASE:-${AXIOM_OAUTH_REDIRECT_BASE:-https://agontrade.io}}"
+      GOOGLE_CLIENT_ID: "${AGON_GOOGLE_CLIENT_ID:-${AXIOM_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}}"
+      GOOGLE_CLIENT_SECRET: "${AGON_GOOGLE_CLIENT_SECRET:-${AXIOM_GOOGLE_CLIENT_SECRET:-${GOOGLE_CLIENT_SECRET:-}}}"
     ports:
       # Host port 8080 -> container port 5000 (the server always listens on
       # 5000 inside the container). A Dokploy domain for this site must target
-      # service `frontend-axiom`, port 5000 -- Traefik talks to the container
+      # service `frontend-agon`, port 5000 -- Traefik talks to the container
       # directly, never to the host port, so "port 8080" there is a 502.
-      - "${AXIOM_FRONTEND_PORT:-8080}:5000"
+      - "${AGON_FRONTEND_PORT:-${AXIOM_FRONTEND_PORT:-8080}}:5000"
     depends_on:
       backend:
         condition: service_healthy
@@ -203,7 +227,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
@@ -280,7 +304,7 @@ services:
       - EPOCHALQUANT_SEED_PAST_DATA=${EPOCHALQUANT_SEED_PAST_DATA:-0}
       - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud,https://epochalquant.trading,https://www.epochalquant.trading,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-Agon Trade <no-reply@epochalquant.cloud>}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
 
       # SAML SSO (Enterprise). Base URL used to derive the SP entity ID and
@@ -362,7 +386,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Forward OI/liquidation capture is research ingestion, not a production
     # dependency. It keeps an all-market WebSocket open, so make it explicit.
@@ -411,7 +435,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Full tick capture is intentionally opt-in. It receives every Binance
     # aggTrade for every configured market, which is material public ingress
@@ -455,7 +479,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Keep the second-venue full-tick stream behind the same explicit research
     # profile as Binance. Its sample interval reduces disk writes, not the
@@ -492,7 +516,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     # Options snapshots are compact but still continuous external polling.
     # Collect them only during a defined research window.
@@ -528,7 +552,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-agent:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-agent:20261013-220546-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       # Everything defaults to warn; only our own crate logs at info. A bare
@@ -604,7 +628,7 @@ services:
     # image from the registry, not compile Rust on the deploy host — and a
     # `build:` present alongside a stale local `:local` tag is precisely how a
     # deploy ends up running old code.
-    image: docker.io/kunhah/epochalquant-arbitrage:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-arbitrage:20261013-220546-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     profiles: ["arbitrage"]
     environment:
@@ -623,14 +647,37 @@ services:
       # running old research/paper profiles consumed tens of GB in hours.
       # Explicitly set true only when arbitrage trading is actually enabled.
       - ARB_RUN_PROFILES=${ARB_RUN_PROFILES:-false}
-      # Read-only dashboard scanners also fetch whole exchange universes. Keep
-      # them dormant with the locked module; each can be opted in separately.
-      - VOLATILE_SCREENER_ENABLED=${VOLATILE_SCREENER_ENABLED:-false}
+      # Read-only dashboard scanners fetch whole exchange universes. They feed
+      # the arbitrage terminal (signals only, no orders), so they are on by
+      # default with the unlocked module; each can be opted out separately.
+      - VOLATILE_SCREENER_ENABLED=${VOLATILE_SCREENER_ENABLED:-true}
       # The volatile dashboard scanner downloads complete ticker universes from
       # five exchanges. It is discovery-only, so five minutes is the sensible
       # production cadence; lower it explicitly only for an investigation.
       - VOLATILE_SCREENER_INTERVAL_SECS=${VOLATILE_SCREENER_INTERVAL_SECS:-300}
-      - PERP_SPREAD_SCREENER_ENABLED=${PERP_SPREAD_SCREENER_ENABLED:-false}
+      - PERP_SPREAD_SCREENER_ENABLED=${PERP_SPREAD_SCREENER_ENABLED:-true}
+      # P2P (fiat <-> USDT) ad-book scanner: Binance, Bybit and OKX public P2P
+      # books, two requests per venue per fiat each minute. Signals only.
+      - P2P_SCREENER_ENABLED=${P2P_SCREENER_ENABLED:-false}
+      - P2P_SCREENER_FIATS=${P2P_SCREENER_FIATS:-BRL,ARS,VES,COP,MXN,PEN,CLP,BOB,EUR,USD}
+      # P2P paper bots (dashboard: Scanners -> P2P) run on every scan while the
+      # screener is on; one replica runs them, under their own advisory lock.
+      - P2P_PAPER_BOTS_ENABLED=${P2P_PAPER_BOTS_ENABLED:-true}
+      # Optional: append every P2P scan here for ARB_RUN_MODE=backtest-p2p.
+      # About 25 KB per scan gzipped for five currencies - ~35 MB a day.
+      - P2P_RECORD_OUT=${P2P_RECORD_OUT:-}
+      # Funding-rate arbitrage across 11 perp venues: ~20 bulk requests every
+      # 3 minutes plus funding history for the top routes (cached an hour).
+      - FUNDING_SCREENER_ENABLED=${FUNDING_SCREENER_ENABLED:-true}
+      # Terminal funding matrix: a week of funding history for every listed
+      # perp of the N most traded assets (shares the 1h history cache; about
+      # N x 10 history requests an hour). 0 turns the history columns off.
+      - FUNDING_MATRIX_HISTORY_ASSETS=${FUNDING_MATRIX_HISTORY_ASSETS:-24}
+      # Single-venue triangular loops: one bulk spot ticker per venue a minute.
+      - TRIANGULAR_SCREENER_ENABLED=${TRIANGULAR_SCREENER_ENABLED:-false}
+      # DEX vs CEX through the KyberSwap and Jupiter public quote APIs, paced
+      # to stay under their free limits (~110 quotes per 5-minute cycle).
+      - DEX_CEX_SCREENER_ENABLED=${DEX_CEX_SCREENER_ENABLED:-true}
       # Hardcoded because the shared deployment .env historically set this to
       # false; interpolation would silently defeat the production-safe default.
       - ARB_LATENCY_DISABLED=true
@@ -786,7 +833,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-arbitrage:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-arbitrage:20261013-220546-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     profiles: ["recorder"]
     environment:
@@ -995,14 +1042,14 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-telegram:20260926-114850-dd3d7f31
+    image: docker.io/kunhah/epochalquant-telegram:20261013-220546-d7eb5a72
     pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
     environment:
       - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?set_your_telegram_bot_token}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
       - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
       - EPOCHALQUANT_API_URL=http://backend:5000
-      - EPOCHALQUANT_NOTIFICATION_API_URL=http://frontend:5000
+      - EPOCHALQUANT_NOTIFICATION_API_URL=http://frontend-agon:5000
       - EPOCHALQUANT_AGENT_URL=http://agent:3000
       # Everything defaults to warn; only our own crate logs at info. A bare
       # `info` also enables every dependency's info stream (hyper, rustls,

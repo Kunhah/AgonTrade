@@ -1,0 +1,26 @@
+flowchart LR
+D["Dashboard"] --> W1["Builder"]
+D --> W2["Markets"]
+D --> W3["Corretoras"]
+D --> W4["Automação"]
+D --> W5["Opções"]
+D --> W6["Operações"]
+D --> W7["Marketplace"]
+D --> W8["Blockchain"]
+D --> W9["Admin"]
+W1 --> W1a["Criar bot · lista de bots · abas por bot"]
+W2 --> W2a["Painel de derivativos · Sentimento ·<br/>Ferramentas de mercado · Leitor de gráfico ·<br/>Notícias e tom · Tamanho de posição · Glossário"]
+W3 --> W3a["Adicionar · editar · rotacionar · revogar chaves"]
+W4 --> W4a["Ordem limite · DCA · Copy trading ·<br/>Sniper · Portfólio"]
+W5 --> W5a["Cadeia, VRP, risco, ordens,<br/>hedge, rolar e fechar posições"]
+W6 --> W6a["Relatórios · Auditoria · Uso do plano ·<br/>Segurança · Ciclo de vida · Gestão de risco"]
+W6 --> W6b["Risco da org · Organização"]
+W7 --> W7a["Estratégias publicadas · comprar · copiar"]
+W8 --> W8a["Painéis Solana e EVM"]
+W9 --> W9a["Usuários · métricas de negócio · avisos"]
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+class D,W1,W2,W3,W4,W5,W6,W7,W1a,W2a,W3a,W4a,W5a,W6a,W7a auth
+class W8,W8a paid
+class W6b,W9,W9a adm

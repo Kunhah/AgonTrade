@@ -1,0 +1,29 @@
+flowchart TD
+V["Visitante chega"] --> H["Home /{lang}"]
+H --> PR["Preços /pricing"]
+H --> BL["Blog e Notícias"]
+H --> SEO["Landing SEO<br/>/trade/{ativo}/{exchange}<br/>/trade-on/{exchange}<br/>/compare/{concorrente}"]
+H --> GUIA["Guias: iniciante,<br/>API de corretora, JSON de bot"]
+H --> DL["Download apps Android"]
+H --> SUP["Suporte / FAQ"]
+H --> BIZ["Empresas /business"]
+H --> T["Ferramentas grátis /tools"]
+H --> FB["Freebies /freebies"]
+BL --> NL["Assinar newsletter"]
+T --> T1["Tamanho de posição"]
+T --> T2["Analisador de diário de trades"]
+T --> T3["Backtest de portfólio"]
+T --> T4["Leitor de gráfico (foto)"]
+T1 & T2 & T3 & T4 --> Q{"Cota diária<br/>acabou?"}
+Q -- não --> RES["Resultado"]
+Q -- sim --> WALL["Parede de conta:<br/>crie conta grátis<br/>e use sem limite"]
+FB --> FBF["Nome + e-mail"] --> FBE["Recebe materiais por e-mail"]
+BIZ --> BIZR["Formulário /business/request"] --> LEAD["Lead para vendas<br/>(resposta 24–48h)"]
+PR --> CTA["Começar / Assinar"]
+WALL --> REG["Cadastro"]
+CTA --> REG
+SEO --> REG
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+class V,H,PR,BL,SEO,GUIA,DL,SUP,BIZ,T,FB,NL,T1,T2,T3,T4,Q,RES,WALL,FBF,FBE,CTA,REG pub
+class BIZR,LEAD adm

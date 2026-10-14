@@ -1,0 +1,30 @@
+flowchart TD
+B["Bot selecionado"] --> R["Aba Pesquisa → Rodar nova pesquisa"]
+R --> MD{"Simples ou Avançado?"}
+MD -- Simples --> F["Nome da pesquisa, início e fim, símbolo, período,<br/>saldo inicial, candles históricos, limiar de sinal,<br/>sensibilidade de compra e venda,<br/>taxa (bps), slippage (bps)"]
+MD -- Avançado --> J["Template completo do runner em JSON"]
+F & J --> K{"Qual teste?"}
+K -- Backtest --> BT["Reprodução histórica"]
+K -- "Monte Carlo" --> MC["Iterações, passos do horizonte,<br/>trades por passo"]
+K -- "Walk-forward" --> WF["Segmentos (máximo pelo plano)"]
+K -- "Relatório completo" --> RR["Backtest + permutação de timing<br/>+ walk-forward com significância<br/>+ Monte Carlo + custos"]
+BT & MC & WF & RR --> Q{"Cota diária do plano"}
+Q -- acabou --> UP["Popup de upgrade"]
+Q -- ok --> RUNR["Banner 'executando' no card do bot"]
+RUNR --> RES["Resultados: retorno, drawdown, trades<br/>+ lista de backtests recentes"]
+RES --> VD{"Veredito do relatório"}
+VD -- APROVADO --> GO["Sinal verde para operar em real<br/>→ 'Promover para real' no card"]
+VD -- REPROVADO --> FIX["Ajustar parâmetros ou trocar de estratégia"] --> R
+VD -- "PRECISA DE MAIS DADOS" --> MORE["Deixar rodando em simulação<br/>e testar de novo depois"]
+B --> ML["Aba ML: atualizar status → treinar modelo<br/>→ backtest treino/teste com e sem ML<br/>→ ganho do ML, importância das features"]
+ML --> MLQ{"Plano VIP ou superior?"}
+MLQ -- não --> UP
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class B,R,MD,F,J,K,RES,VD,FIX,MORE auth
+class BT,MC,WF,RR,Q,UP,RUNR,ML,MLQ paid
+class GO novo

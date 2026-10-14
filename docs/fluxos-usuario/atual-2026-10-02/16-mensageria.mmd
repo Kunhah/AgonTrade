@@ -1,0 +1,23 @@
+flowchart TD
+U["Usuário abre o bot"] --> ST["/start · /help · /guide"]
+ST --> PUB["Sem login: /public (preços, taxas,<br/>planos, gás, cotação) · /market · /agent"]
+ST --> AC{"Tem conta?"}
+AC -- não --> REG["/register email senha [usuário]<br/>(cria conta Free)"]
+AC -- sim --> LOG["/login usuário senha"]
+REG --> LOG
+LOG --> SUB["/subscribe alerts | daily | weekly | all<br/>(alertas chegam no chat)"]
+LOG --> CMD["Comandos com login"]
+CMD --> C1["/bots · /trades · /brokers · /credentials"]
+CMD --> C2["/backtests · /montecarlo · /risk"]
+CMD --> C3["/limit · /dca · /copy · /sniper · /portfolio"]
+CMD --> C4["/swaps (Solana e EVM) · /connectwallet"]
+CMD --> C5["/marketplace · /orgs · /audit · /reports"]
+CMD --> C6["/billing checkout | portal | crypto · /usage"]
+CMD --> C7["/alerts · /notifications · /profile"]
+CMD --> OUT["/logout (desliga entrega de alertas)"]
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+class U,ST,PUB,AC,REG ext
+class LOG,SUB,CMD,C1,C2,C3,C5,C7,OUT auth
+class C4,C6 paid

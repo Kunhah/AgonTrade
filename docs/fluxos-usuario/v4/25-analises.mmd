@@ -1,0 +1,20 @@
+flowchart TD
+A["Menu → Análises"] --> HB{"Tem bots?"}
+HB -- não --> EMP["'Ainda não há bots' →<br/>Criar meu primeiro bot"]
+HB -- sim --> ACC["Performance da conta (bots + arbitragem):<br/>P&L vitalício · retorno sobre o capital (anualizado) ·<br/>Sharpe · drawdown máximo · bots ativos"]
+ACC --> ACC2["Retornos mensais e anuais · curva de capital ·<br/>drawdown · volume no tempo · P&L por hora e por<br/>dia da semana · melhor/pior hora e dia ·<br/>P&L e retorno por bot"]
+HB -- sim --> SEL["Escolhe um bot (botões no topo)"]
+SEL --> IND["Indicadores ao vivo: preço, volume, RSI, MACD,<br/>EMAs, VWAP, Bollinger, sinal"]
+SEL --> PERF["Resumo: trades, taxa de acerto, ganhos, perdas,<br/>P&L, trade médio, melhor e pior · fator de lucro ·<br/>nocional médio · recomendação · último trade"]
+SEL --> HIST["Histórico de trades: lado, qtd, total, P&L, horário"]
+SEL --> LOG["Registro de atividade: cada avaliação do mercado,<br/>o que decidiu e por quê (TRADE, ENTER, EXIT,<br/>REBALANCE, WARMUP, ERROR)"]
+AG["Menu → Agente (chat com IA)"] --> AG1["Pergunta livre ou sugestões: configurar bot,<br/>backtest vs. real, tamanho de posição"]
+AG1 --> AG2["Resposta com contexto da plataforma"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class A,HB,ACC,ACC2,SEL,IND,PERF,HIST,LOG,AG,AG1,AG2 auth
+class EMP novo

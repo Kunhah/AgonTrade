@@ -1,0 +1,14 @@
+flowchart LR
+L["Login de admin + código por e-mail"] --> V["Painel admin"]
+V --> V1["Usuários"]
+V --> V2["Métricas de negócio"]
+V --> V3["Credenciais, ordens, risco,<br/>auditoria, relatórios"]
+V --> V4["Editar estratégias do marketplace"]
+L --> D["Aba Admin no dashboard: avisos e broadcast"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class L,V,V1,V2,V3,V4,D adm

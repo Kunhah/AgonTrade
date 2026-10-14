@@ -1,0 +1,29 @@
+flowchart TD
+B0["Builder"] --> SRC{"Ponto de partida"}
+SRC -- "Do zero" --> F["Formulário: corretora, símbolo,<br/>estratégia, tamanho de posição"]
+SRC -- "Estratégia validada /<br/>quiz de iniciante" --> F
+SRC -- "Preset / Marketplace" --> F
+SRC -- "JSON do bot" --> F
+F --> MODE{"Simulação ou ao vivo?"}
+MODE --> CREATE["Criar bot"]
+CREATE --> CAP{"Limite de bots<br/>do plano?"}
+CAP -- "estourou" --> UPS["Upsell / upgrade"]
+CAP -- ok --> CARD["Card do bot na lista"]
+CARD --> RS["Pesquisa"]
+RS --> R1["Backtest"]
+RS --> R2["Monte Carlo"]
+RS --> R3["Walk-forward"]
+RS --> R4["Relatório de pesquisa completo<br/>APROVADO / REPROVADO / PRECISA DE MAIS DADOS"]
+CARD --> START["Iniciar"]
+START --> RUN["Rodando"]
+RUN --> TABS["Abas do bot: Gráfico, Análises,<br/>Indicadores, Histórico, Pesquisa,<br/>ML, Trade manual, Config"]
+RUN --> RISK["Limites de risco<br/>(perda diária, tamanho máx.)"]
+RUN --> ALRT["Notificações de trade<br/>e de limites de PnL"]
+RUN --> STOP["Parar"]
+CARD --> PUB["Publicar no marketplace"]
+CARD --> DEL["Excluir"]
+TABS --> EXP["Relatório de trades<br/>JSON / CSV"]
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+class B0,SRC,F,MODE,CREATE,CARD,START,RUN,TABS,RISK,ALRT,STOP,DEL,EXP,PUB auth
+class CAP,UPS,RS,R1,R2,R3,R4 paid

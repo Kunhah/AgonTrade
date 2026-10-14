@@ -1,0 +1,19 @@
+flowchart TD
+M["/marketplace"] --> BR["Estratégias: preço, cópias,<br/>licença, avaliações"]
+BR --> BUY{"Grátis ou paga?"}
+BUY -- grátis --> CP["Copiar para minha conta"]
+BUY -- paga --> PAY["Comprar"] --> CP
+CP --> WZ["Vira um bot no Construtor"]
+BR --> RT["Avaliar estratégia"]
+MY["Meu bot"] --> PUBF["Publicar: título, descrição,<br/>tipo, risco, preço, config"] --> M
+PRE["/trading-presets"] --> PS["Presets testados em backtest"] --> AP["Aplicar com um clique"] --> WZ
+CT["/copy-trading"] -. "redireciona" .-> PRE
+FEAT["Líderes em destaque"] --> FOL{"Seguir em simulação ou real?"} --> WZ
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class M,BR,BUY,RT,MY,PUBF,PRE,PS,CT,FEAT,CP,WZ,AP auth
+class PAY,FOL paid

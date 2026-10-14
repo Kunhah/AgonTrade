@@ -1,0 +1,20 @@
+flowchart TD
+U["O usuário escolhe só:<br/>ativo, spot ou futuros,<br/>alavancagem (futuros) e valor"] --> T{"Tipo de operação"}
+T -- "Spot pela carteira" --> TK{"O token existe<br/>na rede da carteira (Polygon)?"}
+TK -- sim --> AG["Agregador EpochalQuant<br/>cota todas as DEXs da rede"]
+TK -- não --> PP1["Spot como perpétuo 1x, só compra<br/>(nunca abre venda a descoberto)"] --> EX2
+AG --> BEST["Escolhe a rota de menor custo total:<br/>taxa + slippage + gás"]
+BEST --> EX1["Executa o swap pelo contrato"]
+T -- "Futuros com alavancagem" --> PP["Backend escolhe o protocolo de perpétuos<br/>e usa a chave de trading aprovada"]
+T -- "Simulação" --> SIMD["Preços públicos do protocolo de perpétuos<br/>(sem chave, sem ordem real)"]
+PP --> EX2["Abre a posição com a alavancagem escolhida"]
+T -- "Exchange conectada (API)" --> CEX["Ordem direto na exchange do usuário"]
+EX1 & EX2 & CEX --> SHOW["O usuário vê: preço executado, taxa total,<br/>alavancagem e PnL<br/>(nunca o nome da DEX ou do protocolo)"]
+classDef pub fill:#3c6fd81f,stroke:#3c6fd8,stroke-width:1.5px
+classDef auth fill:#0b7a5a1f,stroke:#0b7a5a,stroke-width:1.5px
+classDef paid fill:#9b4dca1f,stroke:#9b4dca,stroke-width:1.5px
+classDef adm fill:#c2410c1f,stroke:#c2410c,stroke-width:1.5px
+classDef ext fill:#6b72801f,stroke:#6b7280,stroke-width:1.5px
+classDef novo fill:#f59e0b2e,stroke:#d97706,stroke-width:2.5px,stroke-dasharray:6 3
+class CEX ext
+class U,T,TK,AG,BEST,EX1,PP,PP1,EX2,SIMD,SHOW novo

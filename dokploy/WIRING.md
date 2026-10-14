@@ -216,6 +216,12 @@ its own flag, all defaulting to off:
 | `ARB_RUN_PROFILES` | `false` | arbitrage trading is genuinely live |
 | `VOLATILE_SCREENER_ENABLED` | `false` | the dashboard's volatile screen is wanted |
 | `PERP_SPREAD_SCREENER_ENABLED` | `false` | the perp-spread table is wanted |
+| `P2P_SCREENER_ENABLED` | `false` | the P2P (fiat <-> USDT) table is wanted; `P2P_SCREENER_FIATS` picks the currencies |
+| `P2P_PAPER_BOTS_ENABLED` | `true` | set `false` to stop P2P paper bots; they only run where the P2P screener runs, and not with `ARB_RUN_PROFILES` |
+| `P2P_RECORD_OUT` | unset | you want to backtest P2P later: a path (`.gz` recommended) on a mounted volume |
+| `FUNDING_SCREENER_ENABLED` | `false` | the funding-rate arbitrage table (11 perp venues) is wanted |
+| `TRIANGULAR_SCREENER_ENABLED` | `false` | the single-venue triangular table is wanted |
+| `DEX_CEX_SCREENER_ENABLED` | `false` | the DEX vs CEX table is wanted; set `KYBERSWAP_CLIENT_ID` if KyberSwap issues you one |
 | `STABLECOIN_SCREENER_ENABLED` | `false` | the stablecoin screen is wanted |
 | `ARB_LATENCY_DISABLED` | `true` (hardcoded) | see the note below |
 
