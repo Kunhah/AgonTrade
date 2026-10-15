@@ -1,6 +1,6 @@
-# EpochalQuant on Solana — Technical Reference
+# AgonTrade on Solana — Technical Reference
 
-This document explains how the Solana side of EpochalQuant works, in
+This document explains how the Solana side of AgonTrade works, in
 plain language. It's the engineering reference; the grant pitch lives in
 [AUDD_GRANT.md](AUDD_GRANT.md).
 
@@ -101,7 +101,7 @@ disabled.
 
 ## 3. The Anchor program — `epochal_swap`
 
-[Source code](EpochalQuant_Frontend/solana_program/programs/epochal_swap/src/)
+[Source code](AgonTrade_Frontend/solana_program/programs/epochal_swap/src/)
 
 ### Accounts (PDAs)
 
@@ -169,7 +169,7 @@ stablecoin rotations or position-management swaps).
 
 ---
 
-## 4. The bot integration — [solana.rs](EpochalQuant_Bot/src/web3/chains/solana.rs)
+## 4. The bot integration — [solana.rs](AgonTrade_Bot/src/web3/chains/solana.rs)
 
 Implements the project's chain-agnostic `Chain` trait so the rest of
 the bot doesn't know it's talking to Solana. Two main methods:
@@ -211,17 +211,17 @@ on the bot side:
 
 | Endpoint | Module | Purpose |
 |---|---|---|
-| `GET  /api/v1/solana/treasury` | [solana_treasury.rs](EpochalQuant_Bot/src/api/solana_treasury.rs) | Public counters: total settled volume, fees, profit. |
-| `GET  /api/solana/config` | [solana_state.rs](EpochalQuant_Bot/src/api/solana_state.rs) | Deployment metadata: settlement mint, decimals, fee receiver, Pyth status. |
-| `GET  /api/solana/presets` | [solana_state.rs](EpochalQuant_Bot/src/api/solana_state.rs) | Known stablecoin presets (AUDD today; USDC/USDT can be added). |
-| `GET  /api/solana/vault/{owner}` | [solana_state.rs](EpochalQuant_Bot/src/api/solana_state.rs) | Read a user's `UserVault` PDA — HWM, lifetime volume + fees. |
-| `GET  /api/solana/risk_config/{owner}` | [solana_state.rs](EpochalQuant_Bot/src/api/solana_state.rs) | Read a user's `RiskConfig` PDA — caps + allowlist. |
-| `POST /api/solana/build/init_vault` | [solana_user_actions.rs](EpochalQuant_Bot/src/api/solana_user_actions.rs) | Build an unsigned `initialize_user_vault` tx. |
-| `POST /api/solana/build/deposit` | [solana_user_actions.rs](EpochalQuant_Bot/src/api/solana_user_actions.rs) | Build an unsigned `deposit` tx. |
-| `POST /api/solana/build/withdraw` | [solana_user_actions.rs](EpochalQuant_Bot/src/api/solana_user_actions.rs) | Build an unsigned `withdraw` tx. |
-| `POST /api/solana/build/update_risk_config` | [solana_user_actions.rs](EpochalQuant_Bot/src/api/solana_user_actions.rs) | Build an unsigned `update_risk_config` tx. |
-| `POST /api/solana/build/relay_swap` | [solana_user_actions.rs](EpochalQuant_Bot/src/api/solana_user_actions.rs) | Fetch a Jupiter route and build an unsigned `relay_swap` tx (no vault, no fee). |
-| `POST /api/solana/submit_signed_tx` | [solana_user_actions.rs](EpochalQuant_Bot/src/api/solana_user_actions.rs) | Forward a wallet-signed tx to the chain. |
+| `GET  /api/v1/solana/treasury` | [solana_treasury.rs](AgonTrade_Bot/src/api/solana_treasury.rs) | Public counters: total settled volume, fees, profit. |
+| `GET  /api/solana/config` | [solana_state.rs](AgonTrade_Bot/src/api/solana_state.rs) | Deployment metadata: settlement mint, decimals, fee receiver, Pyth status. |
+| `GET  /api/solana/presets` | [solana_state.rs](AgonTrade_Bot/src/api/solana_state.rs) | Known stablecoin presets (AUDD today; USDC/USDT can be added). |
+| `GET  /api/solana/vault/{owner}` | [solana_state.rs](AgonTrade_Bot/src/api/solana_state.rs) | Read a user's `UserVault` PDA — HWM, lifetime volume + fees. |
+| `GET  /api/solana/risk_config/{owner}` | [solana_state.rs](AgonTrade_Bot/src/api/solana_state.rs) | Read a user's `RiskConfig` PDA — caps + allowlist. |
+| `POST /api/solana/build/init_vault` | [solana_user_actions.rs](AgonTrade_Bot/src/api/solana_user_actions.rs) | Build an unsigned `initialize_user_vault` tx. |
+| `POST /api/solana/build/deposit` | [solana_user_actions.rs](AgonTrade_Bot/src/api/solana_user_actions.rs) | Build an unsigned `deposit` tx. |
+| `POST /api/solana/build/withdraw` | [solana_user_actions.rs](AgonTrade_Bot/src/api/solana_user_actions.rs) | Build an unsigned `withdraw` tx. |
+| `POST /api/solana/build/update_risk_config` | [solana_user_actions.rs](AgonTrade_Bot/src/api/solana_user_actions.rs) | Build an unsigned `update_risk_config` tx. |
+| `POST /api/solana/build/relay_swap` | [solana_user_actions.rs](AgonTrade_Bot/src/api/solana_user_actions.rs) | Fetch a Jupiter route and build an unsigned `relay_swap` tx (no vault, no fee). |
+| `POST /api/solana/submit_signed_tx` | [solana_user_actions.rs](AgonTrade_Bot/src/api/solana_user_actions.rs) | Forward a wallet-signed tx to the chain. |
 | `POST /api/solana/quote` | existing | Get a Jupiter quote (bot-side dispatch). |
 | `POST /api/solana/swap` | existing | Execute a quote via `swap_via_jupiter` or `settle` depending on output mint. |
 
@@ -232,7 +232,7 @@ and the dashboard POSTs the signed blob back to `/submit_signed_tx`.
 
 ## 4c. Frontend dashboard — `/solana`
 
-[pages/solana_dashboard.rs](EpochalQuant_Frontend/frontend/src/pages/solana_dashboard.rs)
+[pages/solana_dashboard.rs](AgonTrade_Frontend/frontend/src/pages/solana_dashboard.rs)
 is the user-facing page that surfaces every Solana feature in one
 screen. Four panels:
 
@@ -264,12 +264,12 @@ the account dropdown.
 The action panel uses a real Solana wallet adapter — Phantom,
 Backpack, or Solflare. Two layers make this work:
 
-* **[solana_wallet_bridge.js](EpochalQuant_Frontend/static/solana_wallet_bridge.js)**
+* **[solana_wallet_bridge.js](AgonTrade_Frontend/static/solana_wallet_bridge.js)**
   — small JS shim loaded by `index.html`. Detects the installed
   wallet, lazy-loads `@solana/web3.js` from a pinned CDN URL on first
   use, and exposes `window.epochalSolana.{isAvailable, connect,
   signAndSend, signOnly}`.
-* **[utils/solana_wallet.rs](EpochalQuant_Frontend/frontend/src/utils/solana_wallet.rs)**
+* **[utils/solana_wallet.rs](AgonTrade_Frontend/frontend/src/utils/solana_wallet.rs)**
   — wasm-bindgen Rust facade. Calls into the JS bridge via
   `js_sys::Reflect`, awaits the returned Promises, and parses the
   results into typed `ConnectResult` / `SignAndSendResult` structs
@@ -303,7 +303,7 @@ dashboard POSTs to `/api/solana/submit_signed_tx`. The current default
 is `signAndSend` because it has better UX (the wallet shows the
 confirmation immediately).
 
-## 5. The treasury indexer — [solana_treasury.rs](EpochalQuant_Bot/src/api/solana_treasury.rs)
+## 5. The treasury indexer — [solana_treasury.rs](AgonTrade_Bot/src/api/solana_treasury.rs)
 
 Reads `SwapExecuted` and `Settled` events from the program's logs,
 aggregates atomic counters, and exposes them at:
@@ -340,7 +340,7 @@ event to Postgres so counters survive restarts and are query-able.
 
 ---
 
-## 6. The agent toolset — [solana_tools.rs](EpochalQuant_Agent/src/solana_tools.rs)
+## 6. The agent toolset — [solana_tools.rs](AgonTrade_Agent/src/solana_tools.rs)
 
 Exposes 5 OpenAI/Anthropic-shaped function-calling tools so an LLM
 agent can interact with the Solana side conversationally:
@@ -394,7 +394,7 @@ and don't need them.
 ## 8. Adding a new stablecoin
 
 1. **Add a preset** (optional but conventional). In
-   [state.rs::presets](EpochalQuant_Frontend/solana_program/programs/epochal_swap/src/state.rs):
+   [state.rs::presets](AgonTrade_Frontend/solana_program/programs/epochal_swap/src/state.rs):
    ```rust
    pub mod usdc {
        use anchor_lang::prelude::Pubkey;
@@ -425,7 +425,7 @@ feed id is the disabled sentinel.
 ## 9. Deploy checklist
 
 1. Replace the placeholder `declare_id!` in
-   [lib.rs](EpochalQuant_Frontend/solana_program/programs/epochal_swap/src/lib.rs)
+   [lib.rs](AgonTrade_Frontend/solana_program/programs/epochal_swap/src/lib.rs)
    with the real deployed program id.
 2. `anchor build && anchor deploy --provider.cluster devnet` first;
    then mainnet after audit.

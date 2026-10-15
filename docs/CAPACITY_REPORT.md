@@ -1,4 +1,4 @@
-# EpochalQuant — VPS Capacity Report
+# AgonTrade — VPS Capacity Report
 
 **Date:** 2026-05-17
 **Hardware tested:** single Hostinger VPS hosting the entire stack

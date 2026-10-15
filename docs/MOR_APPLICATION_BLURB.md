@@ -38,14 +38,14 @@ Apply to all three; expect dLocal ≥ FastSpring > EBANX on odds.
 
 ## 1. One-line business description (short field)
 
-> EpochalQuant is a subscription **B2C software (SaaS)** platform that lets users
+> AgonTrade is a subscription **B2C software (SaaS)** platform that lets users
 > automate and rigorously back-test their own trading rules on the user's own
 > connected exchange accounts. It is **non-custodial** — we never hold customer
 > funds, fiat, or crypto — and provide no investment advice.
 
 ## 2. Detailed business description (long field)
 
-> EpochalQuant is a cloud software product sold by paid subscription. Customers
+> AgonTrade is a cloud software product sold by paid subscription. Customers
 > connect their **own** third-party cryptocurrency exchange accounts using their
 > own API keys and use our software to (a) configure trading rules, (b)
 > back-test those rules against historical data with rigorous rolling

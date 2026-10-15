@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Active-bot capacity test for the EpochalQuant backend.
+Active-bot capacity test for the AgonTrade backend.
 
 Background
 ----------
@@ -40,7 +40,7 @@ Usage
 -----
   # 1. Create + start 100 bots, watch the VPS in another terminal
   python3 loadtest/bot_capacity.py \\
-    --base-url https://api.epochalquant.cloud \\
+    --base-url https://api.agontrade.cloud \\
     --admin-email admin@yourdomain.com \\
     --admin-password '...' \\
     --admin-secret "$INTERNAL_SYNC_SECRET" \\
@@ -212,7 +212,7 @@ class Phase:
 def login(cfg: TestConfig) -> str:
     """Return a JWT for the admin/login user.
 
-    The EpochalQuant_Bot backend's POST /api/auth/login takes
+    The AgonTrade_Bot backend's POST /api/auth/login takes
     {"username", "password"} (NOT email) and returns
     {"access_token", "refresh_token", ...}.
     """
@@ -595,7 +595,7 @@ def mode_teardown(cfg: TestConfig) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--base-url", required=True, help="e.g. http://localhost:5000 (via SSH tunnel) or https://api.epochalquant.cloud")
+    p.add_argument("--base-url", required=True, help="e.g. http://localhost:5000 (via SSH tunnel) or https://api.agontrade.cloud")
     p.add_argument("--admin-username", required=False, help="username field, not email — required unless --jwt is used")
     p.add_argument("--admin-password", required=False, help="required unless --jwt is used")
     p.add_argument("--jwt", required=False, help="skip login: use this access_token directly (e.g. obtained from frontend /api/auth/login)")
@@ -729,7 +729,7 @@ def main() -> None:
         config_pairs=config_pairs,
     )
 
-    print(f"=== EpochalQuant bot-capacity test  run_id={cfg.run_id}  mode={args.mode} ===")
+    print(f"=== AgonTrade bot-capacity test  run_id={cfg.run_id}  mode={args.mode} ===")
     print(f"target: {cfg.base_url}  target_user_id: {cfg.target_user_id}")
 
     if args.mode == "sweep":

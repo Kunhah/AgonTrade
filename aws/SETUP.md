@@ -3,7 +3,7 @@
 Goal: move transactional + marketing email off Resend onto Amazon SES (the
 cheapest option) without ever getting the account suspended or running up a
 surprise bill. The application side already supports all of this — see
-`EpochalQuant_Frontend/backend/src/email_service.rs`. This doc is the AWS
+`AgonTrade_Frontend/backend/src/email_service.rs`. This doc is the AWS
 operator runbook.
 
 ## What's already wired in the app
@@ -15,7 +15,7 @@ operator runbook.
   (e.g. a free tier exhausted) rolls reactively to the next configured
   provider; unconfigured providers are skipped. SMTP uses `lettre` (STARTTLS,
   port 587), tuned for SES, as the last-resort link. Full table + DNS notes in
-  [`EpochalQuant_Frontend/backend/EMAIL_PROVIDERS.md`](../EpochalQuant_Frontend/backend/EMAIL_PROVIDERS.md).
+  [`AgonTrade_Frontend/backend/EMAIL_PROVIDERS.md`](../AgonTrade_Frontend/backend/EMAIL_PROVIDERS.md).
 - **Configurable Resend base URL** — `RESEND_BASE_URL` lets the same adapter
   target a self-hosted [Freesend](https://github.com/mokshablr/Freesend) relay.
 - **Cost circuit-breaker** — `EMAIL_DAILY_CAP` counted in Valkey
@@ -60,7 +60,7 @@ reputation pause can never lock a user out of their account.
 2. **Verify the domain** in SES → *Verified identities*:
    - Easy DKIM: add the 3 CNAME records SES gives you.
    - SPF: add `TXT @  "v=spf1 include:amazonses.com ~all"`.
-   - DMARC: add `TXT _dmarc  "v=DMARC1; p=quarantine; rua=mailto:dmarc@epochalquant.cloud"`.
+   - DMARC: add `TXT _dmarc  "v=DMARC1; p=quarantine; rua=mailto:dmarc@agontrade.cloud"`.
 
 3. **Request production access** (SES → *Account dashboard* → request to leave
    the sandbox). Until then you can only send to verified addresses.
@@ -73,7 +73,7 @@ reputation pause can never lock a user out of their account.
    SMTP_PORT=587
    SMTP_USERNAME=<from SES>
    SMTP_PASSWORD=<from SES>
-   RESEND_FROM_EMAIL=EpochalQuant <no-reply@epochalquant.cloud>
+   RESEND_FROM_EMAIL=AgonTrade <no-reply@agontrade.cloud>
    EMAIL_WARMUP_START_DATE=<today, YYYY-MM-DD>
    EMAIL_DAILY_CAP=<your comfort ceiling>
    ```
@@ -90,12 +90,12 @@ reputation pause can never lock a user out of their account.
 
    # Webhook subscription (see "Bounce/complaint webhook" below before enabling).
    aws sns subscribe --topic-arn $FEEDBACK_ARN --protocol https \
-     --notification-endpoint https://epochalquant.cloud/api/webhooks/ses \
+     --notification-endpoint https://agontrade.cloud/api/webhooks/ses \
      --region $REGION
 
    # Route the SES identity's Bounce + Complaint notifications to the topic.
    aws sesv2 put-email-identity-feedback-attributes \
-     --email-identity epochalquant.cloud --email-forwarding-enabled \
+     --email-identity agontrade.cloud --email-forwarding-enabled \
      --region $REGION
    # (Or set Bounce/Complaint SNS topics on the identity in the console.)
    ```

@@ -10,7 +10,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/docker_bootstrap.sh"
-HASHER_MANIFEST="${SCRIPT_DIR}/../EpochalQuant_Frontend/backend/Cargo.toml"
+HASHER_MANIFEST="${SCRIPT_DIR}/../AgonTrade_Frontend/backend/Cargo.toml"
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "This script must be run as root."
@@ -36,12 +36,12 @@ fi
 
 if [[ "${1:-}" == "" ]]; then
   echo "Usage: $0 <postgres_container_name> [database] [user]"
-  echo "Example: $0 dokploy-postgres epochalquant postgres"
+  echo "Example: $0 dokploy-postgres agontrade postgres"
   exit 2
 fi
 
 POSTGRES_CONTAINER="$1"
-DATABASE_NAME="${2:-epochalquant}"
+DATABASE_NAME="${2:-agontrade}"
 DATABASE_USER="${3:-postgres}"
 
 EMAILS=(

@@ -1,6 +1,6 @@
-# EpochalQuant AI Agent API Implementation Guide
+# AgonTrade AI Agent API Implementation Guide
 
-This document is written for an AI agent, solutions engineer, or developer assistant that needs to explain the EpochalQuant API to third parties who want to integrate with it.
+This document is written for an AI agent, solutions engineer, or developer assistant that needs to explain the AgonTrade API to third parties who want to integrate with it.
 
 It is not just a route dump. It explains:
 
@@ -13,16 +13,16 @@ It is not just a route dump. It explains:
 
 The guide is based on the current implementation in:
 
-- `EpochalQuant_Bot/src/api/mod.rs`
-- `EpochalQuant_Bot/src/bin/main.rs`
-- `EpochalQuant_Bot/src/graphql/mod.rs`
-- `EpochalQuant_Bot/src/grpc/mod.rs`
-- `EpochalQuant_Agent/src/main.rs`
-- `EpochalQuant_Frontend/backend/src/main.rs`
+- `AgonTrade_Bot/src/api/mod.rs`
+- `AgonTrade_Bot/src/bin/main.rs`
+- `AgonTrade_Bot/src/graphql/mod.rs`
+- `AgonTrade_Bot/src/grpc/mod.rs`
+- `AgonTrade_Agent/src/main.rs`
+- `AgonTrade_Frontend/backend/src/main.rs`
 
 ## 1. What Exists
 
-EpochalQuant currently exposes four relevant API surfaces:
+AgonTrade currently exposes four relevant API surfaces:
 
 1. Core trading backend
    - Main business API for bots, trading, research, portfolio, copy trading, risk, orgs, credentials, reports, and product APIs.
@@ -43,7 +43,7 @@ EpochalQuant currently exposes four relevant API surfaces:
 
 ## 2. Which API Surface Should an Integrator Use?
 
-If an external developer asks "which EpochalQuant API should I implement against?", use this rule:
+If an external developer asks "which AgonTrade API should I implement against?", use this rule:
 
 1. Use the frontend backend `/api/*` surface for browser-facing or app-facing integrations.
    - It is the most integration-friendly entrypoint.
@@ -124,8 +124,8 @@ Product APIs support two access patterns:
    - Paid plans only: key creation and every API-key call are refused for `UserTier::Free` with 403 `paid_plan_required` (a downgraded user's keys stop working without being revoked; list/revoke stay open).
    - Acts as the owner, bounded by the owner's tier limits. No credits are charged (`DEFAULT_CREDITS_PER_CALL = 0`); each call is still logged to `api_product_usage`.
    - Auth failures return real status codes: 401 (missing/unknown/revoked/expired key), 403 (key lacks the product permission).
-   - A remote MCP server at `<site>/mcp` (Streamable HTTP, stateless, `EpochalQuant_Frontend/backend/src/mcp.rs`) exposes the same routes as tools and forwards each call with the caller's key, so auth and limits are identical. It also accepts the key as `Authorization: Bearer eqapi_live_...`.
-   - Agents onboard by reading `<site>/SKILL.md`, served by the frontend backend from `EpochalQuant_Frontend/backend/agent/SKILL.md`.
+   - A remote MCP server at `<site>/mcp` (Streamable HTTP, stateless, `AgonTrade_Frontend/backend/src/mcp.rs`) exposes the same routes as tools and forwards each call with the caller's key, so auth and limits are identical. It also accepts the key as `Authorization: Bearer eqapi_live_...`.
+   - Agents onboard by reading `<site>/SKILL.md`, served by the frontend backend from `AgonTrade_Frontend/backend/agent/SKILL.md`.
 
 ## 5. Service-by-Service Breakdown
 
@@ -449,7 +449,7 @@ The catalog route also reports:
 
 The core service also exposes gRPC on a separate port.
 
-Service: `epochalquant.bot.BotService`
+Service: `agontrade.bot.BotService`
 
 Methods:
 
@@ -857,7 +857,7 @@ Important implementation caveats from the current code:
 
 If someone asks:
 
-### "How do I integrate EpochalQuant quickly?"
+### "How do I integrate AgonTrade quickly?"
 
 Answer:
 
@@ -891,4 +891,4 @@ If the implementer only needs one recommendation, give them this:
 4. Use `/api/bots`, `/api/trading`, `/api/portfolio`, `/api/orgs`, and `/api/risk/limits` for authenticated trading-platform features.
 5. Use `/api/agent/chat` for chat/assistant experiences.
 
-That is the cleanest mental model of the current EpochalQuant implementation.
+That is the cleanest mental model of the current AgonTrade implementation.

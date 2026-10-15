@@ -1,6 +1,6 @@
 # Commercial Readiness — Open Items
 
-Status snapshot for taking EpochalQuant live commercially. Engineering items
+Status snapshot for taking AgonTrade live commercially. Engineering items
 have owners/fixes; the legal/regulatory section is **for counsel, not
 engineering** — it gates launch regardless of code state.
 
@@ -17,7 +17,7 @@ platform's largest liability.
 |------|-------|--------|
 | `/api/credentials/{id}/reveal` cross-tenant IDOR | **FIXED** — now requires `require_org_role(Admin)` on the org path | done |
 | Withdrawal-scope enforcement on exchange keys | **PARTIAL** — Binance verified (`apiRestrictions`), keys with withdrawals enabled rejected; `WITHDRAWAL_SCOPE_STRICT=true` rejects any unverifiable key | Add per-exchange checks where the API supports it (Bybit `query-api`, …); others stay `Unknown` |
-| Master key custody | **STRONG (self-hosted)** — keyring KEK rotation (`MASTER_ENCRYPTION_KEYS` + `kid`) **plus per-tenant envelope encryption**: each user/org has its own Data Encryption Key, wrapped under the KEK, in `tenant_data_keys`. Vault credentials + bot inline keys are encrypted per-tenant (software KMS, no external service — runs on the existing VPS). Runbook in `EpochalQuant_Bot/docs/KEY_ROTATION.md`. | Optional later: external KMS/HSM (a `KekProvider` seam); per-tenant **DEK** rotation tooling; bring webhook signing secrets onto DEKs |
+| Master key custody | **STRONG (self-hosted)** — keyring KEK rotation (`MASTER_ENCRYPTION_KEYS` + `kid`) **plus per-tenant envelope encryption**: each user/org has its own Data Encryption Key, wrapped under the KEK, in `tenant_data_keys`. Vault credentials + bot inline keys are encrypted per-tenant (software KMS, no external service — runs on the existing VPS). Runbook in `AgonTrade_Bot/docs/KEY_ROTATION.md`. | Optional later: external KMS/HSM (a `KekProvider` seam); per-tenant **DEK** rotation tooling; bring webhook signing secrets onto DEKs |
 | DB transit TLS | **FIXED + verified** — `DATABASE_SSLMODE` honored in both pools; verified locally with `verify-full` (wrong CA correctly rejected). Setup recipe in `docs/POSTGRES_TLS.md` | Replicate the recipe in dokploy (gen certs, enable PG `ssl=on`, set the 2 env vars) |
 | Reveal-secret pattern | **FIXED** — `/api/credentials/{id}/reveal` returns metadata only (`secrets_write_only: true`); secrets are never decrypted to the client. Changing a key requires re-entry via rotate. | done |
 | Argon2id on the encrypt/decrypt hot path | **FIXED** — new records derive the data key with HKDF-SHA256 (`KDF_VERSION_HKDF`); Argon2id retained only to decrypt pre-migration records. | done |

@@ -19,17 +19,17 @@ sudo apt update && sudo apt install -y k6
 k6 run loadtest/basic.js
 
 # 3. Ramp test (where does p95 break?)
-k6 run -e BASE_URL=https://epochalquant.cloud loadtest/ramp.js
+k6 run -e BASE_URL=https://agontrade.cloud loadtest/ramp.js
 
 # 4. Spike test (does it recover?)
-k6 run -e BASE_URL=https://epochalquant.cloud loadtest/spike.js
+k6 run -e BASE_URL=https://agontrade.cloud loadtest/spike.js
 
 # 5. Sustained test — leave it running 30 minutes, watch Netdata for creep
-k6 run -e BASE_URL=https://epochalquant.cloud -e DURATION=30m loadtest/sustained.js
+k6 run -e BASE_URL=https://agontrade.cloud -e DURATION=30m loadtest/sustained.js
 
 # 6. Real auth path — Postgres + Valkey + JWT (use a dedicated test user!)
 k6 run \
-  -e BASE_URL=https://epochalquant.cloud \
+  -e BASE_URL=https://agontrade.cloud \
   -e TEST_EMAIL=loadtest@example.com \
   -e TEST_PASSWORD='set-a-strong-one' \
   loadtest/login_flow.js
@@ -128,7 +128,7 @@ asking how many **active trading bots** the backend can run.
 
 ### Why it's different
 
-Each active bot in EpochalQuant is a HashMap entry inside the trading
+Each active bot in AgonTrade is a HashMap entry inside the trading
 engine, not a tokio task. On every market kline tick, a single
 `websocket_signal_loop` walks the entire HashMap and runs
 `strategy.analyze()` per bot. The first wall is therefore:
@@ -158,7 +158,7 @@ Run the sweep from your laptop:
 RUN_ID=$(date +%s)
 
 python3 loadtest/bot_capacity.py \
-  --base-url https://api.epochalquant.cloud \
+  --base-url https://api.agontrade.cloud \
   --admin-email admin@yourdomain.com \
   --admin-password '...' \
   --admin-secret "$INTERNAL_SYNC_SECRET" \
@@ -171,7 +171,7 @@ python3 loadtest/bot_capacity.py \
 While that's running, **on the VPS**:
 
 ```bash
-bash /opt/EpochalQuant/loadtest/observe_backend.sh
+bash /opt/AgonTrade/loadtest/observe_backend.sh
 ```
 
 That tails the live backend container and shows the only thing that
@@ -220,11 +220,11 @@ have two ways to make cleanup automatic:
 
    ```bash
    # First time — confirm it would do the right thing
-   DRY_RUN=1 sudo /opt/EpochalQuant/scripts/cleanup_loadtest_bots.sh
+   DRY_RUN=1 sudo /opt/AgonTrade/scripts/cleanup_loadtest_bots.sh
 
    # Then add to root crontab
    sudo crontab -e
-   # 15 3 * * * /opt/EpochalQuant/scripts/cleanup_loadtest_bots.sh \
+   # 15 3 * * * /opt/AgonTrade/scripts/cleanup_loadtest_bots.sh \
    #     >>/var/log/cleanup_loadtest_bots.log 2>&1
    ```
 

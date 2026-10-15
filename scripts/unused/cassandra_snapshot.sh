@@ -8,18 +8,18 @@
 # clear them from the source.
 #
 # Run from cron, e.g.:
-#   0 3 * * * /opt/EpochalQuant/scripts/cassandra_snapshot.sh >>/var/log/cassandra_snapshot.log 2>&1
+#   0 3 * * * /opt/AgonTrade/scripts/cassandra_snapshot.sh >>/var/log/cassandra_snapshot.log 2>&1
 #
 # Env (all optional):
 #   CASSANDRA_CONTAINER  default cassandra
-#   KEYSPACE             default epochalquant (use "" to snapshot all)
+#   KEYSPACE             default agontrade (use "" to snapshot all)
 #   BACKUP_ROOT          default /var/backups/cassandra
 #   RETAIN_DAYS          default 7
 
 set -euo pipefail
 
 CONTAINER="${CASSANDRA_CONTAINER:-cassandra}"
-KEYSPACE="${KEYSPACE:-epochalquant}"
+KEYSPACE="${KEYSPACE:-agontrade}"
 BACKUP_ROOT="${BACKUP_ROOT:-/var/backups/cassandra}"
 RETAIN_DAYS="${RETAIN_DAYS:-7}"
 

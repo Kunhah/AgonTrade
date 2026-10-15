@@ -277,7 +277,7 @@ def wasm_import_modules(data: bytes):
     """Return the set of import *module* names declared by a wasm binary.
 
     Under `wasm-bindgen --target web` most of these are satisfied from the JS glue's
-    imports object and never fetched (e.g. './epochalquant_frontend_bg.js', which does not
+    imports object and never fetched (e.g. './agontrade_frontend_bg.js', which does not
     exist on disk and legitimately never will). But a module name the glue neither provides
     nor imports is unsatisfiable at instantiation time -- that is exactly what
     './__wasm_split.js' was.
@@ -521,8 +521,8 @@ def glob_hits(inventory, pattern):
 
 
 def detect_mode(inventory):
-    has_dx = bool(glob_hits(inventory, "assets/epochalquant_frontend-*.js"))
-    has_mono = "epochalquant_frontend.js" in inventory
+    has_dx = bool(glob_hits(inventory, "assets/agontrade_frontend-*.js"))
+    has_mono = "agontrade_frontend.js" in inventory
     if has_dx and has_mono:
         return "ambiguous"
     if has_dx:
@@ -619,9 +619,9 @@ def check_mode_invariants(mode, expect_mode, inventory, tree, table_cfg, verifie
                         f"die with 'is not a function'."))
 
     # The glue must actually be reachable from the page graph, not merely present on disk.
-    if mode == "wasmpack" and "/epochalquant_frontend.js" not in verifier.visited_js:
+    if mode == "wasmpack" and "/agontrade_frontend.js" not in verifier.visited_js:
         findings.append(Finding(
-            "INVARIANT", "/epochalquant_frontend.js", "", "",
+            "INVARIANT", "/agontrade_frontend.js", "", "",
             "the monolith glue exists but no HTML page references it (directly or via a "
             "modulepreload hint), so nothing would ever load it"))
 

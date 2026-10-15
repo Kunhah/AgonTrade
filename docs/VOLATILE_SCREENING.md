@@ -24,7 +24,7 @@ GET /api/v1/volatile-screen
 Or run one credential-free snapshot:
 
 ```bash
-cd EpochalQuant_Arbitrage
+cd AgonTrade_Arbitrage
 ARB_RUN_MODE=screen-volatile cargo run --quiet
 ```
 

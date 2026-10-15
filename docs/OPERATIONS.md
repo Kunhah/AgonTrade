@@ -1,6 +1,6 @@
 # Operations — VPS / Dokploy runbook
 
-This is the playbook for running EpochalQuant on a single Hostinger VPS
+This is the playbook for running AgonTrade on a single Hostinger VPS
 under Dokploy. It pulls together everything you need for **visibility,
 isolation, defense, load testing, and backups** — the five things that
 matter while you're still on a single VPS.
@@ -18,7 +18,7 @@ matter while you're still on a single VPS.
 | Backups | [`scripts/`](scripts/) | Cassandra snapshot, Valkey RDB, Postgres dump |
 | Container limits | [`dokploy/`](dokploy/) | `cpus:` / `mem_limit:` per service |
 | Edge rate limiting | [`dokploy/backend.compose.yml`](dokploy/backend.compose.yml) | Traefik per-IP limiter |
-| App rate limiting | [`EpochalQuant_Frontend/backend/src/main.rs`](EpochalQuant_Frontend/backend/src/main.rs) | Governor on `/api/auth/*` etc. |
+| App rate limiting | [`AgonTrade_Frontend/backend/src/main.rs`](AgonTrade_Frontend/backend/src/main.rs) | Governor on `/api/auth/*` etc. |
 | Bandwidth accounting | [`scripts/vps_bandwidth_report.sh`](../scripts/vps_bandwidth_report.sh) | Public NIC separate from Docker bridge traffic |
 
 ## First-time setup on a fresh VPS
@@ -28,8 +28,8 @@ matter while you're still on a single VPS.
 ssh root@<VPS_IP>
 
 # 2. Clone (or pull) the repo
-cd /opt && git clone https://github.com/<you>/EpochalQuant.git
-cd EpochalQuant
+cd /opt && git clone https://github.com/<you>/AgonTrade.git
+cd AgonTrade
 
 # 3. Install Netdata + custom alerts (replace with your home/office IP)
 ALLOW_FROM=YOUR.HOME.IP.ADDR sudo bash monitoring/install_netdata.sh
@@ -43,10 +43,10 @@ sudo apt update && sudo apt install -y k6
 # 5. Schedule backups in cron
 sudo crontab -e
 # Add:
-#   0 3 * * * /opt/EpochalQuant/scripts/cassandra_snapshot.sh    >>/var/log/cassandra_snapshot.log    2>&1
-#   30 3 * * * /opt/EpochalQuant/scripts/valkey_backup.sh        >>/var/log/valkey_backup.log        2>&1
-#   0 4 * * * /opt/EpochalQuant/scripts/postgres_backup.sh       >>/var/log/postgres_backup.log      2>&1
-#   15 3 * * * /opt/EpochalQuant/scripts/cleanup_loadtest_bots.sh >>/var/log/cleanup_loadtest_bots.log 2>&1
+#   0 3 * * * /opt/AgonTrade/scripts/cassandra_snapshot.sh    >>/var/log/cassandra_snapshot.log    2>&1
+#   30 3 * * * /opt/AgonTrade/scripts/valkey_backup.sh        >>/var/log/valkey_backup.log        2>&1
+#   0 4 * * * /opt/AgonTrade/scripts/postgres_backup.sh       >>/var/log/postgres_backup.log      2>&1
+#   15 3 * * * /opt/AgonTrade/scripts/cleanup_loadtest_bots.sh >>/var/log/cleanup_loadtest_bots.log 2>&1
 
 # 6. Set up UptimeRobot (5 min)
 #    See monitoring/uptime_robot.md
@@ -94,11 +94,11 @@ The L2 sample interval only reduces local writes; reducing its public ingress
 requires fewer symbols or stopping the collector.
 
 The Compose default reuses locally present images (`pull_policy: missing`). For
-a planned release, set `EPOCHALQUANT_IMAGE_PULL_POLICY=always` for that one
+a planned release, set `agontrade_IMAGE_PULL_POLICY=always` for that one
 deployment, preferably with immutable image tags; reset it to `missing`
 afterward. This prevents routine reconciliations from downloading updated
 `:latest` layers unexpectedly. The backend also never seeds historical market
-data during startup; use `EPOCHALQUANT_SEED_PAST_DATA=1` only for a one-off,
+data during startup; use `agontrade_SEED_PAST_DATA=1` only for a one-off,
 operator-approved bootstrap.
 
 ## Defense layers (already in place)

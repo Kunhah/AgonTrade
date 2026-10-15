@@ -22,9 +22,9 @@ services:
     # They accumulate until the container cannot even be stopped. tini reaps
     # them and costs one process.
     init: true
-    image: ${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
+    image: ${agontrade_AGENT_IMAGE:-docker.io/kunhah/agontrade-agent:latest}
     # Pull a new image only when a release explicitly opts in.
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       - RUST_LOG=info
       - PORT=3000
@@ -40,7 +40,7 @@ services:
       - OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
       - LLAMA_ENDPOINT=${LLAMA_ENDPOINT:-}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
-      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-agontrade}
       - VALKEY_URL=redis://valkey:6379
       - VALKEY_POOL_MAX_SIZE=${VALKEY_POOL_MAX_SIZE:-20}
       - VALKEY_POOL_MIN_IDLE=${VALKEY_POOL_MIN_IDLE:-2}

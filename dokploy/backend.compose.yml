@@ -27,8 +27,8 @@
 #   COMPOSE_PROFILES              "telegram" on live color, empty on idle color
 #
 # Optional env:
-#   BACKEND_APP_DOMAIN            api.epochalquant.cloud (or whatever you use for backend HTTPS)
-#   BACKEND_GRPC_DOMAIN           grpc.epochalquant.cloud
+#   BACKEND_APP_DOMAIN            api.agontrade.cloud (or whatever you use for backend HTTPS)
+#   BACKEND_GRPC_DOMAIN           grpc.agontrade.cloud
 #   BACKEND_CPU_LIMIT, BACKEND_MEM_LIMIT  (scale-on-switch)
 
 services:
@@ -44,9 +44,9 @@ services:
     # them and costs one process.
     init: true
     container_name: backend-${STACK_COLOR:-blue}
-    image: ${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
+    image: ${agontrade_BACKEND_IMAGE:-docker.io/kunhah/agontrade-backend:latest}
     # Pull only on an explicitly requested release deployment.
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
       - APP_ENV=${BACKEND_APP_ENV:-production}
@@ -58,7 +58,7 @@ services:
       # The `::postgres=debug` override is kept available but off by default:
       # it was a debugging aid, and debug-level logging of the database layer
       # is the single noisiest thing this process can be asked to do.
-      - RUST_LOG=${BACKEND_RUST_LOG:-warn,epochalquant=info,epochalquant_backend=info}
+      - RUST_LOG=${BACKEND_RUST_LOG:-warn,agontrade=info,agontrade_backend=info}
       - PORT=5000
       - GRPC_PORT=5001
       - STACK_COLOR=${STACK_COLOR:-blue}
@@ -68,15 +68,15 @@ services:
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
       - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
-      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
-      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
+      - JWT_ISSUER=${JWT_ISSUER:-agontrade}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-agontrade-users}
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
       - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
 
       # Cassandra (single shared instance on dokploy-network)
       - CASSANDRA_NODES=cassandra:9042
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
-      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-agontrade}
       - CASSANDRA_REPLICATION_FACTOR=${CASSANDRA_REPLICATION_FACTOR:-1}
 
       # PostgreSQL — Dokploy-managed database service. Set
@@ -108,10 +108,10 @@ services:
       # higher timeframes locally. See docs/TIMEFRAME_AGGREGATION.md.
       - TIMEFRAME_AGGREGATION_ENABLED=${TIMEFRAME_AGGREGATION_ENABLED:-false}
       # Market history is never downloaded as a deployment side effect.
-      - EPOCHALQUANT_SEED_PAST_DATA=${EPOCHALQUANT_SEED_PAST_DATA:-0}
-      - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud}
+      - agontrade_SEED_PAST_DATA=${agontrade_SEED_PAST_DATA:-0}
+      - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://agontrade.cloud,https://www.agontrade.cloud}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-AgonTrade <no-reply@agontrade.cloud>}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
 
       # Postgres connect retry budget (matches the resilient connect helper)
@@ -134,9 +134,9 @@ services:
       - "traefik.enable=${TRAEFIK_ENABLE:-false}"
       - "traefik.docker.network=dokploy-network"
       # HTTPS ingress for the backend HTTP API (api.* domain or wherever
-      # your frontend's EPOCHALQUANT_BACKEND_URL points). Dokploy's
+      # your frontend's agontrade_BACKEND_URL points). Dokploy's
       # Traefik already terminates TLS on the websecure entrypoint.
-      - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.rule=Host(`${BACKEND_APP_DOMAIN:-api.epochalquant.cloud}`)"
+      - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.rule=Host(`${BACKEND_APP_DOMAIN:-api.agontrade.cloud}`)"
       - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.entrypoints=websecure"
       - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.tls=true"
       - "traefik.http.routers.eq-backend-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
@@ -164,7 +164,7 @@ services:
       # or weak INTERNAL_SYNC_SECRET can never be exercised from the internet.
       # Higher priority than the catch-all backend router; ipallowlist limited
       # to loopback means every public source IP gets 403 (Traefik v3).
-      - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.rule=Host(`${BACKEND_APP_DOMAIN:-api.epochalquant.cloud}`) && PathPrefix(`/api/internal`)"
+      - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.rule=Host(`${BACKEND_APP_DOMAIN:-api.agontrade.cloud}`) && PathPrefix(`/api/internal`)"
       - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.entrypoints=websecure"
       - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.tls=true"
       - "traefik.http.routers.eq-backend-internal-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
@@ -175,20 +175,20 @@ services:
 
       # ── gRPC-Web router ─────────────────────────────────────────────
       # The bot service speaks gRPC-Web on port 5001 (tonic_web::GrpcWebLayer).
-      # We expose it under the FRONTEND apex (`epochalquant.cloud`) so the
+      # We expose it under the FRONTEND apex (`agontrade.cloud`) so the
       # WASM client is same-origin (no CORS preflight) and reuses the cookie.
       # Traefik routes by Host + PathPrefix, so this lives next to the REST
-      # router (which is on `api.epochalquant.cloud`) without conflict.
+      # router (which is on `api.agontrade.cloud`) without conflict.
       #
-      # Browser flow: page at https://epochalquant.cloud → WASM POSTs to
-      # https://epochalquant.cloud/epochalquant.bot.BotService/ListBots →
-      # Traefik matches PathPrefix `/epochalquant.bot.` → forwards to this
+      # Browser flow: page at https://agontrade.cloud → WASM POSTs to
+      # https://agontrade.cloud/agontrade.bot.BotService/ListBots →
+      # Traefik matches PathPrefix `/agontrade.bot.` → forwards to this
       # backend container's port 5001 (which is tonic-web).
       #
       # This is a SEPARATE router (and a separate Traefik service pinned to
       # port 5001) from the REST router above (port 5000). The dual-router
       # setup is necessary because Traefik load-balancer pins to ONE port.
-      - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.rule=Host(`${FRONTEND_APP_DOMAIN:-epochalquant.cloud}`) && PathPrefix(`/epochalquant.bot.`)"
+      - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.rule=Host(`${FRONTEND_APP_DOMAIN:-agontrade.cloud}`) && PathPrefix(`/agontrade.bot.`)"
       - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.entrypoints=websecure"
       - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.tls=true"
       - "traefik.http.routers.eq-backend-grpc-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
@@ -201,7 +201,7 @@ services:
       # leaders recompute worker. Used to be baked into the image
       # (~742 MB); now lives in a named docker volume so it persists
       # across deploys. It is intentionally not filled on first boot;
-      # set EPOCHALQUANT_SEED_PAST_DATA=1 only for an approved one-off
+      # set agontrade_SEED_PAST_DATA=1 only for an approved one-off
       # historical-data bootstrap.
       - past_data:/app/past_data
     networks:
@@ -221,17 +221,17 @@ services:
     # them and costs one process.
     init: true
     container_name: telegram-${STACK_COLOR:-blue}
-    image: ${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: ${agontrade_TELEGRAM_IMAGE:-docker.io/kunhah/agontrade-telegram:latest}
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     profiles:
       - telegram
     environment:
       - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?TELOXIDE_TOKEN required when telegram profile is active}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
-      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
-      - EPOCHALQUANT_API_URL=http://backend-${STACK_COLOR:-blue}:5000
-      - EPOCHALQUANT_NOTIFICATION_API_URL=http://frontend-${STACK_COLOR:-blue}:5000
-      - EPOCHALQUANT_AGENT_URL=http://agent:3000
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-agontrade}
+      - agontrade_API_URL=http://backend-${STACK_COLOR:-blue}:5000
+      - agontrade_NOTIFICATION_API_URL=http://frontend-${STACK_COLOR:-blue}:5000
+      - agontrade_AGENT_URL=http://agent:3000
       - RUST_LOG=info
     cpus: ${TELEGRAM_CPU_LIMIT:-0.10}
     mem_limit: ${TELEGRAM_MEM_LIMIT:-256m}

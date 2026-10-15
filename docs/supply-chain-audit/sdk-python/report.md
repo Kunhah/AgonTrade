@@ -1,8 +1,8 @@
 # Supply Chain Risk Report — `python`
 
-**Scanned:** `/home/kunhah/Code/EpochalQuant/EpochalQuant_Bot/sdks/python`  
-**Manifests read:** `pyproject.toml`, `uv.lock`  
-**Scanned at:** 2026-08-21T23:48:27+00:00  
+**Scanned:** `/home/kunhah/Code/AgonTrade/AgonTrade_Bot/sdks/python`
+**Manifests read:** `pyproject.toml`, `uv.lock`
+**Scanned at:** 2026-08-21T23:48:27+00:00
 **Direct dependencies:** 3 (PyPI 3)
 
 ## Summary

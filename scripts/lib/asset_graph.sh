@@ -60,7 +60,7 @@ verify_frontend_asset_graph() {
     --tree        "$work/tree"
     --inventory   "$work/inventory.txt"
     --routes      "$root_dir/scripts/web_routes.json"
-    --backend-src "$root_dir/EpochalQuant_Frontend/backend/src/main.rs"
+    --backend-src "$root_dir/AgonTrade_Frontend/backend/src/main.rs"
   )
   [[ -n "$expect_mode" ]] && args+=(--expect-mode "$expect_mode")
 

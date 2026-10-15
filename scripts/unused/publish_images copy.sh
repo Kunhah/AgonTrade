@@ -17,10 +17,10 @@ ensure_docker_running
 IMAGE_TAG=${IMAGE_TAG:-}
 ROLLBACK_TAG=${ROLLBACK_TAG:-previous}
 
-frontend_image=${KAIROS_FRONTEND_IMAGE:-ghcr.io/kunhah/epochalquant-frontend:latest}
-backend_image=${KAIROS_BACKEND_IMAGE:-ghcr.io/kunhah/epochalquant-backend:latest}
-telegram_image=${KAIROS_TELEGRAM_IMAGE:-ghcr.io/kunhah/epochalquant-telegram:latest}
-discord_image=${KAIROS_DISCORD_IMAGE:-ghcr.io/kunhah/epochalquant-discord:latest}
+frontend_image=${KAIROS_FRONTEND_IMAGE:-ghcr.io/kunhah/agontrade-frontend:latest}
+backend_image=${KAIROS_BACKEND_IMAGE:-ghcr.io/kunhah/agontrade-backend:latest}
+telegram_image=${KAIROS_TELEGRAM_IMAGE:-ghcr.io/kunhah/agontrade-telegram:latest}
+discord_image=${KAIROS_DISCORD_IMAGE:-ghcr.io/kunhah/agontrade-discord:latest}
 
 build_and_push() {
   local image="$1"
@@ -45,7 +45,7 @@ build_and_push() {
   docker push "$target_image"
 }
 
-build_and_push "$frontend_image" "EpochalQuant_Frontend"
-build_and_push "$backend_image" "EpochalQuant_Bot"
-build_and_push "$telegram_image" "EpochalQuant_Telegram"
-build_and_push "$discord_image" "EpochalQuant_Discord"
+build_and_push "$frontend_image" "AgonTrade_Frontend"
+build_and_push "$backend_image" "AgonTrade_Bot"
+build_and_push "$telegram_image" "AgonTrade_Telegram"
+build_and_push "$discord_image" "AgonTrade_Discord"

@@ -41,7 +41,7 @@ The apps are listed in dependency order. Deploy them top to bottom.
 
 In Dokploy: **Databases → New Postgres**.
 - Name: `eq-postgres`
-- Database name: `epochalquant`
+- Database name: `agontrade`
 - User: `postgres` (default)
 - Password: set a strong one
 - Network: `dokploy-network`
@@ -50,7 +50,7 @@ After it shows healthy, open it and copy the **Internal Connection URL**
 shown in the database panel. It looks like:
 
 ```
-postgresql://postgres:<password>@eq-postgres-db-<id>:5432/epochalquant
+postgresql://postgres:<password>@eq-postgres-db-<id>:5432/agontrade
 ```
 
 This is your `POSTGRES_DATABASE_URL`. Save it — you'll paste it into
@@ -131,15 +131,15 @@ Point Hostinger DNS at your VPS IP. You need three records:
 
 | Type | Name | Value | Why |
 |---|---|---|---|
-| A | `@` | `<VPS IP>` | Apex domain `epochalquant.cloud` |
-| CNAME | `www` | `epochalquant.cloud` | `www.epochalquant.cloud` |
-| A | `api` | `<VPS IP>` | `api.epochalquant.cloud` (backend) |
+| A | `@` | `<VPS IP>` | Apex domain `agontrade.cloud` |
+| CNAME | `www` | `agontrade.cloud` | `www.agontrade.cloud` |
+| A | `api` | `<VPS IP>` | `api.agontrade.cloud` (backend) |
 
-Wait for propagation (usually a few minutes; check with `dig epochalquant.cloud`).
+Wait for propagation (usually a few minutes; check with `dig agontrade.cloud`).
 
 ## First sanity check
 
-Open `https://epochalquant.cloud`. You should hit `eq-frontend-blue`,
+Open `https://agontrade.cloud`. You should hit `eq-frontend-blue`,
 which calls `backend-blue` over `dokploy-network`. Stripe-driven pages
 should work; the `/api/payment/*` endpoints will return 200 instead of
 503.
@@ -169,7 +169,7 @@ want to verify your work:
 | `RESEND_API_KEY` | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
 | `GROQ_API_KEY` | — | — | — | ✓ | — | — | — | — |
 | `BACKEND_APP_DOMAIN` | — | — | — | — | api... | api... | — | — |
-| `FRONTEND_APP_DOMAIN` | — | — | — | — | — | — | epochalquant.cloud | epochalquant.cloud |
+| `FRONTEND_APP_DOMAIN` | — | — | — | — | — | — | agontrade.cloud | agontrade.cloud |
 | `*_CPU_LIMIT` / `*_MEM_LIMIT` | — | — | — | — | prod | idle | prod | idle |
 
 ### Free online tools (`/tools/...`)
@@ -259,7 +259,7 @@ should stay off unless a specific research task needs it.
 
 Values actually found on the production host, for reference:
 
-* `epochalquant-full-stack-ibvubd` (the stack that pulled the 33.2 GB) had
+* `agontrade-full-stack-ibvubd` (the stack that pulled the 33.2 GB) had
   `ARB_LATENCY_DISABLED="false"` sitting in its `.env`. This is exactly the
   value the hardcoded `true` above exists to defeat — delete it.
 * There is a **second, older** Dokploy app, `arbitrage-arbitragefullstack-bx5cc5`,
@@ -318,7 +318,7 @@ outbound. At the 300 s default that is roughly **22 MB/hour** (~220 MB per
 
 Add a webhook in [Stripe Dashboard → Webhooks](https://dashboard.stripe.com/webhooks):
 
-- Endpoint URL: `https://epochalquant.cloud/api/payment/webhook`
+- Endpoint URL: `https://agontrade.cloud/api/payment/webhook`
 - Events: `checkout.session.completed`, `invoice.payment_succeeded`, `customer.subscription.deleted`, `customer.subscription.updated`
 
 After creating, copy the **Signing secret** Stripe shows — that's

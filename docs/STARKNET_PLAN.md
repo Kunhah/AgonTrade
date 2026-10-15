@@ -64,7 +64,7 @@ To confirm in the Phase 0 spike:
 
 ## 4. Phase 0 — spike (2–3 days)
 
-Throwaway code under `EpochalQuant_Bot/examples/starknet_probe.rs`:
+Throwaway code under `AgonTrade_Bot/examples/starknet_probe.rs`:
 
 1. From Rust, get a real mainnet quote with `integratorFees=30` and build the
    calls for a test wallet.
@@ -81,12 +81,12 @@ Phase 1 depends on it.
 
 ## 5. Phase 1 — wallet swaps (non-custodial, no contract)
 
-### 5.1 Bot (`EpochalQuant_Bot`)
+### 5.1 Bot (`AgonTrade_Bot`)
 
 **Dependencies** (`Cargo.toml`): `starknet` (providers + core types) for reads
 and felt/u256 handling. Phase 1 does not sign anything server-side.
 
-**Chain abstraction** — [web3/chains/mod.rs](../EpochalQuant_Bot/src/web3/chains/mod.rs):
+**Chain abstraction** — [web3/chains/mod.rs](../AgonTrade_Bot/src/web3/chains/mod.rs):
 - Add `ChainKind::Starknet`.
 - Add `pub mod starknet;` and a `"starknet"` arm in
   `ChainRegistry::build_chain`.
@@ -120,7 +120,7 @@ The fee comes from `ExecuteRequest.fee_bps`, resolved by
 tier pricing stays in one place.
 
 **New file** `src/api/starknet_swaps.rs`, modeled on
-[solana_swaps.rs](../EpochalQuant_Bot/src/api/solana_swaps.rs) and reusing its
+[solana_swaps.rs](../AgonTrade_Bot/src/api/solana_swaps.rs) and reusing its
 quote-id cache pattern:
 
 | Route | Handler | Auth |
@@ -133,10 +133,10 @@ quote-id cache pattern:
 | `GET /api/starknet/analytics` | same filter | authenticated |
 | `POST /api/products/dex/starknet/quote` | product/credits-metered quote | product middleware, as for Solana |
 
-Register them in [api/mod.rs](../EpochalQuant_Bot/src/api/mod.rs) next to the
+Register them in [api/mod.rs](../AgonTrade_Bot/src/api/mod.rs) next to the
 Solana routes (public block ~L267, authenticated ~L1278, products ~L1526).
 
-**Small edits** — [public_trading.rs](../EpochalQuant_Bot/src/api/public_trading.rs):
+**Small edits** — [public_trading.rs](../AgonTrade_Bot/src/api/public_trading.rs):
 add `"starknet": ["STRK", "ETH", "USDC", "USDT", "WBTC"]` to the supported
 tokens, a Starknet entry in `get_gas_prices` (unit STRK), and a
 `"starknet"` arm in `estimate_transaction_cost`.
@@ -145,18 +145,18 @@ tokens, a Starknet entry in `get_gas_prices` (unit STRK), and a
 five tokens above. Check the USDC address at build time: Starknet has had both
 bridged USDC and Circle's native USDC, and we should quote the native one.
 
-### 5.2 Frontend (`EpochalQuant_Frontend`) — both brands
+### 5.2 Frontend (`AgonTrade_Frontend`) — both brands
 
-Per the two-brand setup, all of this ships to EpochalQuant (5000) and Agon
+Per the two-brand setup, all of this ships to AgonTrade (5000) and Agon
 Finance (8080) from the same tree. Write user-facing brand text as the exact
-word `EpochalQuant` so `scripts/apply_brand.sh` rewrites it. Chain and wallet
+word `AgonTrade` so `scripts/apply_brand.sh` rewrites it. Chain and wallet
 logos are not brand images, so they need no Agon counterpart.
 
 | File | Change |
 |------|--------|
 | `static/starknet_wallet_bridge.js` (new) | `window.epochalStarknet` with `isAvailable()`, `connect()` → `{address}`, `execute(calls)` → `{transactionHash}`. Wraps `get-starknet` so Ready/Argent X and Braavos both work; loaded lazily like the Solana bridge. |
 | `frontend/index.html` | Script tag for the bridge; add its CDN origin to the CSP if needed. |
-| `frontend/src/utils/starknet_wallet.rs` (new) | wasm facade, same shape as [solana_wallet.rs](../EpochalQuant_Frontend/frontend/src/utils/solana_wallet.rs). |
+| `frontend/src/utils/starknet_wallet.rs` (new) | wasm facade, same shape as [solana_wallet.rs](../AgonTrade_Frontend/frontend/src/utils/solana_wallet.rs). |
 | `frontend/src/pages/starknet_dashboard.rs` (new) | Connect → pick tokens → quote (show AVNU fee and our fee separately, price impact, gas in STRK) → build → `execute` in the wallet → poll `/track`. |
 | `frontend/src/app.rs` | `#[route("/starknet")]` and `#[route("/:lang/starknet")]`, like `/solana` at L653/L791. |
 | `frontend/src/pages/evm_dashboard.rs`, `dashboard.rs` | Add Starknet to the chain switcher / embed next to Solana. |
@@ -177,7 +177,7 @@ STARKNET_CHAIN_ID=SN_MAIN
 AVNU_API_BASE=https://starknet.api.avnu.fi
 AVNU_API_KEY=                                         # only if Phase 0 shows it's needed
 STARKNET_FEE_RECIPIENT=0x...                          # our fee account (a deployed account contract)
-STARKNET_INTEGRATOR_NAME=EpochalQuant
+STARKNET_INTEGRATOR_NAME=AgonTrade
 ```
 
 If construction fails (for example a missing `STARKNET_FEE_RECIPIENT`), the
@@ -221,9 +221,9 @@ wallet-specific session keys. Session-key support differs between wallets and
 cannot enforce our risk limits or fee, so a vault contract is the reliable
 path.
 
-**Contract** (Cairo 2 / Scarb, new directory `EpochalQuant_Frontend/starknet_contracts/epochal_vault`,
+**Contract** (Cairo 2 / Scarb, new directory `AgonTrade_Frontend/starknet_contracts/epochal_vault`,
 next to `solana_program/`), mirroring
-[state.rs](../EpochalQuant_Frontend/solana_program/programs/epochal_swap/src/state.rs):
+[state.rs](../AgonTrade_Frontend/solana_program/programs/epochal_swap/src/state.rs):
 
 | Solana (`epochal_swap`) | Starknet (`epochal_vault`) |
 |-------------------------|----------------------------|
@@ -242,7 +242,7 @@ Pass `integratorFees = 0` on the AVNU routes the vault executes, so the fee is
 charged only once, by our contract at settle.
 
 **Bot side:**
-- `StarknetSigner` in [signer.rs](../EpochalQuant_Bot/src/web3/chains/signer.rs)
+- `StarknetSigner` in [signer.rs](../AgonTrade_Bot/src/web3/chains/signer.rs)
   wrapping a `starknet-rs` `SingleOwnerAccount` (operator account address +
   key).
 - `StarknetChain::execute` → operator multicall to `swap_via_avnu` / `settle`.
@@ -254,7 +254,7 @@ charged only once, by our contract at settle.
 - New env vars: `STARKNET_OPERATOR_ADDRESS`, `STARKNET_OPERATOR_PRIVATE_KEY`,
   `EPOCHAL_VAULT_CONTRACT`, `STARKNET_SETTLEMENT_TOKEN`.
 
-**Agent** — [solana_tools.rs](../EpochalQuant_Agent/src/solana_tools.rs) →
+**Agent** — [solana_tools.rs](../AgonTrade_Agent/src/solana_tools.rs) →
 `starknet_tools.rs` with the same five tools (treasury, quote, settle, read
 vault, update risk config).
 

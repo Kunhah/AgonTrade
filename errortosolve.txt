@@ -3,7 +3,7 @@
  => => resolve docker.io/library/rust:1.88-slim@sha256:38bc5a86d998772d4aec2348656ed21438d20fcdce2795b56ca434cf21430d89                     0.0s
  => CACHED [stage-1 1/5] FROM docker.io/library/debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa9062  0.0s
  => => resolve docker.io/library/debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251               0.0s
- => [auth] kunhah/epochalquant-agent:pull token for registry-1.docker.io                                                                    0.0s
+ => [auth] kunhah/agontrade-agent:pull token for registry-1.docker.io                                                                    0.0s
  => [stage-1 2/5] WORKDIR /app                                                                                                              0.1s
  => CACHED [builder 2/6] WORKDIR /app                                                                                                       0.0s
  => CACHED [builder 3/6] RUN apt-get update  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends     ca-certifica  0.0s
@@ -11,8 +11,8 @@
  => CACHED [builder 5/6] COPY src src                                                                                                       0.0s
  => CACHED [builder 6/6] RUN --mount=type=cache,id=agent-cargo-registry,target=/usr/local/cargo/registry,sharing=locked     --mount=type=c  0.0s
  => [stage-1 3/5] RUN apt-get update  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl  &  7.4s
- => [stage-1 4/5] RUN groupadd --system --gid 10001 epochalquant  && useradd  --system --uid 10001 --gid epochalquant --home-dir /app --sh  0.2s
- => [stage-1 5/5] COPY --from=builder /app/epochalquant-agent /usr/local/bin/epochalquant-agent                                             0.1s
+ => [stage-1 4/5] RUN groupadd --system --gid 10001 agontrade  && useradd  --system --uid 10001 --gid agontrade --home-dir /app --sh  0.2s
+ => [stage-1 5/5] COPY --from=builder /app/agontrade-agent /usr/local/bin/agontrade-agent                                             0.1s
  => exporting to oci image format                                                                                                           1.9s
  => => exporting layers                                                                                                                     0.8s
  => => preparing layers for inline cache                                                                                                    0.0s
@@ -21,38 +21,38 @@
  => => sending tarball                                                                                                                      1.0s
  => importing to docker                                                                                                                     0.0s
 ------
- > importing cache manifest from docker.io/kunhah/epochalquant-agent:20260920-184231-55ba0d0a:
+ > importing cache manifest from docker.io/kunhah/agontrade-agent:20260920-184231-55ba0d0a:
 ------
-  Smoke test: docker.io/kunhah/epochalquant-agent:20260920-184231-55ba0d0a (entry=/usr/local/bin/epochalquant-agent, min=1048576B, timeout=5s)
-  Smoke test passed (size=4741392B, first-line: EpochalQuant agent started without LLM provider: set GROQ_API_KEY, OPENROUTER_API_KEY, or LLAMA_ENDPOINT for the agent)
-The push refers to repository [docker.io/kunhah/epochalquant-agent]
-774043ccc8cc: Mounted from kunhah/epochalquant-backend 
-c30d7ecea173: Pushed 
-1fe2a3d70177: Pushed 
-64778c08bb68: Pushed 
-6fe78a15dc70: Pushed 
+  Smoke test: docker.io/kunhah/agontrade-agent:20260920-184231-55ba0d0a (entry=/usr/local/bin/agontrade-agent, min=1048576B, timeout=5s)
+  Smoke test passed (size=4741392B, first-line: AgonTrade agent started without LLM provider: set GROQ_API_KEY, OPENROUTER_API_KEY, or LLAMA_ENDPOINT for the agent)
+The push refers to repository [docker.io/kunhah/agontrade-agent]
+774043ccc8cc: Mounted from kunhah/agontrade-backend
+c30d7ecea173: Pushed
+1fe2a3d70177: Pushed
+64778c08bb68: Pushed
+6fe78a15dc70: Pushed
 20260920-184231-55ba0d0a: digest: sha256:8f706deebf0d4761d73b27cd9c425f7e3c8535ef8d7291dc90867cf17d7aaf56 size: 1242
-The push refers to repository [docker.io/kunhah/epochalquant-agent]
-1fe2a3d70177: Layer already exists 
-774043ccc8cc: Layer already exists 
-c30d7ecea173: Layer already exists 
-64778c08bb68: Layer already exists 
-6fe78a15dc70: Layer already exists 
+The push refers to repository [docker.io/kunhah/agontrade-agent]
+1fe2a3d70177: Layer already exists
+774043ccc8cc: Layer already exists
+c30d7ecea173: Layer already exists
+64778c08bb68: Layer already exists
+6fe78a15dc70: Layer already exists
 stable: digest: sha256:8f706deebf0d4761d73b27cd9c425f7e3c8535ef8d7291dc90867cf17d7aaf56 size: 1242
-The push refers to repository [docker.io/kunhah/epochalquant-agent]
-774043ccc8cc: Layer already exists 
-c30d7ecea173: Layer already exists 
-64778c08bb68: Layer already exists 
-1fe2a3d70177: Layer already exists 
-6fe78a15dc70: Layer already exists 
+The push refers to repository [docker.io/kunhah/agontrade-agent]
+774043ccc8cc: Layer already exists
+c30d7ecea173: Layer already exists
+64778c08bb68: Layer already exists
+1fe2a3d70177: Layer already exists
+6fe78a15dc70: Layer already exists
 latest: digest: sha256:8f706deebf0d4761d73b27cd9c425f7e3c8535ef8d7291dc90867cf17d7aaf56 size: 1242
 ----
 Service : telegram
-Tag     : docker.io/kunhah/epochalquant-telegram:20260920-184231-55ba0d0a
-The push refers to repository [docker.io/kunhah/epochalquant-telegram]
-de24c912dd71: Layer already exists 
-a8ac7f6c67ab: Waiting 
-1588819534e8: Layer already exists 
-bff13ebc00eb: Layer already exists 
-83a8026649ce: Layer already exists 
-failed to do request: Head "https://registry-1.docker.io/v2/kunhah/epochalquant-telegram/blobs/sha256:a8ac7f6c67abc236e4c745052c404112b8fab6fe8ac3a329d1ef3b867ad67c71": net/http: timeout awaiting response headers
+Tag     : docker.io/kunhah/agontrade-telegram:20260920-184231-55ba0d0a
+The push refers to repository [docker.io/kunhah/agontrade-telegram]
+de24c912dd71: Layer already exists
+a8ac7f6c67ab: Waiting
+1588819534e8: Layer already exists
+bff13ebc00eb: Layer already exists
+83a8026649ce: Layer already exists
+failed to do request: Head "https://registry-1.docker.io/v2/kunhah/agontrade-telegram/blobs/sha256:a8ac7f6c67abc236e4c745052c404112b8fab6fe8ac3a329d1ef3b867ad67c71": net/http: timeout awaiting response headers

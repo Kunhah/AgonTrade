@@ -7,7 +7,7 @@
 # Valkey instance later.
 #
 # Run from cron, e.g.:
-#   30 3 * * * /opt/EpochalQuant/scripts/valkey_backup.sh >>/var/log/valkey_backup.log 2>&1
+#   30 3 * * * /opt/AgonTrade/scripts/valkey_backup.sh >>/var/log/valkey_backup.log 2>&1
 #
 # Env:
 #   VALKEY_CONTAINER  default valkey

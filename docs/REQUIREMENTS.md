@@ -1,10 +1,10 @@
-# EpochalQuant — Functional & Non-Functional Requirements
+# AgonTrade — Functional & Non-Functional Requirements
 
 **Date**: 2026-05-12
 **Status**: Living document
 **Companion**: [SPEC.md](SPEC.md) (detailed feature spec), [OPERATIONS.md](OPERATIONS.md) (runbook)
 
-This document specifies *what the system must do* (functional) and *how well it must do it* (non-functional), with concrete numbers for users, bot capacity, research workloads, and availability. Numbers reflect the current production tier limits in [EpochalQuant_Bot/src/api/free_tier.rs](EpochalQuant_Bot/src/api/free_tier.rs) and current single-VPS deployment ([dokploy/backend.compose.yml](dokploy/backend.compose.yml)).
+This document specifies *what the system must do* (functional) and *how well it must do it* (non-functional), with concrete numbers for users, bot capacity, research workloads, and availability. Numbers reflect the current production tier limits in [AgonTrade_Bot/src/api/free_tier.rs](AgonTrade_Bot/src/api/free_tier.rs) and current single-VPS deployment ([dokploy/backend.compose.yml](dokploy/backend.compose.yml)).
 
 ---
 
@@ -15,7 +15,7 @@ This document specifies *what the system must do* (functional) and *how well it 
 | --- | --- | --- |
 | Trader (Retail) | Creates/runs bots, places manual trades, watches performance. | Web UI, Telegram, Discord |
 | Trader (Power) | Runs many bots, backtests heavily, uses copy-trading and sniper. | Web UI, REST/gRPC API |
-| Quant / Fund operator | Treats EpochalQuant as execution + research infra. | gRPC, GraphQL, programmatic |
+| Quant / Fund operator | Treats AgonTrade as execution + research infra. | gRPC, GraphQL, programmatic |
 | Affiliate / Reseller | Earns from referrals, manages reseller links. | Affiliate dashboard |
 | Business Admin | Manages tiers, compliance, abuse, refunds. | Admin console |
 | Platform Operator (us) | Deploys, scales, responds to incidents. | Dokploy, Netdata, logs |
@@ -29,7 +29,7 @@ This document specifies *what the system must do* (functional) and *how well it 
 | 12-month target | 100,000 | 10,000 | 2,000 |
 | Enterprise / Fund tier (any horizon) | n/a | n/a | Sized per contract |
 
-> Capacity beyond MVP requires moving Postgres/Cassandra/Valkey off the single VPS and horizontally scaling the bot service. See [EpochalQuant_Bot/docs/sharding/](EpochalQuant_Bot/docs/sharding/).
+> Capacity beyond MVP requires moving Postgres/Cassandra/Valkey off the single VPS and horizontally scaling the bot service. See [AgonTrade_Bot/docs/sharding/](AgonTrade_Bot/docs/sharding/).
 
 ### 1.3 Authentication & identity (functional)
 - **FR-USR-001** — Users authenticate with email + Argon2id-hashed password, issued JWT access + refresh tokens.
@@ -43,7 +43,7 @@ This document specifies *what the system must do* (functional) and *how well it 
 ## 2. Bots (capacity & lifecycle)
 
 ### 2.1 Bot quotas per user tier
-Source of truth: [EpochalQuant_Bot/src/api/free_tier.rs](EpochalQuant_Bot/src/api/free_tier.rs).
+Source of truth: [AgonTrade_Bot/src/api/free_tier.rs](AgonTrade_Bot/src/api/free_tier.rs).
 
 | Tier | Price (USD/mo) | Active bots | Limit orders | DCA strategies | Sniper configs | Copy-trading wallets | Backtests/day | API calls/day | Monthly volume cap (USD) | Perf fee |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ Source of truth: [EpochalQuant_Bot/src/api/free_tier.rs](EpochalQuant_Bot/src/ap
 
 ## 4. Research: Backtests & Monte-Carlo
 
-Source: [EpochalQuant_Bot/src/api/backtest.rs](EpochalQuant_Bot/src/api/backtest.rs), [EpochalQuant_Bot/src/api/monte_carlo.rs](EpochalQuant_Bot/src/api/monte_carlo.rs).
+Source: [AgonTrade_Bot/src/api/backtest.rs](AgonTrade_Bot/src/api/backtest.rs), [AgonTrade_Bot/src/api/monte_carlo.rs](AgonTrade_Bot/src/api/monte_carlo.rs).
 
 ### 4.1 Backtest functional requirements
 - **FR-BT-001** — Submit a backtest for a strategy with broker, symbol, timeframe, date range, and parameters.
@@ -100,7 +100,7 @@ Source: [EpochalQuant_Bot/src/api/backtest.rs](EpochalQuant_Bot/src/api/backtest
 - **FR-BT-004** — Backtest history is per-user and per-bot; results are stored in Cassandra and retrievable for 90 days (Starter–Basic) or 1 year (Pro+).
 - **FR-BT-005** — Daily backtest count is rate-limited per tier per UTC day (see table in §2.1). Quota exhaustion returns 429 with reset time.
 - **FR-BT-006** — A single backtest may consume up to 5 minutes of compute on Starter, up to 30 minutes on Fund tier.
-- **FR-BT-007** — A "Re-run with new fees" tool exists for replaying historical backtests with adjusted fee assumptions ([EpochalQuant_Bot/src/bin/rerun_with_new_fees.rs](EpochalQuant_Bot/src/bin/rerun_with_new_fees.rs)).
+- **FR-BT-007** — A "Re-run with new fees" tool exists for replaying historical backtests with adjusted fee assumptions ([AgonTrade_Bot/src/bin/rerun_with_new_fees.rs](AgonTrade_Bot/src/bin/rerun_with_new_fees.rs)).
 
 ### 4.2 Monte-Carlo functional requirements
 - **FR-MC-001** — Submit a Monte-Carlo simulation referencing a `bot_id`, with N iterations and initial balance.
@@ -131,7 +131,7 @@ Source: [EpochalQuant_Bot/src/api/backtest.rs](EpochalQuant_Bot/src/api/backtest
 - **FR-API-003** — GraphQL endpoint at `/graphql` with subscriptions at `/graphql/ws` where implemented.
 - **FR-API-004** — All authenticated endpoints validate JWT issuer and audience.
 - **FR-API-005** — Per-tier API rate limits enforced at both the Frontend edge (Governor) and Backend.
-- **FR-API-006** — Telegram bot ([EpochalQuant_Telegram](EpochalQuant_Telegram)) and Discord bot ([EpochalQuant_Discord](EpochalQuant_Discord)) mirror the core trading command set.
+- **FR-API-006** — Telegram bot ([AgonTrade_Telegram](AgonTrade_Telegram)) and Discord bot ([AgonTrade_Discord](AgonTrade_Discord)) mirror the core trading command set.
 
 ---
 

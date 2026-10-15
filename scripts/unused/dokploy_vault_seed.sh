@@ -11,7 +11,7 @@ set -euo pipefail
 #   VAULT_84217_EMAIL / VAULT_84217_PASSWORD
 #
 # Optional:
-#   POSTGRES_DB=epochalquant
+#   POSTGRES_DB=agontrade
 #   POSTGRES_USER=postgres
 
 require_cmd() {
@@ -23,7 +23,7 @@ require_cmd() {
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/docker_bootstrap.sh"
-HASHER_MANIFEST="${SCRIPT_DIR}/../EpochalQuant_Frontend/backend/Cargo.toml"
+HASHER_MANIFEST="${SCRIPT_DIR}/../AgonTrade_Frontend/backend/Cargo.toml"
 
 require_cmd docker
 require_cmd cargo
@@ -31,7 +31,7 @@ ensure_docker_running
 
 : "${POSTGRES_CONTAINER_NAME:?POSTGRES_CONTAINER_NAME is required}"
 : "${PASSWORD_PEPPER:?PASSWORD_PEPPER must be exported before running this script}"
-POSTGRES_DB="${POSTGRES_DB:-epochalquant}"
+POSTGRES_DB="${POSTGRES_DB:-agontrade}"
 POSTGRES_USER="${POSTGRES_USER:-postgres}"
 
 normalize_username() {

@@ -1,4 +1,4 @@
-# Fluxos do usuário EpochalQuant
+# Fluxos do usuário AgonTrade
 
 Código Mermaid de cada fluxograma. Estado do código em 02/10/2026.
 Cores: azul = público, verde = requer login, roxo = depende do plano, laranja = admin/Enterprise, cinza = serviço externo.

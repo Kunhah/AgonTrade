@@ -11,7 +11,7 @@
 **Status:** Design / plan for review. No infrastructure is provisioned by this
 document. **Phase 0 scaffolding has since landed** — see
 [`BUSINESS_TIER_DEPLOY.md`](BUSINESS_TIER_DEPLOY.md) for the runbook and
-[`charts/epochalquant/`](charts/epochalquant/) + [`terraform/`](terraform/) for
+[`charts/agontrade/`](charts/agontrade/) + [`terraform/`](terraform/) for
 the Helm chart and Terraform modules (lint/validate green, not yet applied to
 AWS).
 **Decision inputs (locked 2026-06-03):** Business tier = **dedicated
@@ -20,7 +20,7 @@ Kubernetes)**; this deliverable = **architecture + plan** before any IaC is
 committed.
 **Related:** [`OPERATIONS.md`](OPERATIONS.md) (current single-VPS runbook),
 [`CAPACITY_REPORT.md`](CAPACITY_REPORT.md) (sizing), [`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md)
-(security/billing gates), [`k8s/epochalquant.yaml`](k8s/epochalquant.yaml) +
+(security/billing gates), [`k8s/agontrade.yaml`](k8s/agontrade.yaml) +
 [`k8s/valkey-stream.yaml`](k8s/valkey-stream.yaml) (starter manifests).
 
 ---
@@ -28,7 +28,7 @@ committed.
 ## 1. Goal
 
 Make it **repeatable and cheap-in-effort** to stand up an isolated, dedicated
-EpochalQuant deployment for a single business customer, so "custom infra" is a
+AgonTrade deployment for a single business customer, so "custom infra" is a
 parameterized provisioning step — not a bespoke engineering project each time.
 
 A business-tier tenant gets:
@@ -95,7 +95,7 @@ the weakest tier is still strong):
 ## 4. Per-tenant stack — mapping today's compose to EKS
 
 The full service set (from [`docker-compose.dokploy.yml`](docker-compose.dokploy.yml)
-and [`k8s/epochalquant.yaml`](k8s/epochalquant.yaml)) is: `frontend`, `backend`,
+and [`k8s/agontrade.yaml`](k8s/agontrade.yaml)) is: `frontend`, `backend`,
 `agent`, `telegram`, `discord`, plus data layer `postgres`, `cassandra`,
 `valkey` (cache) and the `valkey-stream` Sentinel cluster.
 
@@ -150,12 +150,12 @@ self-managed first to avoid re-validating the trade path.
 
 | Option | Pros | Cons |
 | --- | --- | --- |
-| **Self-managed StatefulSet** (as in `k8s/epochalquant.yaml`) | Identical to today; no code changes; cheapest | You own compaction, repair, tombstones (`CAPACITY_REPORT` §4), backups, node sizing per tenant |
+| **Self-managed StatefulSet** (as in `k8s/agontrade.yaml`) | Identical to today; no code changes; cheapest | You own compaction, repair, tombstones (`CAPACITY_REPORT` §4), backups, node sizing per tenant |
 | **Amazon Keyspaces** (managed Cassandra-compatible) | No ops, serverless scaling, IAM auth | Not 100% CQL-compatible (lightweight transactions, some `BATCH`, `TRUNCATE`, materialized views differ); per-request pricing can surprise; needs a compatibility audit of the bot's CQL |
 
 **Recommendation:** for the **first** business tenant, run a **self-managed
 Cassandra StatefulSet** (3 nodes, RF=3, anti-affinity across AZs) — zero code
-risk, and the migration playbook already exists in `k8s/epochalquant.yaml`
+risk, and the migration playbook already exists in `k8s/agontrade.yaml`
 (comment block, `sstableloader`). Run a **parallel Keyspaces compatibility
 audit** of the backend's CQL as a fast-follow; if it passes, Keyspaces becomes
 the low-ops default for tenant #2+. Don't block tenant #1 on it.
@@ -202,7 +202,7 @@ tenants/
   acme-corp/
     tenant.yaml          # the entire definition of this tenant
 charts/
-  epochalquant/          # one Helm chart, all services, templated
+  agontrade/          # one Helm chart, all services, templated
     values.schema.json   # validates every tenant.yaml
 terraform/
   modules/
@@ -240,9 +240,9 @@ billing: { stripe: true, crypto: false }
    Route53 record, IRSA role).
 2. **Secret generation** — generate `MASTER_ENCRYPTION_KEY` (32-byte, KMS-
    encrypted), JWT keypair, exchange/Resend/Stripe secrets → AWS Secrets
-   Manager under `epochalquant/acme-corp/*`. **Never** rendered into Git or an
+   Manager under `agontrade/acme-corp/*`. **Never** rendered into Git or an
    image (`COMMERCIAL_READINESS.md` §1/§5).
-3. `helm upgrade --install acme-corp charts/epochalquant -f tenants/acme-corp/tenant.yaml`
+3. `helm upgrade --install acme-corp charts/agontrade -f tenants/acme-corp/tenant.yaml`
    — creates the namespace, quotas, NetworkPolicies, ExternalSecrets, all
    Deployments/StatefulSets, HPAs, Ingress.
 4. **Schema migration** — run the bot's `migrations/` against the tenant's
@@ -266,7 +266,7 @@ Single-tenant makes per-tenant keys natural — turn that into the design:
   tenant's key never touches another's customer exchange keys.
 - **External Secrets Operator** syncs Secrets Manager → k8s Secret in the
   tenant namespace; pods read via env (as today). No plaintext in manifests,
-  closing the `k8s/epochalquant.yaml` placeholder-secret warning.
+  closing the `k8s/agontrade.yaml` placeholder-secret warning.
 - **IRSA**: the tenant's backend service account assumes an IAM role scoped to
   *only* that tenant's KMS key + Secrets Manager path. RBAC + NetworkPolicy
   prevent cross-namespace secret reads.
@@ -309,7 +309,7 @@ tied to the contractual isolation promise.
 **Phase 0 — Foundations (no tenant yet).**
 Shared EKS cluster via Terraform; install AWS Load Balancer Controller, EBS CSI,
 External Secrets Operator, metrics-server (HPA), cluster-autoscaler/Karpenter.
-Harden `k8s/` manifests into the `charts/epochalquant` Helm chart (real tags,
+Harden `k8s/` manifests into the `charts/agontrade` Helm chart (real tags,
 ingress, ESO secrets, gp3, quotas, NetworkPolicy).
 
 **Phase 1 — First tenant, self-managed data.**
@@ -347,8 +347,8 @@ becomes a PR adding a `tenants/<id>/tenant.yaml`.
 
 1. Resolve §11 (especially Cassandra + region + isolation default).
 2. Scaffold `terraform/shared/eks-cluster` and `terraform/modules/tenant-cloud`.
-3. Refactor `k8s/epochalquant.yaml` + `k8s/valkey-stream.yaml` into the
-   `charts/epochalquant` Helm chart with a `values.schema.json`.
+3. Refactor `k8s/agontrade.yaml` + `k8s/valkey-stream.yaml` into the
+   `charts/agontrade` Helm chart with a `values.schema.json`.
 4. Write the onboarding pipeline (§7) as a single `make tenant TENANT=acme-corp`
    wrapper over terraform + secret-gen + helm + migrate + smoke.
 5. Dry-run the whole flow against an internal tenant before the first paying one.

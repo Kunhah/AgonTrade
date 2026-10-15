@@ -17,7 +17,7 @@ What we give up vs EKS and how it's covered:
 |---|---|
 | Managed control plane | k3s server, embedded etcd snapshots every 6h (`--etcd-snapshot-schedule-cron`), snapshot copies shipped off-node |
 | KMS per-tenant key | App-level envelope encryption already does per-tenant DEKs (`MASTER_ENCRYPTION_KEYS` keyring + `tenant_data_keys`); the tenant's KEK lives only in its namespace Secret |
-| Secrets Manager + ESO | sops/age-encrypted `tenants/<id>/secrets.yaml` in a private ops repo, applied as the `epochalquant-secrets` k8s Secret (`externalSecrets.enabled: false`) |
+| Secrets Manager + ESO | sops/age-encrypted `tenants/<id>/secrets.yaml` in a private ops repo, applied as the `agontrade-secrets` k8s Secret (`externalSecrets.enabled: false`) |
 | RDS / ElastiCache | in-cluster Postgres/Valkey (`data.postgres: incluster` etc.) on `hcloud-volumes` CSI storage + nightly `pg_dump` to Hetzner Storage Box |
 | ALB + ACM | ingress-nginx behind an hcloud Load Balancer + cert-manager (Let's Encrypt) — chart `ingress.controller: nginx` |
 | IRSA | not needed (no AWS APIs in the data path) |
@@ -27,7 +27,7 @@ What we give up vs EKS and how it's covered:
 ```
 terraform/shared/hetzner-cluster/   the ONE cluster: network, firewall,
                                     k3s server + workers (cloud-init join)
-charts/epochalquant/                unchanged chart; ingress.controller=nginx
+charts/agontrade/                unchanged chart; ingress.controller=nginx
                                     + storageClassName=hcloud-volumes per tenant
 tenants/_example-hetzner/tenant.yaml  copy per tenant
 ```
@@ -79,7 +79,7 @@ metadata: { name: letsencrypt-prod }
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
-    email: ops@epochalquant.com
+    email: ops@agontrade.com
     privateKeySecretRef: { name: letsencrypt-prod-account }
     solvers:
       - http01: { ingress: { ingressClassName: nginx } }
@@ -95,9 +95,9 @@ cp -r tenants/_example-hetzner tenants/$ID   # edit id/domain/tag/sizing
 # Secrets: create once, encrypt with sops+age, commit ONLY the encrypted file
 # to the private ops repo (never this repo). Keys per chart externalsecret.yaml:
 # JWT_*, MASTER_ENCRYPTION_KEY, RESEND_API_KEY, STRIPE_* if billing.stripe.
-sops -d tenants/$ID/secrets.yaml | kubectl apply -f -   # -> epochalquant-secrets
+sops -d tenants/$ID/secrets.yaml | kubectl apply -f -   # -> agontrade-secrets
 
-helm upgrade --install $ID charts/epochalquant \
+helm upgrade --install $ID charts/agontrade \
   -n $ID --create-namespace -f tenants/$ID/tenant.yaml
 
 # DNS: A record tenant domain -> ingress-nginx hcloud LB IP. cert-manager

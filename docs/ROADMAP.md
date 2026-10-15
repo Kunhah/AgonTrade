@@ -1,4 +1,4 @@
-# Roadmap do Negócio — EpochalQuant
+# Roadmap do Negócio — AgonTrade
 
 28 de setembro de 2026 (atualizado em 30 de setembro de 2026) · Pedro Cunha de Oliveira
 
@@ -6,9 +6,9 @@ Versão online (com diagrama): https://claude.ai/code/artifact/eaf675ed-b3e3-4be
 
 ## Resumo em uma página
 
-**A ideia central:** o EpochalQuant não vende lucro. Vende ferramentas para criar, testar com honestidade e automatizar estratégias de trading de cripto. É a única plataforma que diz ao usuário quando a estratégia dele não funciona.
+**A ideia central:** o AgonTrade não vende lucro. Vende ferramentas para criar, testar com honestidade e automatizar estratégias de trading de cripto. É a única plataforma que diz ao usuário quando a estratégia dele não funciona.
 
-**Onde estamos:** o produto está quase todo construído. Temos robôs de trading, validação walk-forward, marketplace, leitor de gráficos por foto (Vision), ferramentas de análise de mercado, bots de Telegram e Discord, swaps on-chain e duas marcas (EpochalQuant e Agon Trade). O que falta não é código novo. Falta ligar a cobrança, resolver o jurídico e trazer os primeiros clientes.
+**Onde estamos:** o produto está quase todo construído. Temos robôs de trading, validação walk-forward, marketplace, leitor de gráficos por foto (Vision), ferramentas de análise de mercado, bots de Telegram e Discord, swaps on-chain e duas marcas (AgonTrade e AgonTrade). O que falta não é código novo. Falta ligar a cobrança, resolver o jurídico e trazer os primeiros clientes.
 
 **Para onde vamos:** uma plataforma com dois produtos principais, o Terminal de Arbitragem e o Terminal de Robôs. Os dados são grátis ou baratos e atraem o público; a execução é paga. Em 12 meses, ser a referência em trading automatizado honesto para o público de língua portuguesa e espanhola.
 
@@ -36,7 +36,7 @@ Versão online (com diagrama): https://claude.ai/code/artifact/eaf675ed-b3e3-4be
 
 1. **Traders de arbitragem e funding** com US$ 10 mil a US$ 500 mil em corretoras. Pagam mais e valorizam precisão.
 2. **Traders que querem automatizar com honestidade.** Chegam pelo YouTube e pelas ferramentas grátis.
-3. **Parceiros marca branca** (modelo Agon Trade), depois que houver clientes reais.
+3. **Parceiros marca branca** (modelo AgonTrade), depois que houver clientes reais.
 
 **Para quem não vendemos:** iniciantes procurando "renda passiva". Esse mercado, como o da CryptoRobotics, vive de promessa de lucro, e nós não fazemos essa promessa.
 
@@ -50,7 +50,7 @@ Vendemos cinco coisas. As duas primeiras são o centro do negócio; as outras se
 | **Terminal de Robôs** | Quem quer automatizar uma estratégia | Cada robô comparado com simplesmente segurar o mesmo par, validação walk-forward, diário de decisões (inclusive quando não operou) e limites de risco visíveis | Plano Free no papel; liberação do modo real e capacidade nos planos pagos |
 | **Drawdown Shield** | Quem segura cripto e tem medo de quedas | A estratégia com a validação mais forte da nossa pesquisa: reduziu a queda máxima de 74% para 46% em 18 de 18 moedas | Plano Pro |
 | **Marketplace verificado** | Criadores e compradores de estratégias | Só se vende estratégia com resultados calculados pelo nosso motor, nunca autodeclarados | Comissão por venda |
-| **API e marca branca** | Parceiros, fundos pequenos, agentes de IA | A plataforma inteira por API, ou com a marca do parceiro (como a Agon Trade) | Contrato mensal |
+| **API e marca branca** | Parceiros, fundos pequenos, agentes de IA | A plataforma inteira por API, ou com a marca do parceiro (como a AgonTrade) | Contrato mensal |
 
 **Os 5 argumentos que usamos em toda venda:**
 
@@ -66,7 +66,7 @@ Os produtos grátis são o nosso marketing. Cada um resolve um problema real soz
 
 | Produto grátis | O que faz | Como leva ao plano pago |
 | --- | --- | --- |
-| **EpochalQuant Vision** (app) | Tira foto de um gráfico e recupera os candles. Mostra padrões com erro de encaixe em vez de "87% de confiança", suportes, plano de operação com o que o invalidaria, notícias e mais de 40 ferramentas de mercado. Português, inglês, espanhol e francês | "Leve este plano para um backtest" e "rode isto como robô no papel" |
+| **AgonTrade Vision** (app) | Tira foto de um gráfico e recupera os candles. Mostra padrões com erro de encaixe em vez de "87% de confiança", suportes, plano de operação com o que o invalidaria, notícias e mais de 40 ferramentas de mercado. Português, inglês, espanhol e francês | "Leve este plano para um backtest" e "rode isto como robô no papel" |
 | **Trade Risk Card** (download) | Calculadora offline: tamanho de posição, perda máxima e alvo a partir da conta, entrada e stop | Captura o e-mail e entrega os guias de primeira semana |
 | **Analisador de diário** | Recebe um CSV de trades fechados e dá um veredito honesto. Os dados ficam no navegador | Mostra o que o robô com validação faria diferente |
 | **Backtest de carteira** | Testa uma carteira no navegador, sem enviar nada | Leva à validação walk-forward completa |
@@ -138,7 +138,7 @@ A conclusão da nossa pesquisa (3,5 milhões de backtests e cinco rodadas de est
 
 **Somos uma empresa de software, não um protocolo financeiro.** Vendemos ferramentas para analisar, testar e automatizar. Usamos redes DeFi como mais um lugar para executar ordens, do mesmo jeito que usamos a Binance, mas não guardamos o dinheiro de ninguém nem prometemos rendimento.
 
-| | Protocolo DeFi típico | EpochalQuant |
+| | Protocolo DeFi típico | AgonTrade |
 | --- | --- | --- |
 | O que é | Contratos inteligentes que guardam dinheiro (empréstimo, pools de liquidez, rendimento) | Software de dados, validação e automação |
 | Onde fica o dinheiro | Dentro do protocolo | Na conta do próprio cliente, na corretora ou na carteira dele |
@@ -164,7 +164,7 @@ A conclusão da nossa pesquisa (3,5 milhões de backtests e cinco rodadas de est
 
 **Frase para usar:** "Não somos um banco, não somos um protocolo e não temos token. Somos a ferramenta. Seu dinheiro fica com você."
 
-## O que o EpochalQuant é hoje
+## O que o AgonTrade é hoje
 
 Temos um produto grande e maduro para uma empresa sem clientes pagantes ainda. A tabela mostra o que existe e em que estado está.
 
@@ -183,7 +183,7 @@ Temos um produto grande e maduro para uma empresa sem clientes pagantes ainda. A
 | API para agentes de IA | Outras empresas e agentes integram com a plataforma | Pronto, com guia |
 | Cobrança | Stripe, Paddle e cripto; preços em 10 moedas | Pronto, mas com divergências de limites |
 
-**Duas marcas, um código.** O mesmo site roda como EpochalQuant e como Agon Trade. Isso permite testar dois posicionamentos ou vender a versão "marca branca" para parceiros.
+**Duas marcas, um código.** O mesmo site roda como AgonTrade e como AgonTrade. Isso permite testar dois posicionamentos ou vender a versão "marca branca" para parceiros.
 
 **Planos atuais:** Free $0, Basic $14,70, Pro $34,70, Advanced $69,70, VIP $99,70, Fund $169,70 e Enterprise sob consulta (valores mensais em dólar).
 
@@ -204,7 +204,7 @@ Nenhum concorrente grande promete lucro, mas quase todos vendem backtests bonito
 | Chart Detector AI | Foto do gráfico vira análise | Assinatura no app | Simples e viral | "87% de confiança" sem base verificável |
 | p2p.army | Scanner de arbitragem: funding (17 corretoras), CEX (~40), DEX/CEX e P2P (9+ corretoras, 120+ moedas), alertas no Telegram | Grátis para começar; planos pagos (preço não publicado na página inicial) | Maior base de dados de P2P; lucro já líquido de taxas | Só dados e alertas: não executa nem gerencia a posição |
 | CryptoRobotics | Robôs "com IA", sinais para copiar, terminal, 14+ corretoras | Grátis limitado; 0,15% por ordem; Unlimited US$ 699 | Marketing para iniciantes; diz ter 107 mil usuários | Vende com lucros de 25% a 60% na vitrine; pouca transparência sobre validação |
-| EpochalQuant | Automação + validação honesta + análise + Vision | 0 a 169,70 | Tudo em um lugar, com honestidade medida | Marca desconhecida, sem clientes, sem histórico público |
+| AgonTrade | Automação + validação honesta + análise + Vision | 0 a 169,70 | Tudo em um lugar, com honestidade medida | Marca desconhecida, sem clientes, sem histórico público |
 
 **O que aprender com cada um:**
 
@@ -250,7 +250,7 @@ Começamos por um cliente só: o trader de cripto brasileiro que já perdeu dinh
 | Holder cauteloso | Tem cripto parada e tem medo de quedas | Drawdown Shield no Pro | Agora |
 | Trader quant iniciante | Programa um pouco, quer testar ideias | Pro ou Advanced, créditos de computação | Agora |
 | Criador de estratégias | Tem seguidores e quer vender estratégias | Marketplace (ganha comissão) | 3 a 6 meses |
-| Parceiro marca branca | Influenciador, corretora ou comunidade que quer plataforma própria | Licença no modelo Agon Trade | 6 a 12 meses |
+| Parceiro marca branca | Influenciador, corretora ou comunidade que quer plataforma própria | Licença no modelo AgonTrade | 6 a 12 meses |
 | Fundos pequenos e empresas | Gestoras, family offices, desenvolvedores de agentes de IA | Fund, Enterprise, API | 12 meses ou mais |
 
 **As 5 fontes de receita, na ordem em que ligamos:**
@@ -273,7 +273,7 @@ O plano tem 4 fases. Cada fase só começa quando a anterior bate a meta do port
 | --- | --- | --- | --- |
 | **1. Pronto para cobrar** (fase atual) | out a dez 2026 (0 a 3 meses) | Corrigir os bloqueios críticos e altos da revisão de junho · Advogado no Brasil: termos, aviso de risco e LGPD · Uma fonte única de limites; vender a liberação do modo real · Vídeo principal no YouTube e lançamento do plano Free | 100 pagantes e jurídico aprovado |
 | **2. Crescer no Brasil** | jan a mar 2027 (3 a 6 meses) | Preços em reais e Pix via dLocal ou EBANX · Lançar os terminais de arbitragem e de robôs (dados grátis) · Publicar o Vision nas lojas; comunidade no Telegram · Recarga de créditos de computação | 500 pagantes e churn abaixo de 8% |
-| **3. Expandir na LatAm** | abr a set 2027 (6 a 12 meses) | Espanhol e preços locais: México, Colômbia, Chile e Peru · Marketplace verificado e copy trading ao vivo · Primeiros parceiros marca branca (modelo Agon Trade) · Auditoria de segurança externa publicada | 1.500 pagantes e US$ 60 mil de MRR |
+| **3. Expandir na LatAm** | abr a set 2027 (6 a 12 meses) | Espanhol e preços locais: México, Colômbia, Chile e Peru · Marketplace verificado e copy trading ao vivo · Primeiros parceiros marca branca (modelo AgonTrade) · Auditoria de segurança externa publicada | 1.500 pagantes e US$ 60 mil de MRR |
 | **4. Escalar** | a partir de out 2027 (12 meses ou mais) | Planos Fund e Enterprise; API para agentes de IA · Starknet e Stellar só com demanda de clientes ou grant · Taxa de performance, se o jurídico permitir · Contratar suporte e marketing | — |
 
 A Fase 1 é quase toda de correção e jurídico, não de funcionalidade nova. As datas são estimativas; os portões são o que manda.
@@ -347,5 +347,5 @@ Medimos poucas coisas, toda semana. As metas abaixo são pontos de partida para 
 - [ ] Rotacionar todos os segredos do `.env` e mover para o gerenciador de segredos do deploy
 - [ ] Marcar conversa com advogado especializado em cripto no Brasil
 - [ ] Gravar o vídeo principal (roteiro pronto em `marketing/flagship_video_script.md`)
-- [ ] Decidir se Agon Trade é uma segunda marca para o público ou uma vitrine para parceiros marca branca
+- [ ] Decidir se AgonTrade é uma segunda marca para o público ou uma vitrine para parceiros marca branca
 - [ ] Configurar o painel de métricas (contas, ativação, pagantes, MRR)

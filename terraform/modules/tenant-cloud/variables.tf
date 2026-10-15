@@ -62,11 +62,11 @@ variable "rds_multi_az" {
 }
 variable "postgres_database" {
   type    = string
-  default = "epochalquant"
+  default = "agontrade"
 }
 variable "postgres_username" {
   type    = string
-  default = "epochalquant"
+  default = "agontrade"
 }
 
 variable "create_elasticache" {
@@ -95,7 +95,7 @@ variable "feature_discord" {
 variable "secret_prefix" {
   type        = string
   description = "Secrets Manager path prefix: <prefix>/<tenant_id>/<KEY>."
-  default     = "epochalquant"
+  default     = "agontrade"
 }
 
 variable "tags" {

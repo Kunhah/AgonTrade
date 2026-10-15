@@ -1,0 +1,60 @@
+{{- if .Values.ingress.enabled }}
+{{- $controller := .Values.ingress.controller | default "alb" }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: agontrade
+  namespace: {{ include "eq.namespace" . }}
+  labels:
+    {{- include "eq.labels" . | nindent 4 }}
+  annotations:
+    {{- if eq $controller "alb" }}
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    {{- if .Values.ingress.certificateArn }}
+    alb.ingress.kubernetes.io/certificate-arn: {{ .Values.ingress.certificateArn | quote }}
+    {{- end }}
+    {{- else if eq $controller "nginx" }}
+    # Hetzner / self-managed clusters: TLS via cert-manager (Let's Encrypt)
+    # instead of ACM, ingress-nginx instead of the AWS ALB controller.
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # Websocket-friendly timeouts for /ws.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    {{- if .Values.ingress.clusterIssuer }}
+    cert-manager.io/cluster-issuer: {{ .Values.ingress.clusterIssuer | quote }}
+    {{- end }}
+    {{- end }}
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if and (ne $controller "alb") .Values.ingress.clusterIssuer }}
+  tls:
+    - hosts:
+        - {{ .Values.tenant.domain | quote }}
+      secretName: agontrade-tls
+  {{- end }}
+  rules:
+    - host: {{ .Values.tenant.domain | quote }}
+      http:
+        paths:
+          # Backend API + websocket.
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: { name: backend, port: { number: 5000 } }
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service: { name: backend, port: { number: 5000 } }
+          # Everything else -> frontend.
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: frontend, port: { number: 80 } }
+{{- end }}

@@ -4,7 +4,7 @@
 
 import http from 'k6/http';
 
-const BASE_URL = __ENV.BASE_URL || 'https://epochalquant.cloud';
+const BASE_URL = __ENV.BASE_URL || 'https://agontrade.cloud';
 const HEALTH_PATH = __ENV.HEALTH_PATH || '/health';
 
 export const options = {

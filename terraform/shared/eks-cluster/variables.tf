@@ -5,7 +5,7 @@ variable "region" {
 
 variable "cluster_name" {
   type    = string
-  default = "epochalquant-business"
+  default = "agontrade-business"
 }
 
 variable "cluster_version" {
@@ -40,7 +40,7 @@ variable "node_desired" {
 variable "tags" {
   type = map(string)
   default = {
-    Project = "epochalquant"
+    Project = "agontrade"
     Tier    = "business"
   }
 }

@@ -1,7 +1,7 @@
 # Example ENTERPRISE dedicated tenant on the Hetzner k3s cluster
 # (terraform/shared/hetzner-cluster). Copy to tenants/<your-id>/ and edit.
 #
-#   helm upgrade --install <id> charts/epochalquant \
+#   helm upgrade --install <id> charts/agontrade \
 #     -n <id> --create-namespace -f tenants/<id>/tenant.yaml
 #
 # Differences vs the AWS example (tenants/_example): everything runs
@@ -63,5 +63,5 @@ serviceAccount:
   roleArn: ""                    # no IRSA on Hetzner
 
 externalSecrets:
-  enabled: false                 # create the epochalquant-secrets Secret via
+  enabled: false                 # create the agontrade-secrets Secret via
                                  # sops -d tenants/<id>/secrets.yaml | kubectl apply -f -

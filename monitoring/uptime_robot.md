@@ -10,9 +10,9 @@ Sign up at https://uptimerobot.com and create three monitors:
 
 | Name | Type | URL | Interval | Notes |
 | --- | --- | --- | --- | --- |
-| EQ — frontend | HTTPS keyword | `https://epochalquant.cloud/health` | 5 min | keyword: `ok` |
-| EQ — backend API | HTTPS keyword | `https://api.epochalquant.cloud/health` | 5 min | keyword: `ok` |
-| EQ — agent (optional) | HTTPS keyword | `https://agent.epochalquant.cloud/health` | 5 min | keyword: `ok` |
+| EQ — frontend | HTTPS keyword | `https://agontrade.cloud/health` | 5 min | keyword: `ok` |
+| EQ — backend API | HTTPS keyword | `https://api.agontrade.cloud/health` | 5 min | keyword: `ok` |
+| EQ — agent (optional) | HTTPS keyword | `https://agent.agontrade.cloud/health` | 5 min | keyword: `ok` |
 
 Notification channels (configure under "My Settings → Alert Contacts"):
 

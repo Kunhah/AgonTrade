@@ -2,12 +2,12 @@
 // (memory creep, connection pool exhaustion, Cassandra compaction
 // pressure) that short tests miss.
 //
-//   k6 run -e BASE_URL=https://epochalquant.cloud -e VUS=50 -e DURATION=30m loadtest/sustained.js
+//   k6 run -e BASE_URL=https://agontrade.cloud -e VUS=50 -e DURATION=30m loadtest/sustained.js
 
 import http from 'k6/http';
 import { sleep } from 'k6';
 
-const BASE_URL = __ENV.BASE_URL || 'https://epochalquant.cloud';
+const BASE_URL = __ENV.BASE_URL || 'https://agontrade.cloud';
 const HEALTH_PATH = __ENV.HEALTH_PATH || '/health';
 
 export const options = {

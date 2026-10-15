@@ -20,7 +20,7 @@ Decisions locked with the founder:
 The earlier Bot-only audit missed it: the marketplace lives in the **Frontend
 backend**, not the Bot.
 
-**Already exists** (`EpochalQuant_Frontend/backend/src/marketplace.rs` + routes in
+**Already exists** (`AgonTrade_Frontend/backend/src/marketplace.rs` + routes in
 `main.rs:1460-1496`):
 - Tables `marketplace_strategies`, `marketplace_copies`, `marketplace_ratings`
 - Full CRUD + publish + copy + rate + reviews + admin moderation + license terms
@@ -44,8 +44,8 @@ backend**, not the Bot.
 
 Both the `frontend` service (Frontend app+backend, owns the marketplace) and the
 `backend` service (the Bot, owns validation + live PnL + copy mirroring) connect
-to the **same database** `epochalquant`
-(`docker-compose.dokploy.yml:40,108` → `postgres:5432/epochalquant`).
+to the **same database** `agontrade`
+(`docker-compose.dokploy.yml:40,108` → `postgres:5432/agontrade`).
 
 **Consequence:** the cross-service seam is a **shared table**, not an HTTP read.
 The Bot writes a verification row; the Frontend marketplace reads it directly via

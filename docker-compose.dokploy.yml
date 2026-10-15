@@ -1,34 +1,34 @@
-# Shared by `frontend-agon` (the live site) and `frontend` (the EpochalQuant
-# brand, parked behind the `epochalquant` profile). The two are one app behind
+# Shared by `frontend-agon` (the live site) and `frontend` (the AgonTrade
+# brand, parked behind the `agontrade` profile). The two are one app behind
 # two brands, so they must agree on every backend, secret and store. A map
 # rather than a list so each can merge it and override single keys.
 x-frontend-environment: &frontend-environment
   APP_ENV: "${FRONTEND_APP_ENV:-production}"
-  EPOCHALQUANT_BACKEND_URL: "http://backend:5000"
-  EPOCHALQUANT_BACKEND_WS_URL: "ws://backend:5000"
+  agontrade_BACKEND_URL: "http://backend:5000"
+  agontrade_BACKEND_WS_URL: "ws://backend:5000"
   # gRPC port matches backend's GRPC_PORT=5001. Without this the
   # frontend's ApiClient falls back to localhost:5001 inside its own
   # container and every gRPC call (credentials, bots, etc.) fails with
   # "transport error" surfacing as 500.
-  EPOCHALQUANT_BACKEND_GRPC_URL: "http://backend:5001"
-  EPOCHALQUANT_AGENT_URL: "http://agent:3000"
+  agontrade_BACKEND_GRPC_URL: "http://backend:5001"
+  agontrade_AGENT_URL: "http://agent:3000"
   # Arbitrage container — the dashboard's /api/arbitrage/* calls proxy here.
-  EPOCHALQUANT_ARBITRAGE_URL: "${EPOCHALQUANT_ARBITRAGE_URL:-http://arbitrage:8090}"
+  agontrade_ARBITRAGE_URL: "${agontrade_ARBITRAGE_URL:-http://arbitrage:8090}"
   # Gate for the arbitrage module (was locked for contractual reasons).
   # Unlocked by default with the arbitrage terminal (2026-10); set to true
   # and the proxy rejects every /api/arbitrage/* call with 403 again.
   ARBITRAGE_MODULE_LOCKED: "${ARBITRAGE_MODULE_LOCKED:-false}"
   CASSANDRA_CONTACT_POINTS: "${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}"
-  CASSANDRA_KEYSPACE: "${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}"
-  APP_BASE_URL: "${FRONTEND_APP_BASE_URL:-https://epochalquant.trading}"
+  CASSANDRA_KEYSPACE: "${FRONTEND_CASSANDRA_KEYSPACE:-agontrade_auth}"
+  APP_BASE_URL: "${FRONTEND_APP_BASE_URL:-https://agontrade.trading}"
   COOKIE_SECURE: "${COOKIE_SECURE:-true}"
   EMAIL_DELIVERY_PROVIDER: "${EMAIL_DELIVERY_PROVIDER:-resend}"
   JWT_SECRET: "${JWT_SECRET:-change_me_legacy_only}"
   JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}"
   JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET:-}"
   JWT_PUBLIC_SECRET: "${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}"
-  JWT_ISSUER: "${JWT_ISSUER:-epochalquant}"
-  JWT_AUDIENCE: "${JWT_AUDIENCE:-epochalquant-users}"
+  JWT_ISSUER: "${JWT_ISSUER:-agontrade}"
+  JWT_AUDIENCE: "${JWT_AUDIENCE:-agontrade-users}"
   MASTER_ENCRYPTION_KEY: "${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}"
   PASSWORD_PEPPER: "${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}"
   SMTP_HOST: "${SMTP_HOST:-}"
@@ -37,15 +37,15 @@ x-frontend-environment: &frontend-environment
   SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
   SMTP_USE_STARTTLS: "${SMTP_USE_STARTTLS:-true}"
   RESEND_API_KEY: "${RESEND_API_KEY:-}"
-  RESEND_FROM_EMAIL: "${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}"
+  RESEND_FROM_EMAIL: "${RESEND_FROM_EMAIL:-AgonTrade <no-reply@agontrade.cloud>}"
   ALLOW_EMAIL_DELIVERY_FALLBACK: "${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}"
   # Social login. oauth.rs sends Google/X/Discord the redirect URI
   # {OAUTH_BACKEND_BASE}/api/auth/{provider}/callback, which must be listed
   # verbatim in that provider's console; after login it sends the browser
   # to OAUTH_REDIRECT_BASE. Unset, both fall back to localhost and every
   # login fails with redirect_uri_mismatch.
-  OAUTH_BACKEND_BASE: "${OAUTH_BACKEND_BASE:-https://epochalquant.cloud}"
-  OAUTH_REDIRECT_BASE: "${OAUTH_REDIRECT_BASE:-https://epochalquant.cloud}"
+  OAUTH_BACKEND_BASE: "${OAUTH_BACKEND_BASE:-https://agontrade.cloud}"
+  OAUTH_REDIRECT_BASE: "${OAUTH_REDIRECT_BASE:-https://agontrade.cloud}"
   GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
   GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
   X_CLIENT_ID: "${X_CLIENT_ID:-}"
@@ -62,7 +62,7 @@ x-frontend-environment: &frontend-environment
   DATABASE_SSL_ROOT_CERT: "${DATABASE_SSL_ROOT_CERT:-}"
   PGHOST: "${POSTGRES_HOST:-postgres}"
   PGPORT: "${POSTGRES_PORT:-5432}"
-  PGDATABASE: "${POSTGRES_DB:-epochalquant}"
+  PGDATABASE: "${POSTGRES_DB:-agontrade}"
   PGUSER: "${POSTGRES_USER:-postgres}"
   PGPASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value}"
   VALKEY_URL: "${FRONTEND_VALKEY_URL:-redis://valkey:6379}"
@@ -76,25 +76,25 @@ x-frontend-environment: &frontend-environment
   VAULT_84217_EMAIL: "${VAULT_84217_EMAIL:-}"
   VAULT_84217_PASSWORD: "${VAULT_84217_PASSWORD:-}"
   VAULT_84217_USERNAME: "${VAULT_84217_USERNAME:-}"
-  ALLOWED_ORIGINS: "${FRONTEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud,https://epochalquant.trading,https://www.epochalquant.trading,http://localhost:8080,http://127.0.0.1:8080,http://localhost:5000,http://127.0.0.1:5000,http://72.62.107.127:8080,http://72.62.107.127:5000}"
+  ALLOWED_ORIGINS: "${FRONTEND_ALLOWED_ORIGINS:-https://agontrade.cloud,https://www.agontrade.cloud,https://agontrade.trading,https://www.agontrade.trading,http://localhost:8080,http://127.0.0.1:8080,http://localhost:5000,http://127.0.0.1:5000,http://72.62.107.127:8080,http://72.62.107.127:5000}"
   # Everything defaults to warn; only our own crate logs at info. A bare
   # `info` also turns on every dependency's info stream — sqlx (which logs
   # the text of every statement it runs), hyper, rustls and tungstenite
   # behind it. On a server handling every browser request that is
   # formatting work and write syscalls for lines nobody reads.
-  RUST_LOG: "${FRONTEND_RUST_LOG:-warn,epochalquant_backend=info}"
+  RUST_LOG: "${FRONTEND_RUST_LOG:-warn,agontrade_backend=info}"
 
 services:
   # -------------------------
-  # EpochalQuant frontend (OFF by default, host port 5000)
+  # AgonTrade frontend (OFF by default, host port 5000)
   # -------------------------
-  # Agon Trade is the brand being launched (2026-10), so the EpochalQuant
+  # AgonTrade is the brand being launched (2026-10), so the AgonTrade
   # site is not built by scripts/publish_images.sh and does not start. To
   # bring it back: publish with SERVICES=frontend,..., then deploy with
-  # COMPOSE_PROFILES=epochalquant. frontend-agon keeps the background
+  # COMPOSE_PROFILES=agontrade. frontend-agon keeps the background
   # workers either way, so this one must never run them too.
   frontend:
-    profiles: ["epochalquant"]
+    profiles: ["agontrade"]
     # Ceiling, not a reservation. Without one, any single service can
     # consume the whole box and starve the rest - including sshd. Sized
     # for a small shared VPS; raise per-host via the env var.
@@ -106,7 +106,7 @@ services:
     # reaping and costs one process.
     init: true
     # Pinned to an immutable tag, and deliberately NOT wrapped in
-    # ${EPOCHALQUANT_FRONTEND_IMAGE:-...}.
+    # ${agontrade_FRONTEND_IMAGE:-...}.
     #
     # Two separate traps meet on this line. First, `:latest` is a moving tag:
     # with pull_policy=missing (below) a host that already holds `:latest`
@@ -114,7 +114,7 @@ services:
     # how often you redeploy. Second -- and this is what made the first trap
     # so hard to see -- the `${VAR:-default}` form only falls back to the
     # default when VAR is *unset*, and our .env sets
-    # EPOCHALQUANT_FRONTEND_IMAGE=...:latest. That .env is pasted wholesale
+    # agontrade_FRONTEND_IMAGE=...:latest. That .env is pasted wholesale
     # into Dokploy's environment panel (it has to be; the compose won't boot
     # without the secrets alongside it), so the variable is always set and
     # always won. Pinning the default was therefore silently ignored, and the
@@ -135,8 +135,8 @@ services:
     #
     # The services do not have to share a tag: the script stamps one per
     # invocation, so publishing only the frontend leaves the others on theirs.
-    image: docker.io/kunhah/epochalquant-frontend:20261007-175739-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-frontend:20261007-175739-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       <<: *frontend-environment
       BACKGROUND_WORKERS_ENABLED: "false"
@@ -160,9 +160,9 @@ services:
     restart: unless-stopped
 
   # -------------------------
-  # Agon Trade frontend (public, host port 8080) -- the live site
+  # AgonTrade frontend (public, host port 8080) -- the live site
   # -------------------------
-  # Built from EpochalQuant_Frontend with SITE_BRAND=agon (the Dockerfile
+  # Built from AgonTrade_Frontend with SITE_BRAND=agon (the Dockerfile
   # default), which rewrites the display name and logos at build time
   # (scripts/apply_brand.sh). It is the primary site and runs the billing
   # sweeps and notification workers. Each AGON_* setting falls back to the
@@ -174,16 +174,16 @@ services:
     # Literal tag for the same reasons as the frontend image above;
     # scripts/publish_images.sh rewrites it on every publish.
     image: docker.io/kunhah/agontrade-frontend:20261014-020827-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       <<: *frontend-environment
       # Links in the emails this instance sends (verification, password reset).
       APP_BASE_URL: "${AGON_APP_BASE_URL:-${AXIOM_APP_BASE_URL:-https://agontrade.io}}"
       # Origins the browser may call from. The WebSocket proxy (live feed)
       # rejects any origin not listed, so this must name the live site's own hosts
-      # rather than inherit EpochalQuant's list.
+      # rather than inherit AgonTrade's list.
       ALLOWED_ORIGINS: "${AGON_ALLOWED_ORIGINS:-${AXIOM_ALLOWED_ORIGINS:-https://agontrade.io,https://www.agontrade.io,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080}}"
-      RESEND_FROM_EMAIL: "${AGON_RESEND_FROM_EMAIL:-${AXIOM_RESEND_FROM_EMAIL:-Agon Trade <no-reply@epochalquant.cloud>}}"
+      RESEND_FROM_EMAIL: "${AGON_RESEND_FROM_EMAIL:-${AXIOM_RESEND_FROM_EMAIL:-AgonTrade <no-reply@agontrade.cloud>}}"
       # Social login lands back on the live site's own host, under its own Google
       # client (its console must list agontrade.io, with and without www).
       # Falls back to the shared client if no site-specific one is set.
@@ -227,8 +227,8 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
       - APP_ENV=${BACKEND_APP_ENV:-production}
@@ -238,7 +238,7 @@ services:
       # hyper and rustls behind it. On a service doing thousands of small
       # queries a minute that is formatting and write syscalls for log lines
       # nobody reads.
-      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
+      - RUST_LOG=${EQ_RUST_LOG:-warn,agontrade=info}
       - PORT=5000
       - GRPC_PORT=5001
 
@@ -247,15 +247,15 @@ services:
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
       - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
-      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
-      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
+      - JWT_ISSUER=${JWT_ISSUER:-agontrade}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-agontrade-users}
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
       - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
 
       # Cassandra
       - CASSANDRA_NODES=cassandra:9042
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
-      - CASSANDRA_KEYSPACE=epochalquant
+      - CASSANDRA_KEYSPACE=agontrade
       - CASSANDRA_REPLICATION_FACTOR=1
 
       # PostgreSQL (auth/admin/business/payment domains)
@@ -266,7 +266,7 @@ services:
       - POSTGRES_STRICT_REPLICA_CONSISTENCY=${POSTGRES_STRICT_REPLICA_CONSISTENCY:-false}
       - PGHOST=postgres
       - PGPORT=${POSTGRES_PORT:-5432}
-      - PGDATABASE=${POSTGRES_DB:-epochalquant}
+      - PGDATABASE=${POSTGRES_DB:-agontrade}
       - PGUSER=${POSTGRES_USER:-postgres}
       - PGPASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value}
 
@@ -301,10 +301,10 @@ services:
       - TIMEFRAME_AGGREGATION_ENABLED=${TIMEFRAME_AGGREGATION_ENABLED:-true}
       # Never download a multi-year market-history archive while deploying.
       # Set this to 1 only for a one-off, operator-approved bootstrap.
-      - EPOCHALQUANT_SEED_PAST_DATA=${EPOCHALQUANT_SEED_PAST_DATA:-0}
-      - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud,https://epochalquant.trading,https://www.epochalquant.trading,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
+      - agontrade_SEED_PAST_DATA=${agontrade_SEED_PAST_DATA:-0}
+      - ALLOWED_ORIGINS=${BACKEND_ALLOWED_ORIGINS:-https://agontrade.cloud,https://www.agontrade.cloud,https://agontrade.trading,https://www.agontrade.trading,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080,http://72.62.107.127:5000,http://localhost:5000,http://127.0.0.1:5000}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-Agon Trade <no-reply@epochalquant.cloud>}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-AgonTrade <no-reply@agontrade.cloud>}
       - INTERNAL_SYNC_SECRET=${INTERNAL_SYNC_SECRET:?INTERNAL_SYNC_SECRET must be set to a strong random value (openssl rand -hex 32); the committed default is publicly known and would let anyone grant arbitrary tiers}
 
       # SAML SSO (Enterprise). Base URL used to derive the SP entity ID and
@@ -312,7 +312,7 @@ services:
       # MUST be the public origin that Traefik routes the SAML browser-flow
       # paths (below) directly to this backend on — NOT the frontend gateway,
       # which cannot carry the unauthenticated, cookie-setting ACS callback.
-      - SAML_ISSUER_BASE_URL=${SAML_ISSUER_BASE_URL:-https://api.epochalquant.cloud}
+      - SAML_ISSUER_BASE_URL=${SAML_ISSUER_BASE_URL:-https://api.agontrade.cloud}
 
     # Backend ports are intentionally not published on the host. Frontend and
     # internal services use the default Docker network; the SAML endpoint is
@@ -327,7 +327,7 @@ services:
       # rule there with a HIGHER priority than the frontend catch-all so the
       # `/sso/saml` paths win.
       - "traefik.enable=true"
-      - "traefik.http.routers.eq-saml.rule=Host(`api.epochalquant.cloud`) && PathRegexp(`^/api/orgs/[^/]+/sso/saml(/.*)?$`)"
+      - "traefik.http.routers.eq-saml.rule=Host(`api.agontrade.cloud`) && PathRegexp(`^/api/orgs/[^/]+/sso/saml(/.*)?$`)"
       - "traefik.http.routers.eq-saml.entrypoints=websecure"
       - "traefik.http.routers.eq-saml.tls=true"
       - "traefik.http.routers.eq-saml.tls.certresolver=letsencrypt"
@@ -339,7 +339,7 @@ services:
       # leaders recompute worker. Used to be baked into the image
       # (~742 MB); now in a named docker volume that persists across
       # deploys. It stays empty unless an operator explicitly requests a
-      # one-off EPOCHALQUANT_SEED_PAST_DATA=1 bootstrap.
+      # one-off agontrade_SEED_PAST_DATA=1 bootstrap.
       - past_data:/app/past_data
     depends_on:
       postgres:
@@ -386,8 +386,8 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Forward OI/liquidation capture is research ingestion, not a production
     # dependency. It keeps an all-market WebSocket open, so make it explicit.
     profiles: ["research-oi"]
@@ -398,7 +398,7 @@ services:
       # hyper and rustls behind it. On a service doing thousands of small
       # queries a minute that is formatting and write syscalls for log lines
       # nobody reads.
-      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
+      - RUST_LOG=${EQ_RUST_LOG:-warn,agontrade=info}
     # Bypass the bot entrypoint (which seeds past_data + execs the API); run the
     # collector directly. --data-dir MUST be the in-container volume mount, not
     # the data_dir baked into the research config.
@@ -435,8 +435,8 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Full tick capture is intentionally opt-in. It receives every Binance
     # aggTrade for every configured market, which is material public ingress
     # (and the Docker network counters also show its local volume traffic).
@@ -452,7 +452,7 @@ services:
       # hyper and rustls behind it. On a service doing thousands of small
       # queries a minute that is formatting and write syscalls for log lines
       # nobody reads.
-      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
+      - RUST_LOG=${EQ_RUST_LOG:-warn,agontrade=info}
     entrypoint: ["/app/l2_collector"]
     command: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "--data-dir", "/app/past_data", "--retain-days", "30", "--sample-ms", "100"]
     volumes:
@@ -479,8 +479,8 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Keep the second-venue full-tick stream behind the same explicit research
     # profile as Binance. Its sample interval reduces disk writes, not the
     # inbound WebSocket feed: aggTrades still arrive in full.
@@ -492,7 +492,7 @@ services:
       # hyper and rustls behind it. On a service doing thousands of small
       # queries a minute that is formatting and write syscalls for log lines
       # nobody reads.
-      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
+      - RUST_LOG=${EQ_RUST_LOG:-warn,agontrade=info}
     entrypoint: ["/app/bybit_l2_collector"]
     command: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "--data-dir", "/app/past_data", "--retain-days", "30", "--sample-ms", "100"]
     volumes:
@@ -516,8 +516,8 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-backend:20261013-220546-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Options snapshots are compact but still continuous external polling.
     # Collect them only during a defined research window.
     profiles: ["research-options"]
@@ -528,7 +528,7 @@ services:
       # hyper and rustls behind it. On a service doing thousands of small
       # queries a minute that is formatting and write syscalls for log lines
       # nobody reads.
-      - RUST_LOG=${EQ_RUST_LOG:-warn,epochalquant=info}
+      - RUST_LOG=${EQ_RUST_LOG:-warn,agontrade=info}
     entrypoint: ["/app/options_surface_collector"]
     command: ["--data-dir", "/app/past_data", "--interval-secs", "300"]
     volumes:
@@ -552,14 +552,14 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-agent:20261013-220546-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-agent:20261013-220546-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       # Everything defaults to warn; only our own crate logs at info. A bare
       # `info` also enables every dependency's info stream (hyper, rustls,
       # sqlx and friends), which is formatting work and write syscalls for
       # lines nobody reads.
-      - RUST_LOG=${EQ_AGENT_RUST_LOG:-warn,epochalquant=info,EpochalQuant=info}
+      - RUST_LOG=${EQ_AGENT_RUST_LOG:-warn,agontrade=info,AgonTrade=info}
       - PORT=3000
       - BACKEND_URL=http://backend:5000
       - GROQ_API_KEY=${GROQ_API_KEY:-}
@@ -568,7 +568,7 @@ services:
       - OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
       - LLAMA_ENDPOINT=${LLAMA_ENDPOINT:-}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
-      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-agontrade}
       - VALKEY_URL=redis://valkey:6379
       - VALKEY_POOL_MAX_SIZE=${VALKEY_POOL_MAX_SIZE:-20}
       - VALKEY_POOL_MIN_IDLE=${VALKEY_POOL_MIN_IDLE:-2}
@@ -598,11 +598,11 @@ services:
     restart: unless-stopped
 
   # -------------------------
-  # Arbitrage service (EpochalQuant_Arbitrage)
+  # Arbitrage service (AgonTrade_Arbitrage)
   # -------------------------
   # Standalone Rust microservice running cross-venue spot arbitrage,
   # maker-rebate arbitrage and the fused cash-and-carry (spot-perp funding)
-  # strategy. Multi-tenant Axum API on :8090. Shares the EpochalQuant Postgres
+  # strategy. Multi-tenant Axum API on :8090. Shares the AgonTrade Postgres
   # (its own `arbitrage` schema, kept off `public` so it can't collide with the
   # backend's tables) and Valkey. Validates the SAME Ed25519 session token the
   # backend issues, so the dashboard's Arbitrage panel reaches it via the
@@ -628,11 +628,11 @@ services:
     # image from the registry, not compile Rust on the deploy host — and a
     # `build:` present alongside a stale local `:local` tag is precisely how a
     # deploy ends up running old code.
-    image: docker.io/kunhah/epochalquant-arbitrage:20261013-220546-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-arbitrage:20261013-220546-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     profiles: ["arbitrage"]
     environment:
-      - RUST_LOG=epochalquant_arbitrage=info
+      - RUST_LOG=agontrade_arbitrage=info
       - ARB_RUN_MODE=service
       - ARB_API_BIND=0.0.0.0:8090
       # This workload is primarily network I/O, so extra scheduler workers buy
@@ -691,18 +691,18 @@ services:
       - REDIS_URL=${ARBITRAGE_REDIS_URL:-redis://valkey:6379}
       # Same JWT verification material as the backend → identical sessions.
       - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
-      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
-      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
+      - JWT_ISSUER=${JWT_ISSUER:-agontrade}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-agontrade-users}
       # Encrypts stored exchange API keys at rest (shared with the backend).
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
       # Master keyring (KEK) for per-tenant DEKs — MUST match the backend/bot so
-      # the arbitrage can decrypt the shared EpochalQuant Vault credentials it
+      # the arbitrage can decrypt the shared AgonTrade Vault credentials it
       # now trades with. Optional: when unset the platform runs single-key mode.
       - MASTER_ENCRYPTION_KEYS=${MASTER_ENCRYPTION_KEYS:-}
       - MASTER_ENCRYPTION_KEY_ID=${MASTER_ENCRYPTION_KEY_ID:-}
       # CORS isn't needed for same-origin proxy calls, but allow the public apex
       # for any direct/testing access.
-      - ARB_CORS_ORIGINS=${ARBITRAGE_CORS_ORIGINS:-https://epochalquant.trading,https://epochalquant.cloud,http://localhost:8080}
+      - ARB_CORS_ORIGINS=${ARBITRAGE_CORS_ORIGINS:-https://agontrade.trading,https://agontrade.cloud,http://localhost:8080}
       # Explicitly forward stablecoin scanner settings into the service
       # container; setting them only in Dokploy is otherwise insufficient.
       # This fan-outs to public APIs across every venue and can additionally
@@ -833,11 +833,11 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-arbitrage:20261013-220546-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-arbitrage:20261013-220546-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     profiles: ["recorder"]
     environment:
-      - RUST_LOG=epochalquant_arbitrage=info
+      - RUST_LOG=agontrade_arbitrage=info
       - ARB_RUN_MODE=record
       # Preset universe to record when no custom ARB_RECORD_VENUES is given.
       - ARB_PROFILE=${ARB_RECORD_PROFILE:-stablecoin}
@@ -883,7 +883,7 @@ services:
       # Fail closed: the old default was the trivial password "postgres". Set a
       # strong POSTGRES_PASSWORD in .env / Dokploy secrets (openssl rand -hex 24).
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value; the old "postgres" default is unsafe}
-      - POSTGRES_DB=${POSTGRES_DB:-epochalquant}
+      - POSTGRES_DB=${POSTGRES_DB:-agontrade}
       - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
     # Serve TLS so app↔Postgres transit is encrypted, but NEVER crash-loop over
     # it. Certs go in a clean rootfs dir (not the home/data dir — a path quirk
@@ -1042,20 +1042,20 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/epochalquant-telegram:20261013-220546-d7eb5a72
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    image: docker.io/kunhah/agontrade-telegram:20261013-220546-d7eb5a72
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?set_your_telegram_bot_token}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
-      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
-      - EPOCHALQUANT_API_URL=http://backend:5000
-      - EPOCHALQUANT_NOTIFICATION_API_URL=http://frontend-agon:5000
-      - EPOCHALQUANT_AGENT_URL=http://agent:3000
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-agontrade}
+      - agontrade_API_URL=http://backend:5000
+      - agontrade_NOTIFICATION_API_URL=http://frontend-agon:5000
+      - agontrade_AGENT_URL=http://agent:3000
       # Everything defaults to warn; only our own crate logs at info. A bare
       # `info` also enables every dependency's info stream (hyper, rustls,
       # sqlx and friends), which is formatting work and write syscalls for
       # lines nobody reads.
-      - RUST_LOG=${EQ_TELEGRAM_RUST_LOG:-warn,epochalquant_telegram_bot=info}
+      - RUST_LOG=${EQ_TELEGRAM_RUST_LOG:-warn,agontrade_telegram_bot=info}
     depends_on:
       backend:
         condition: service_healthy
@@ -1068,15 +1068,15 @@ services:
   # Discord Bot
   # -------------------------
   # discord:
-  #   image: ${EPOCHALQUANT_DISCORD_IMAGE:-docker.io/kunhah/epochalquant-discord:latest}
+  #   image: ${agontrade_DISCORD_IMAGE:-docker.io/kunhah/agontrade-discord:latest}
   #   pull_policy: always
   #   environment:
   #     - DISCORD_TOKEN=${DISCORD_TOKEN:?set_your_discord_bot_token}
-  #     - EPOCHALQUANT_API_URL=http://backend:5000
-  #     - EPOCHALQUANT_NOTIFICATION_API_URL=http://frontend:5000
-  #     - EPOCHALQUANT_AGENT_URL=http://agent:3000
+  #     - agontrade_API_URL=http://backend:5000
+  #     - agontrade_NOTIFICATION_API_URL=http://frontend:5000
+  #     - agontrade_AGENT_URL=http://agent:3000
   #     - CASSANDRA_CONTACT_POINTS=cassandra:9042
-  #     - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
+  #     - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-agontrade}
   #     - RUST_LOG=info
   #   depends_on:
   #     backend:
@@ -1099,7 +1099,7 @@ services:
     init: true
     image: cassandra:4.1
     environment:
-      - CASSANDRA_CLUSTER_NAME=EpochalQuantCluster
+      - CASSANDRA_CLUSTER_NAME=AgonTradeCluster
       - CASSANDRA_DC=dc1
       - CASSANDRA_RACK=rack1
       - CASSANDRA_NUM_TOKENS=16

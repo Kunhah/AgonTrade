@@ -24,7 +24,7 @@ module "external_secrets_irsa" {
   role_name                      = "${var.cluster_name}-external-secrets"
   attach_external_secrets_policy = true
   # Scope ESO to the tenant secret prefix; per-tenant IRSA still gates pod reads.
-  external_secrets_secrets_manager_arns = ["arn:aws:secretsmanager:*:*:secret:epochalquant/*"]
+  external_secrets_secrets_manager_arns = ["arn:aws:secretsmanager:*:*:secret:agontrade/*"]
   oidc_providers = {
     main = {
       provider_arn               = module.eks.oidc_provider_arn

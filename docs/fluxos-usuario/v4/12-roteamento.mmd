@@ -1,7 +1,7 @@
 flowchart TD
 U["O usuário escolhe só:<br/>ativo, spot ou futuros,<br/>alavancagem (futuros) e valor"] --> T{"Tipo de operação"}
 T -- "Spot pela carteira" --> TK{"O token existe<br/>na rede da carteira (Polygon)?"}
-TK -- sim --> AG["Agregador EpochalQuant<br/>cota todas as DEXs da rede"]
+TK -- sim --> AG["Agregador AgonTrade<br/>cota todas as DEXs da rede"]
 TK -- não --> PP1["Spot como perpétuo 1x, só compra<br/>(nunca abre venda a descoberto)"] --> EX2
 AG --> BEST["Escolhe a rota de menor custo total:<br/>taxa + slippage + gás"]
 BEST --> EX1["Executa o swap pelo contrato"]

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# pg_dump the EpochalQuant database to a gzipped file and prune old
+# pg_dump the AgonTrade database to a gzipped file and prune old
 # dumps. Postgres is the system-of-record for auth/billing — losing it
 # is much worse than losing Cassandra rows or Valkey cache, so this is
 # the most important backup of the three.
 #
 # Run from cron, e.g.:
-#   0 4 * * * /opt/EpochalQuant/scripts/postgres_backup.sh >>/var/log/postgres_backup.log 2>&1
+#   0 4 * * * /opt/AgonTrade/scripts/postgres_backup.sh >>/var/log/postgres_backup.log 2>&1
 #
 # Env:
 #   POSTGRES_CONTAINER  default postgres (or whatever Dokploy named it)
 #   POSTGRES_USER       default postgres
-#   POSTGRES_DB         default epochalquant
+#   POSTGRES_DB         default agontrade
 #   BACKUP_ROOT         default /var/backups/postgres
 #   RETAIN_DAYS         default 14
 
@@ -18,7 +18,7 @@ set -euo pipefail
 
 CONTAINER="${POSTGRES_CONTAINER:-postgres}"
 USER_NAME="${POSTGRES_USER:-postgres}"
-DB_NAME="${POSTGRES_DB:-epochalquant}"
+DB_NAME="${POSTGRES_DB:-agontrade}"
 BACKUP_ROOT="${BACKUP_ROOT:-/var/backups/postgres}"
 RETAIN_DAYS="${RETAIN_DAYS:-14}"
 

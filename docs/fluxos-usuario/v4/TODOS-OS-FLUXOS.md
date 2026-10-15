@@ -1,4 +1,4 @@
-# Fluxos do usuário EpochalQuant — versão 4
+# Fluxos do usuário AgonTrade — versão 4
 
 Código Mermaid de cada fluxograma.
 Cores: azul = público, verde = requer login, roxo = depende do plano, laranja = admin/Enterprise, cinza = serviço externo, borda tracejada âmbar = novo nesta versão.
@@ -427,7 +427,7 @@ class ERR,PR,STOP,SP,SP1,SP2,SP3 novo
 flowchart TD
 U["O usuário escolhe só:<br/>ativo, spot ou futuros,<br/>alavancagem (futuros) e valor"] --> T{"Tipo de operação"}
 T -- "Spot pela carteira" --> TK{"O token existe<br/>na rede da carteira (Polygon)?"}
-TK -- sim --> AG["Agregador EpochalQuant<br/>cota todas as DEXs da rede"]
+TK -- sim --> AG["Agregador AgonTrade<br/>cota todas as DEXs da rede"]
 TK -- não --> PP1["Spot como perpétuo 1x, só compra<br/>(nunca abre venda a descoberto)"] --> EX2
 AG --> BEST["Escolhe a rota de menor custo total:<br/>taxa + slippage + gás"]
 BEST --> EX1["Executa o swap pelo contrato"]

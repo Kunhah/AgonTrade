@@ -3,7 +3,7 @@ locals {
   sa  = coalesce(var.k8s_service_account, "${var.tenant_id}-app")
   pfx = "${var.secret_prefix}/${var.tenant_id}"
   tags = merge(var.tags, {
-    "epochalquant.io/tenant" = var.tenant_id
+    "agontrade.io/tenant" = var.tenant_id
     "ManagedBy"              = "terraform"
   })
 }
@@ -14,14 +14,14 @@ locals {
 # blast radius (docs/BUSINESS_TIER_INFRA.md §8).
 # -----------------------------------------------------------------------------
 resource "aws_kms_key" "tenant" {
-  description             = "EpochalQuant tenant ${var.tenant_id}"
+  description             = "AgonTrade tenant ${var.tenant_id}"
   deletion_window_in_days = 30
   enable_key_rotation     = true
   tags                    = local.tags
 }
 
 resource "aws_kms_alias" "tenant" {
-  name          = "alias/epochalquant-${var.tenant_id}"
+  name          = "alias/agontrade-${var.tenant_id}"
   target_key_id = aws_kms_key.tenant.key_id
 }
 
@@ -104,7 +104,7 @@ resource "aws_elasticache_subnet_group" "this" {
 resource "aws_elasticache_replication_group" "cache" {
   count                      = var.create_elasticache ? 1 : 0
   replication_group_id       = "eq-${var.tenant_id}"
-  description                = "EpochalQuant ${var.tenant_id} cache"
+  description                = "AgonTrade ${var.tenant_id} cache"
   engine                     = "redis"
   node_type                  = var.elasticache_node_type
   num_cache_clusters         = 2

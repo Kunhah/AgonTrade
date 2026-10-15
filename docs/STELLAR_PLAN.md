@@ -107,7 +107,7 @@ swap into one signature, which is a better UX than the aggregator path.
 
 ## 4. Phase 0 — spike (3 days)
 
-Throwaway code in `EpochalQuant_Bot/examples/stellar_probe.rs`:
+Throwaway code in `AgonTrade_Bot/examples/stellar_probe.rs`:
 
 1. Get a Soroswap API key; quote XLM→USDC and USDC→AUDD with `feeBps=30`.
    Build, sign with a test key, submit via Stellar RPC `sendTransaction`. On
@@ -126,7 +126,7 @@ recorded in this doc.
 
 ## 5. Phase 1 — wallet swaps (non-custodial, no contract)
 
-### 5.1 Bot (`EpochalQuant_Bot`)
+### 5.1 Bot (`AgonTrade_Bot`)
 
 **Dependencies** (`Cargo.toml`): `stellar-xdr` (official XDR types, with
 `curr` + base64 features) and `stellar-strkey` for address encoding. Talk to
@@ -134,7 +134,7 @@ Stellar RPC and the Soroswap API over the existing `reqwest`. Evaluate the
 official `stellar-rpc-client` crate before hand-rolling JSON-RPC. There is no
 server-side signing in Phase 1.
 
-**Chain abstraction** — [web3/chains/mod.rs](../EpochalQuant_Bot/src/web3/chains/mod.rs):
+**Chain abstraction** — [web3/chains/mod.rs](../AgonTrade_Bot/src/web3/chains/mod.rs):
 - Add `ChainKind::Stellar`, `pub mod stellar;`, and a `"stellar"` arm in
   `ChainRegistry::build_chain`.
 - Reuse `build_wallet_calls(&ExecuteRequest) -> Result<serde_json::Value>` from
@@ -168,8 +168,8 @@ classic-asset ↔ SAC mapping, fee split, XDR round-trip of the fallback
 transaction, and parsing a Soroswap quote fixture.
 
 **New file** `src/api/stellar_swaps.rs`, modeled on
-[solana_swaps.rs](../EpochalQuant_Bot/src/api/solana_swaps.rs) and
-[solana_user_actions.rs](../EpochalQuant_Bot/src/api/solana_user_actions.rs).
+[solana_swaps.rs](../AgonTrade_Bot/src/api/solana_swaps.rs) and
+[solana_user_actions.rs](../AgonTrade_Bot/src/api/solana_user_actions.rs).
 The signing flow is Solana's build → sign in browser → submit, because Stellar
 wallets sign XDR and return it rather than broadcasting it.
 
@@ -185,7 +185,7 @@ wallets sign XDR and return it rather than broadcasting it.
 | `GET /api/stellar/analytics` | same filter | authenticated |
 | `POST /api/products/dex/stellar/quote` | credits-metered quote | product middleware |
 
-Register them in [api/mod.rs](../EpochalQuant_Bot/src/api/mod.rs) next to the
+Register them in [api/mod.rs](../AgonTrade_Bot/src/api/mod.rs) next to the
 Solana routes (public ~L267, authenticated ~L1278, products ~L1526).
 
 `submit_signed_tx` must check, before forwarding, that the signed transaction
@@ -193,15 +193,15 @@ is the one we built. Compare the XDR's operations against the quote cache entry
 (same source account, assets, amounts, fee payment/referral present) so the
 endpoint can't be used as an open relay for arbitrary transactions.
 
-**Small edits** — [public_trading.rs](../EpochalQuant_Bot/src/api/public_trading.rs):
+**Small edits** — [public_trading.rs](../AgonTrade_Bot/src/api/public_trading.rs):
 `"stellar": ["XLM", "USDC", "EURC", "AUDD", "AQUA"]` in supported tokens, a
 Stellar entry in `get_gas_prices` (`{ "base_fee": "0.00001", "unit": "XLM" }`),
 and a `"stellar"` arm in `estimate_transaction_cost`.
 
-### 5.2 Frontend (`EpochalQuant_Frontend`) — both brands
+### 5.2 Frontend (`AgonTrade_Frontend`) — both brands
 
-Everything ships to EpochalQuant (5000) and Agon Trade (8080) from the same
-tree. Write user-facing brand text as the exact word `EpochalQuant` so
+Everything ships to AgonTrade (5000) and AgonTrade (8080) from the same
+tree. Write user-facing brand text as the exact word `AgonTrade` so
 `scripts/apply_brand.sh` rewrites it. Chain and wallet logos are not brand
 images and need no Agon counterpart.
 
@@ -209,7 +209,7 @@ images and need no Agon counterpart.
 |------|--------|
 | `static/stellar_wallet_bridge.js` (new) | `window.epochalStellar` over **Stellar Wallets Kit** (`@creit.tech/stellar-wallets-kit`): `isAvailable()`, `connect()` → `{address}`, `signTransaction(xdr, networkPassphrase)` → `{signedTxXdr}`. Covers Freighter, xBull, LOBSTR (WalletConnect), Albedo, Hana and others with one API. Loaded lazily like the Solana bridge. |
 | `frontend/index.html` | Script tag; CSP entries for the bridge and WalletConnect if needed. |
-| `frontend/src/utils/stellar_wallet.rs` (new) | wasm facade, same shape as [solana_wallet.rs](../EpochalQuant_Frontend/frontend/src/utils/solana_wallet.rs). |
+| `frontend/src/utils/stellar_wallet.rs` (new) | wasm facade, same shape as [solana_wallet.rs](../AgonTrade_Frontend/frontend/src/utils/solana_wallet.rs). |
 | `frontend/src/pages/stellar_dashboard.rs` (new) | Connect → pick assets → quote (our fee, price impact, route venues) → **trustline check**: if missing, explain the 0.5 XLM reserve and prompt one signature for `ChangeTrust` → build swap → sign → `submit_signed_tx` → poll status. Block with a clear message when the account has too little XLM for reserves. |
 | `frontend/src/app.rs` | `#[route("/stellar")]` and `#[route("/:lang/stellar")]`, as `/solana` at L653/L791. |
 | `frontend/src/pages/evm_dashboard.rs`, `dashboard.rs` | Stellar in the chain switcher / embed. |
@@ -220,7 +220,7 @@ images and need no Agon counterpart.
 | `backend/agent/SKILL.md` | Document `quote_stellar_swap`. |
 
 **Optional, separate from trading:**
-[crypto_gateway.yml](../EpochalQuant_Frontend/backend/config/crypto_gateway.yml)
+[crypto_gateway.yml](../AgonTrade_Frontend/backend/config/crypto_gateway.yml)
 could accept USDC/AUDD payments on Stellar. This is a new `type: stellar` in
 `crypto_payment.rs` (a memo per invoice), and it is independent of this plan.
 
@@ -291,7 +291,7 @@ AUDD liquidity moves to Soroban.
 
 Soroban contracts are written in Rust (`soroban-sdk`), which is closer to the
 existing Anchor program than Cairo is. New directory
-`EpochalQuant_Frontend/stellar_contracts/epochal_vault`, next to
+`AgonTrade_Frontend/stellar_contracts/epochal_vault`, next to
 `solana_program/`:
 
 | Solana (`epochal_swap`) | Stellar (`epochal_vault`) |
@@ -313,7 +313,7 @@ the bot should run a periodic `extend_ttl` sweep for idle vaults.
 
 ### Bot side
 
-- `StellarSigner` in [signer.rs](../EpochalQuant_Bot/src/web3/chains/signer.rs):
+- `StellarSigner` in [signer.rs](../AgonTrade_Bot/src/web3/chains/signer.rs):
   ed25519 key from `S…` strkey (`ed25519-dalek`).
 - `StellarChain::execute`: operator-signed `InvokeHostFunction` →
   `simulateTransaction` (resource fee) → sign → `sendTransaction`.
@@ -325,8 +325,8 @@ the bot should run a periodic `extend_ttl` sweep for idle vaults.
 - Env: `STELLAR_OPERATOR_SECRET`, `EPOCHAL_VAULT_CONTRACT`,
   `STELLAR_SETTLEMENT_TOKEN`.
 
-**Agent:** `EpochalQuant_Agent/src/stellar_tools.rs` with the same five tools as
-[solana_tools.rs](../EpochalQuant_Agent/src/solana_tools.rs).
+**Agent:** `AgonTrade_Agent/src/stellar_tools.rs` with the same five tools as
+[solana_tools.rs](../AgonTrade_Agent/src/solana_tools.rs).
 
 **Frontend:** vault panel on `/stellar`, reusing the bridge's
 `signTransaction`.

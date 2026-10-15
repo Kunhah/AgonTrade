@@ -21,7 +21,7 @@ dx's splitter is driven by a *clap flag*, `--wasm-split`, which was never passed
    into the wasm because the *feature* was on — but dx never ran the splitter, so
    `__wasm_split.js` was never generated. 404.
 2. With splitting off, `should_bundle_to_asset()` became true, so dx emitted content-hashed
-   `assets/epochalquant_frontend-<hash>.js` — enough to make the SSG's filename-glob
+   `assets/agontrade_frontend-<hash>.js` — enough to make the SSG's filename-glob
    "is this a split build?" check return true and emit `<meta name="eq-boot-mode" content="dx">`,
    which told `bootstrap.js` to skip its own glue import. The fallback launcher was removed.
 3. wasm-bindgen's `snippets/` go to `$DXOUT/wasm/`, not `$DXOUT/assets/`. The Dockerfile
@@ -134,11 +134,11 @@ so the dx 0.7.9 / dioxus 0.7.3 gap is a non-issue for the splitter codegen.
 ## dx output structure (what the build produces)
 
 `dx build --platform web --release --no-default-features --features web,wasm-split`
-→ `target/dx/epochalquant_frontend/release/web/public/`:
+→ `target/dx/agontrade_frontend/release/web/public/`:
 - `index.html` — built from the project's `frontend/index.html` template; dx **keeps** the custom
-  SEO + bootstrap scripts and **injects** `<script type="module" async src="/assets/epochalquant_frontend-<hash>.js">` + a modulepreload for it.
-- `assets/epochalquant_frontend_bg-<hash>.wasm` — **main bundle** (1.81 MB raw / 420 KB br).
-- `assets/epochalquant_frontend-<hash>.js` — dx glue/loader (~96 KB) that boots the app and
+  SEO + bootstrap scripts and **injects** `<script type="module" async src="/assets/agontrade_frontend-<hash>.js">` + a modulepreload for it.
+- `assets/agontrade_frontend_bg-<hash>.wasm` — **main bundle** (1.81 MB raw / 420 KB br).
+- `assets/agontrade_frontend-<hash>.js` — dx glue/loader (~96 KB) that boots the app and
   lazy-loads chunks (`MODULE.load()` → fetch + instantiate the route wasm).
 - `assets/wasm/module_<NN>_route<RouteName><hash>.wasm` — one chunk **per route** + a tiny
   `chunk_0_split.wasm` (shared). Names are content-hashed (immutable-cacheable, no `?v=` needed).
@@ -155,7 +155,7 @@ so the dx 0.7.9 / dioxus 0.7.3 gap is a non-issue for the splitter codegen.
   (the `find` already matches `*.wasm`/`*.js`, just ensure the new dirs are included).
 
 ### 2. SSG (`frontend/src/bin/ssg.rs`)
-- The SSG hardcodes `/epochalquant_frontend.js` + `/epochalquant_frontend_bg.wasm`. With dx these
+- The SSG hardcodes `/agontrade_frontend.js` + `/agontrade_frontend_bg.wasm`. With dx these
   are **hashed**. The SSG must read dx's output (the emitted `index.html` or an asset manifest)
   to get the hashed main-glue + main-wasm names, and emit those in `render_document`'s
   modulepreload/preload + the boot `<script>`.

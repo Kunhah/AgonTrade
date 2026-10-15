@@ -2,12 +2,12 @@
 // where p95 latency starts to break and where containers hit their CPU
 // or memory cap.
 //
-//   k6 run -e BASE_URL=https://epochalquant.cloud loadtest/ramp.js
+//   k6 run -e BASE_URL=https://agontrade.cloud loadtest/ramp.js
 
 import http from 'k6/http';
 import { sleep } from 'k6';
 
-const BASE_URL = __ENV.BASE_URL || 'https://epochalquant.cloud';
+const BASE_URL = __ENV.BASE_URL || 'https://agontrade.cloud';
 const HEALTH_PATH = __ENV.HEALTH_PATH || '/health';
 
 export const options = {

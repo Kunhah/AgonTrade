@@ -30,9 +30,9 @@ RPC="${POLYGON_RPC:-https://polygon-bor-rpc.publicnode.com}"
 MIN_POL="${MIN_POL:-0.3}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONTRACT_DIR="$REPO_ROOT/EpochalQuant_Frontend/trading_bot_smart_contract"
-CHAINS_YAML="$REPO_ROOT/EpochalQuant_Bot/config/chains.yaml"
-ABI_OUT="$REPO_ROOT/EpochalQuant_Bot/config/swapnofee.abi.json"
+CONTRACT_DIR="$REPO_ROOT/AgonTrade_Frontend/trading_bot_smart_contract"
+CHAINS_YAML="$REPO_ROOT/AgonTrade_Bot/config/chains.yaml"
+ABI_OUT="$REPO_ROOT/AgonTrade_Bot/config/swapnofee.abi.json"
 
 : "${OPERATOR_PK:?Set OPERATOR_PK to the deployer/operator private key (0x...)}"
 

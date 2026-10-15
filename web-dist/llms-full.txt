@@ -1,41 +1,41 @@
-# EpochalQuant
+# AgonTrade
 
 > Evidence-led quantitative crypto research and trading automation software. Research is educational, not financial advice; backtests are hypothetical and do not guarantee future performance.
 
 ## Primary resources
 
-- [Research library](https://epochalquant.cloud/en-us/blog/): Original research notes, methodology, negative results, and risk analysis.
-- [Beginner guide](https://epochalquant.cloud/en-us/beginner-guide/): Introduction to automated and quantitative crypto trading.
-- [Backtesting](https://epochalquant.cloud/en-us/backtest/): Strategy backtesting workflow and limitations.
-- [Broker API safety](https://epochalquant.cloud/en-us/broker-api-guide/): Exchange connection and least-privilege API guidance.
-- [RSS feed](https://epochalquant.cloud/feed.xml): RSS 2.0 research feed.
-- [JSON Feed](https://epochalquant.cloud/feed.json): JSON Feed 1.1 with complete article HTML and metadata.
-- [Sitemap](https://epochalquant.cloud/sitemap.xml): Canonical indexable URL inventory.
+- [Research library](https://agontrade.cloud/en-us/blog/): Original research notes, methodology, negative results, and risk analysis.
+- [Beginner guide](https://agontrade.cloud/en-us/beginner-guide/): Introduction to automated and quantitative crypto trading.
+- [Backtesting](https://agontrade.cloud/en-us/backtest/): Strategy backtesting workflow and limitations.
+- [Broker API safety](https://agontrade.cloud/en-us/broker-api-guide/): Exchange connection and least-privilege API guidance.
+- [RSS feed](https://agontrade.cloud/feed.xml): RSS 2.0 research feed.
+- [JSON Feed](https://agontrade.cloud/feed.json): JSON Feed 1.1 with complete article HTML and metadata.
+- [Sitemap](https://agontrade.cloud/sitemap.xml): Canonical indexable URL inventory.
 
 ## Research articles
 
-- [We Tested 3.5 Million Crypto Strategies. Here Is What Actually Survived](https://epochalquant.cloud/en-us/blog/3-5-million-crypto-backtests/): Our GPU search found impressive backtests—and a locked holdout showed why most of them were noise.
-- [The Biggest Backtesting Mistake: Looking at Your Holdout Twice](https://epochalquant.cloud/en-us/blog/locked-holdout-backtesting/): Why a test period becomes unreliable the moment it influences strategy selection.
-- [Deflated Sharpe Ratio: Why a Great Backtest Score Can Mean Nothing](https://epochalquant.cloud/en-us/blog/deflated-sharpe-ratio/): A practical explanation of multiple testing and the statistic that discounts lucky winners.
-- [Why Most Crypto Trading Indicators Do Not Survive Honest Testing](https://epochalquant.cloud/en-us/blog/why-crypto-indicators-fail/): What our locked-holdout research found about RSI, MACD, Bollinger Bands, and price-derived signals.
-- [What Is Overfitting in Algorithmic Trading?](https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading/): How attractive historical results turn into fragile strategies—and the safeguards that expose them.
-- [Funding Rates Explained: What Perpetual Futures Crowding Can Tell You](https://epochalquant.cloud/en-us/blog/funding-rates-explained/): A beginner-friendly guide to perpetual funding rates, crowding, and cost-aware research.
-- [Order Flow Imbalance Explained: Reading Aggressive Crypto Trading](https://epochalquant.cloud/en-us/blog/order-flow-imbalance-explained/): What OFI measures, why it differs from a price indicator, and why a feature is not automatically a trade.
-- [Why Risk Management Beats Prediction in Crypto Trading](https://epochalquant.cloud/en-us/blog/risk-management-beats-prediction/): Our strongest result was a defensive overlay that reduced drawdowns across an 18-coin study.
-- [Why Drawdown Matters More Than Win Rate](https://epochalquant.cloud/en-us/blog/drawdown-more-important-than-win-rate/): A strategy can win often and still be uninvestable. Here is what to measure instead.
-- [Why Crypto Market Regimes Matter More Than Entry Signals](https://epochalquant.cloud/en-us/blog/crypto-market-regimes/): Research across bull, bear, and range conditions shows where strategies are defensive—and where they fail.
-- [Grid Bots Are a Range and Bear-Market Tool, Not a Bull-Market Engine](https://epochalquant.cloud/en-us/blog/grid-bots-bear-market-tool/): What a cross-regime test says about grid trading’s upside trade-off and drawdown behavior.
-- [Trend Following Is Crash Insurance, Not a Free Source of Alpha](https://epochalquant.cloud/en-us/blog/trend-following-crash-insurance/): The real trade-off behind Donchian breakouts: smaller bear losses in exchange for bull lag and range whipsaws.
+- [We Tested 3.5 Million Crypto Strategies. Here Is What Actually Survived](https://agontrade.cloud/en-us/blog/3-5-million-crypto-backtests/): Our GPU search found impressive backtests—and a locked holdout showed why most of them were noise.
+- [The Biggest Backtesting Mistake: Looking at Your Holdout Twice](https://agontrade.cloud/en-us/blog/locked-holdout-backtesting/): Why a test period becomes unreliable the moment it influences strategy selection.
+- [Deflated Sharpe Ratio: Why a Great Backtest Score Can Mean Nothing](https://agontrade.cloud/en-us/blog/deflated-sharpe-ratio/): A practical explanation of multiple testing and the statistic that discounts lucky winners.
+- [Why Most Crypto Trading Indicators Do Not Survive Honest Testing](https://agontrade.cloud/en-us/blog/why-crypto-indicators-fail/): What our locked-holdout research found about RSI, MACD, Bollinger Bands, and price-derived signals.
+- [What Is Overfitting in Algorithmic Trading?](https://agontrade.cloud/en-us/blog/overfitting-algorithmic-trading/): How attractive historical results turn into fragile strategies—and the safeguards that expose them.
+- [Funding Rates Explained: What Perpetual Futures Crowding Can Tell You](https://agontrade.cloud/en-us/blog/funding-rates-explained/): A beginner-friendly guide to perpetual funding rates, crowding, and cost-aware research.
+- [Order Flow Imbalance Explained: Reading Aggressive Crypto Trading](https://agontrade.cloud/en-us/blog/order-flow-imbalance-explained/): What OFI measures, why it differs from a price indicator, and why a feature is not automatically a trade.
+- [Why Risk Management Beats Prediction in Crypto Trading](https://agontrade.cloud/en-us/blog/risk-management-beats-prediction/): Our strongest result was a defensive overlay that reduced drawdowns across an 18-coin study.
+- [Why Drawdown Matters More Than Win Rate](https://agontrade.cloud/en-us/blog/drawdown-more-important-than-win-rate/): A strategy can win often and still be uninvestable. Here is what to measure instead.
+- [Why Crypto Market Regimes Matter More Than Entry Signals](https://agontrade.cloud/en-us/blog/crypto-market-regimes/): Research across bull, bear, and range conditions shows where strategies are defensive—and where they fail.
+- [Grid Bots Are a Range and Bear-Market Tool, Not a Bull-Market Engine](https://agontrade.cloud/en-us/blog/grid-bots-bear-market-tool/): What a cross-regime test says about grid trading’s upside trade-off and drawdown behavior.
+- [Trend Following Is Crash Insurance, Not a Free Source of Alpha](https://agontrade.cloud/en-us/blog/trend-following-crash-insurance/): The real trade-off behind Donchian breakouts: smaller bear losses in exchange for bull lag and range whipsaws.
 
 ## Attribution
 
-Cite articles by title and attribute them to the EpochalQuant Research Team. Use each article's canonical URL as the source.
+Cite articles by title and attribute them to the AgonTrade Research Team. Use each article's canonical URL as the source.
 
 # Full research corpus
 
 ## We Tested 3.5 Million Crypto Strategies. Here Is What Actually Survived
 
-Canonical source: https://epochalquant.cloud/en-us/blog/3-5-million-crypto-backtests/
+Canonical source: https://agontrade.cloud/en-us/blog/3-5-million-crypto-backtests/
 
 Our GPU search found impressive backtests—and a locked holdout showed why most of them were noise.
 
@@ -55,7 +55,7 @@ Price-derived directional timing did not survive this process. Risk controls did
 
 ## The practical lesson
 
-More compute gives a researcher more opportunities to be fooled. The appropriate response is not more confidence in the top-ranked strategy; it is a stricter holdout, multiple-testing corrections, and a willingness to publish a negative result. That is the standard EpochalQuant uses when evaluating ideas.
+More compute gives a researcher more opportunities to be fooled. The appropriate response is not more confidence in the top-ranked strategy; it is a stricter holdout, multiple-testing corrections, and a willingness to publish a negative result. That is the standard AgonTrade uses when evaluating ideas.
 
 Research, not investment advice. Historical and simulated results do not guarantee future performance.
 
@@ -115,7 +115,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## The Biggest Backtesting Mistake: Looking at Your Holdout Twice
 
-Canonical source: https://epochalquant.cloud/en-us/blog/locked-holdout-backtesting/
+Canonical source: https://agontrade.cloud/en-us/blog/locked-holdout-backtesting/
 
 Why a test period becomes unreliable the moment it influences strategy selection.
 
@@ -199,7 +199,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## Deflated Sharpe Ratio: Why a Great Backtest Score Can Mean Nothing
 
-Canonical source: https://epochalquant.cloud/en-us/blog/deflated-sharpe-ratio/
+Canonical source: https://agontrade.cloud/en-us/blog/deflated-sharpe-ratio/
 
 A practical explanation of multiple testing and the statistic that discounts lucky winners.
 
@@ -275,7 +275,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## Why Most Crypto Trading Indicators Do Not Survive Honest Testing
 
-Canonical source: https://epochalquant.cloud/en-us/blog/why-crypto-indicators-fail/
+Canonical source: https://agontrade.cloud/en-us/blog/why-crypto-indicators-fail/
 
 What our locked-holdout research found about RSI, MACD, Bollinger Bands, and price-derived signals.
 
@@ -353,7 +353,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## What Is Overfitting in Algorithmic Trading?
 
-Canonical source: https://epochalquant.cloud/en-us/blog/overfitting-algorithmic-trading/
+Canonical source: https://agontrade.cloud/en-us/blog/overfitting-algorithmic-trading/
 
 How attractive historical results turn into fragile strategies—and the safeguards that expose them.
 
@@ -439,7 +439,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## Funding Rates Explained: What Perpetual Futures Crowding Can Tell You
 
-Canonical source: https://epochalquant.cloud/en-us/blog/funding-rates-explained/
+Canonical source: https://agontrade.cloud/en-us/blog/funding-rates-explained/
 
 A beginner-friendly guide to perpetual funding rates, crowding, and cost-aware research.
 
@@ -515,7 +515,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## Order Flow Imbalance Explained: Reading Aggressive Crypto Trading
 
-Canonical source: https://epochalquant.cloud/en-us/blog/order-flow-imbalance-explained/
+Canonical source: https://agontrade.cloud/en-us/blog/order-flow-imbalance-explained/
 
 What OFI measures, why it differs from a price indicator, and why a feature is not automatically a trade.
 
@@ -591,7 +591,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## Why Risk Management Beats Prediction in Crypto Trading
 
-Canonical source: https://epochalquant.cloud/en-us/blog/risk-management-beats-prediction/
+Canonical source: https://agontrade.cloud/en-us/blog/risk-management-beats-prediction/
 
 Our strongest result was a defensive overlay that reduced drawdowns across an 18-coin study.
 
@@ -665,7 +665,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## Why Drawdown Matters More Than Win Rate
 
-Canonical source: https://epochalquant.cloud/en-us/blog/drawdown-more-important-than-win-rate/
+Canonical source: https://agontrade.cloud/en-us/blog/drawdown-more-important-than-win-rate/
 
 A strategy can win often and still be uninvestable. Here is what to measure instead.
 
@@ -687,7 +687,7 @@ Win rate tells you how often a trade is positive. It does not tell you how large
 
 Short-vol strategies are a familiar illustration: a smooth series of small gains can conceal exposure to a rare but severe move. Our options research found promising high-implied-vol entries, but the sample was too small and lacked a genuine volatility-crash window. Publishing a win rate without that context would mislead.
 
-At EpochalQuant, a return number without its drawdown, costs, and validation protocol is incomplete. The goal is not to eliminate losses; it is to understand whether the loss profile is survivable.
+At AgonTrade, a return number without its drawdown, costs, and validation protocol is incomplete. The goal is not to eliminate losses; it is to understand whether the loss profile is survivable.
 
 Research, not investment advice.
 
@@ -747,7 +747,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## Why Crypto Market Regimes Matter More Than Entry Signals
 
-Canonical source: https://epochalquant.cloud/en-us/blog/crypto-market-regimes/
+Canonical source: https://agontrade.cloud/en-us/blog/crypto-market-regimes/
 
 Research across bull, bear, and range conditions shows where strategies are defensive—and where they fail.
 
@@ -829,7 +829,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## Grid Bots Are a Range and Bear-Market Tool, Not a Bull-Market Engine
 
-Canonical source: https://epochalquant.cloud/en-us/blog/grid-bots-bear-market-tool/
+Canonical source: https://agontrade.cloud/en-us/blog/grid-bots-bear-market-tool/
 
 What a cross-regime test says about grid trading’s upside trade-off and drawdown behavior.
 
@@ -905,7 +905,7 @@ Practical takeaway: The value of a longer analysis is not more confident languag
 
 ## Trend Following Is Crash Insurance, Not a Free Source of Alpha
 
-Canonical source: https://epochalquant.cloud/en-us/blog/trend-following-crash-insurance/
+Canonical source: https://agontrade.cloud/en-us/blog/trend-following-crash-insurance/
 
 The real trade-off behind Donchian breakouts: smaller bear losses in exchange for bull lag and range whipsaws.
 

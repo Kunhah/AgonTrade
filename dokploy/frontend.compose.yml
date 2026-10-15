@@ -21,7 +21,7 @@
 # Required env on EACH Dokploy app:
 #   STACK_COLOR                   "blue" | "green"
 #   TRAEFIK_ENABLE                "true" | "false"
-#   FRONTEND_APP_DOMAIN           epochalquant.cloud (the public host you serve)
+#   FRONTEND_APP_DOMAIN           agontrade.cloud (the public host you serve)
 #   JWT_ACCESS_SECRET             Ed25519 private PEM (must match backend)
 #   JWT_PUBLIC_SECRET             Ed25519 public PEM
 #   MASTER_ENCRYPTION_KEY
@@ -29,7 +29,7 @@
 #   POSTGRES_DATABASE_URL         shared with backend
 #
 # Optional env:
-#   FRONTEND_WWW_DOMAIN           www.epochalquant.cloud (extra Host rule)
+#   FRONTEND_WWW_DOMAIN           www.agontrade.cloud (extra Host rule)
 #   FRONTEND_CPU_LIMIT, FRONTEND_MEM_LIMIT  (scale-on-switch)
 #   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRODUCT_*
 #   RESEND_API_KEY, etc
@@ -47,31 +47,31 @@ services:
     # them and costs one process.
     init: true
     container_name: frontend-${STACK_COLOR:-blue}
-    image: ${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
+    image: ${agontrade_FRONTEND_IMAGE:-docker.io/kunhah/agontrade-frontend:latest}
     # Avoid registry downloads during routine Dokploy reconciliations.
-    pull_policy: ${EPOCHALQUANT_IMAGE_PULL_POLICY:-missing}
+    pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       - APP_ENV=${FRONTEND_APP_ENV:-production}
       - STACK_COLOR=${STACK_COLOR:-blue}
 
       # Color-pair routing: frontend-blue talks to backend-blue,
       # frontend-green talks to backend-green. Cutover swaps both at once.
-      - EPOCHALQUANT_BACKEND_URL=http://backend-${STACK_COLOR:-blue}:5000
-      - EPOCHALQUANT_BACKEND_WS_URL=ws://backend-${STACK_COLOR:-blue}:5000
+      - agontrade_BACKEND_URL=http://backend-${STACK_COLOR:-blue}:5000
+      - agontrade_BACKEND_WS_URL=ws://backend-${STACK_COLOR:-blue}:5000
       # gRPC port matches backend's GRPC_PORT=5001. Without this, the
       # frontend's ApiClient falls back to http://127.0.0.1:5001 inside
       # its own container and every gRPC call fails with "transport error",
       # which surfaces as a 500 on /api/credentials, /api/bots, etc.
-      - EPOCHALQUANT_BACKEND_GRPC_URL=http://backend-${STACK_COLOR:-blue}:5001
-      - EPOCHALQUANT_AGENT_URL=http://agent:3000
+      - agontrade_BACKEND_GRPC_URL=http://backend-${STACK_COLOR:-blue}:5001
+      - agontrade_AGENT_URL=http://agent:3000
 
       - CASSANDRA_CONTACT_POINTS=${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}
-      - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}
+      - CASSANDRA_KEYSPACE=${FRONTEND_CASSANDRA_KEYSPACE:-agontrade_auth}
       # featured_leaders dashboard data is written by the bot worker into
-      # the BOT's keyspace (epochalquant), not the auth-scoped keyspace
+      # the BOT's keyspace (agontrade), not the auth-scoped keyspace
       # above. Override here so the Frontend reads where the bot writes.
-      - FEATURED_LEADERS_KEYSPACE=${FEATURED_LEADERS_KEYSPACE:-epochalquant}
-      - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://epochalquant.cloud}
+      - FEATURED_LEADERS_KEYSPACE=${FEATURED_LEADERS_KEYSPACE:-agontrade}
+      - APP_BASE_URL=${FRONTEND_APP_BASE_URL:-https://agontrade.cloud}
       - COOKIE_SECURE=${COOKIE_SECURE:-true}
 
       # Email
@@ -82,7 +82,7 @@ services:
       - SMTP_PASSWORD=${SMTP_PASSWORD:-}
       - SMTP_USE_STARTTLS=${SMTP_USE_STARTTLS:-true}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-EpochalQuant <no-reply@epochalquant.cloud>}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-AgonTrade <no-reply@agontrade.cloud>}
       - ALLOW_EMAIL_DELIVERY_FALLBACK=${ALLOW_EMAIL_DELIVERY_FALLBACK:-true}
 
       # Auth / Secrets
@@ -90,8 +90,8 @@ services:
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set to Ed25519 private PEM}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-}
       - JWT_PUBLIC_SECRET=${JWT_PUBLIC_SECRET:?JWT_PUBLIC_SECRET must be set to Ed25519 public PEM}
-      - JWT_ISSUER=${JWT_ISSUER:-epochalquant}
-      - JWT_AUDIENCE=${JWT_AUDIENCE:-epochalquant-users}
+      - JWT_ISSUER=${JWT_ISSUER:-agontrade}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-agontrade-users}
       - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY must be set}
       - PASSWORD_PEPPER=${PASSWORD_PEPPER:?PASSWORD_PEPPER must be set}
 
@@ -123,7 +123,7 @@ services:
       - VAULT_84217_PASSWORD=${VAULT_84217_PASSWORD:-}
       - VAULT_84217_USERNAME=${VAULT_84217_USERNAME:-}
 
-      - ALLOWED_ORIGINS=${FRONTEND_ALLOWED_ORIGINS:-https://epochalquant.cloud,https://www.epochalquant.cloud}
+      - ALLOWED_ORIGINS=${FRONTEND_ALLOWED_ORIGINS:-https://agontrade.cloud,https://www.agontrade.cloud}
       # Everything defaults to warn; only our own crate logs at info. A bare
       # `info` also turns on every dependency's info stream — sqlx (which logs
       # the text of every statement it runs), hyper, rustls and tungstenite
@@ -132,7 +132,7 @@ services:
       # The `::postgres=debug` override is kept available but off by default:
       # it was a debugging aid, and debug-level logging of the database layer
       # is the single noisiest thing this process can be asked to do.
-      - RUST_LOG=${FRONTEND_RUST_LOG:-warn,epochalquant_backend=info}
+      - RUST_LOG=${FRONTEND_RUST_LOG:-warn,agontrade_backend=info}
 
       # Stripe (set on each color independently or share via Dokploy
       # shared env). Without these set, /api/payment/* returns 503.
@@ -170,7 +170,7 @@ services:
       # Apex domain. The router name is suffixed with the color so blue
       # and green don't collide; only the one with TRAEFIK_ENABLE=true
       # is actually picked up by Traefik.
-      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.rule=Host(`${FRONTEND_APP_DOMAIN:-epochalquant.cloud}`) || Host(`${FRONTEND_WWW_DOMAIN:-www.epochalquant.cloud}`)"
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.rule=Host(`${FRONTEND_APP_DOMAIN:-agontrade.cloud}`) || Host(`${FRONTEND_WWW_DOMAIN:-www.agontrade.cloud}`)"
       - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.entrypoints=websecure"
       - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.tls=true"
       - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}.tls.certresolver=letsencrypt"
@@ -187,7 +187,7 @@ services:
       - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-inflight.inflightreq.amount=${FRONTEND_TRAEFIK_INFLIGHT:-300}"
       - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-inflight.inflightreq.sourcecriterion.ipstrategy.depth=1"
       # HTTP → HTTPS redirect router (per color, same enable flag)
-      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}-http.rule=Host(`${FRONTEND_APP_DOMAIN:-epochalquant.cloud}`) || Host(`${FRONTEND_WWW_DOMAIN:-www.epochalquant.cloud}`)"
+      - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}-http.rule=Host(`${FRONTEND_APP_DOMAIN:-agontrade.cloud}`) || Host(`${FRONTEND_WWW_DOMAIN:-www.agontrade.cloud}`)"
       - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}-http.entrypoints=web"
       - "traefik.http.routers.eq-frontend-${STACK_COLOR:-blue}-http.middlewares=eq-frontend-${STACK_COLOR:-blue}-redirect"
       - "traefik.http.middlewares.eq-frontend-${STACK_COLOR:-blue}-redirect.redirectscheme.scheme=https"

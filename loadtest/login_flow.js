@@ -6,7 +6,7 @@
 // created specifically for load testing. Do not use a real user.
 //
 //   k6 run \
-//     -e BASE_URL=https://epochalquant.cloud \
+//     -e BASE_URL=https://agontrade.cloud \
 //     -e TEST_EMAIL=loadtest@example.com \
 //     -e TEST_PASSWORD=correct-horse-battery-staple \
 //     loadtest/login_flow.js
@@ -20,7 +20,7 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
-const BASE_URL = __ENV.BASE_URL || 'https://epochalquant.cloud';
+const BASE_URL = __ENV.BASE_URL || 'https://agontrade.cloud';
 const TEST_EMAIL = __ENV.TEST_EMAIL;
 const TEST_PASSWORD = __ENV.TEST_PASSWORD;
 

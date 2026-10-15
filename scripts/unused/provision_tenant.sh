@@ -20,7 +20,7 @@ IMAGE_TAG="${2:-}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TF_DIR="$ROOT_DIR/terraform/tenants/$TENANT"
 VALUES="$ROOT_DIR/tenants/$TENANT/tenant.yaml"
-CHART="$ROOT_DIR/charts/epochalquant"
+CHART="$ROOT_DIR/charts/agontrade"
 
 for bin in terraform helm kubectl aws jq yq; do
   command -v "$bin" >/dev/null || { echo "ERROR: missing required tool: $bin" >&2; exit 1; }
@@ -58,7 +58,7 @@ helm upgrade --install "$TENANT" "$CHART" \
   -f "$VALUES" --wait --timeout 15m
 
 echo "==> [4/4] smoke check"
-kubectl -n "$TENANT" rollout status deploy/epochalquant-backend --timeout=5m
+kubectl -n "$TENANT" rollout status deploy/agontrade-backend --timeout=5m
 domain="$(yq -r '.tenant.domain' "$VALUES")"
 echo "    GET https://$domain/health"
 if curl -fsS --max-time 10 "https://$domain/health" >/dev/null; then
@@ -66,7 +66,7 @@ if curl -fsS --max-time 10 "https://$domain/health" >/dev/null; then
 else
   echo "    WARN: /health not reachable yet (DNS/ALB may still be propagating)."
   echo "    Point $domain at the ALB:"
-  kubectl -n "$TENANT" get ingress epochalquant -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'; echo
+  kubectl -n "$TENANT" get ingress agontrade -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'; echo
 fi
 
 echo "==> done: tenant '$TENANT'"

@@ -9,9 +9,9 @@ COMPOSE_FAST="$ROOT_DIR/docker-compose.test-fast.yml"
 
 ACTION="${1:-up}"
 
-FAST_FRONTEND_IMAGE="${FAST_FRONTEND_IMAGE:-epochalquant-frontend:test}"
-FAST_BACKEND_IMAGE="${FAST_BACKEND_IMAGE:-epochalquant-backend:test}"
-FAST_AGENT_IMAGE="${FAST_AGENT_IMAGE:-epochalquant-agent:test}"
+FAST_FRONTEND_IMAGE="${FAST_FRONTEND_IMAGE:-agontrade-frontend:test}"
+FAST_BACKEND_IMAGE="${FAST_BACKEND_IMAGE:-agontrade-backend:test}"
+FAST_AGENT_IMAGE="${FAST_AGENT_IMAGE:-agontrade-agent:test}"
 
 FRONTEND_PORT="${FRONTEND_PORT:-8080}"
 SERVICES="${SERVICES:-postgres cassandra valkey backend frontend agent}"
@@ -155,9 +155,9 @@ detect_build_target() {
   while IFS= read -r line; do
     file="$(echo "$line" | awk '{print $2}')"
     case "$file" in
-      EpochalQuant_Bot|EpochalQuant_Bot/*|proto|proto/*) backend_changed=1 ;;
-      EpochalQuant_Frontend|EpochalQuant_Frontend/*) frontend_changed=1 ;;
-      EpochalQuant_Agent|EpochalQuant_Agent/*) agent_changed=1 ;;
+      AgonTrade_Bot|AgonTrade_Bot/*|proto|proto/*) backend_changed=1 ;;
+      AgonTrade_Frontend|AgonTrade_Frontend/*) frontend_changed=1 ;;
+      AgonTrade_Agent|AgonTrade_Agent/*) agent_changed=1 ;;
       *) unknown_changed=1 ;;
     esac
   done <<< "$changed"

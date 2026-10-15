@@ -1,8 +1,8 @@
 Build target: all
 WARN: docker buildx is unavailable; falling back to classic docker build.
 ----
-Building epochalquant-backend:test
-Context: /home/kunhah/Code/EpochalQuant/EpochalQuant_Bot
+Building agontrade-backend:test
+Context: /home/kunhah/Code/AgonTrade/AgonTrade_Bot
 Sending build context to Docker daemon  64.67MB
 Step 1/30 : FROM rust:1.88 as chef
  ---> af306cfa71d9
@@ -45,7 +45,7 @@ Step 14/30 : COPY --from=cacher /app/target /app/target
 Step 15/30 : COPY --from=cacher /usr/local/cargo /usr/local/cargo
  ---> Using cache
  ---> 59bd04aafa4a
-Step 16/30 : RUN cargo build --release --bin main     && cp /app/target/release/main /app/epochalquant
+Step 16/30 : RUN cargo build --release --bin main     && cp /app/target/release/main /app/agontrade
  ---> Using cache
  ---> a04ee0faf7fb
 Step 17/30 : FROM ubuntu:24.04
@@ -53,22 +53,22 @@ Step 17/30 : FROM ubuntu:24.04
 Step 18/30 : RUN apt-get update && apt-get install -y     ca-certificates     libpq5     curl     && rm -rf /var/lib/apt/lists/*
  ---> Using cache
  ---> 4ceff9c1c7c3
-Step 19/30 : RUN useradd -r -s /bin/false epochalquant
+Step 19/30 : RUN useradd -r -s /bin/false agontrade
  ---> Using cache
  ---> 928caa73bbbf
 Step 20/30 : WORKDIR /app
  ---> Using cache
  ---> 7cca9ac4063c
-Step 21/30 : COPY --from=builder /app/epochalquant /app/epochalquant
+Step 21/30 : COPY --from=builder /app/agontrade /app/agontrade
  ---> Using cache
  ---> 0ecf2df2141f
 Step 22/30 : COPY migrations /app/migrations
  ---> Using cache
  ---> 6859d7b91887
-Step 23/30 : RUN chown -R epochalquant:epochalquant /app
+Step 23/30 : RUN chown -R agontrade:agontrade /app
  ---> Using cache
  ---> 0e60a6ea9285
-Step 24/30 : USER epochalquant
+Step 24/30 : USER agontrade
  ---> Using cache
  ---> 82b4b4e7dcec
 Step 25/30 : EXPOSE 5000 5001
@@ -86,14 +86,14 @@ Step 28/30 : ENV PORT=5000
 Step 29/30 : ENV GRPC_PORT=5001
  ---> Using cache
  ---> 1b048ea30c98
-Step 30/30 : CMD ["./epochalquant"]
+Step 30/30 : CMD ["./agontrade"]
  ---> Using cache
  ---> 9700e3fca55d
 Successfully built 9700e3fca55d
-Successfully tagged epochalquant-backend:test
+Successfully tagged agontrade-backend:test
 ----
-Building epochalquant-frontend:test
-Context: /home/kunhah/Code/EpochalQuant/EpochalQuant_Frontend
+Building agontrade-frontend:test
+Context: /home/kunhah/Code/AgonTrade/AgonTrade_Frontend
 Sending build context to Docker daemon  124.9MB
 Step 1/47 : ARG RUST_VERSION=1.88
 Step 2/47 : FROM rust:${RUST_VERSION}-slim AS builder
@@ -140,7 +140,7 @@ Step 15/47 : COPY proto proto
 Step 16/47 : COPY vendor vendor
  ---> Using cache
  ---> 491243217725
-Step 17/47 : RUN cargo build --release -p epochalquant_backend  && cargo build --release -p epochalquant_backend --bin admin_user_upsert
+Step 17/47 : RUN cargo build --release -p agontrade_backend  && cargo build --release -p agontrade_backend --bin admin_user_upsert
  ---> Using cache
  ---> 8f76e44cf524
 Step 18/47 : COPY frontend frontend
@@ -333,7 +333,7 @@ Step 20/47 : RUN wasm-pack build --target web --out-dir /usr/src/app/web-dist --
 [0m[91m   Compiling[0m[91m url v2.5.7
 [0m[91m   Compiling[0m[91m manganis v0.7.1
 [0m[91m   Compiling tracing-wasm v0.2.1
-[0m[91m   Compiling[0m[91m epochalquant_frontend v0.1.0 (/usr/src/app/frontend)
+[0m[91m   Compiling[0m[91m agontrade_frontend v0.1.0 (/usr/src/app/frontend)
 [0m[91m   Compiling[0m[91m ammonia v3.3.1
 [0m[91m   Compiling dioxus-logger v0.7.1
 [0m[91m   Compiling web-sys v0.3.83
@@ -414,7 +414,7 @@ error: couldn't read `frontend/src/../../css/landing.css`: No such file or direc
 [0m[91mwarning: variable does not need to be mutable
   --> frontend/src/grpc/mod.rs:66:9
    |
-66 |     let mut request = tonic::Request::new(epochalquant_bot::ListBotsRequest {
+66 |     let mut request = tonic::Request::new(agontrade_bot::ListBotsRequest {
    |         ----^^^^^^^
    |         |
    |         help: remove this `mut`
@@ -424,7 +424,7 @@ error: couldn't read `frontend/src/../../css/landing.css`: No such file or direc
 [0m[91mwarning: variable does not need to be mutable
   --> frontend/src/grpc/mod.rs:81:9
    |
-81 |     let mut request = tonic::Request::new(epochalquant_bot::ListBrokersRequest {});
+81 |     let mut request = tonic::Request::new(agontrade_bot::ListBrokersRequest {});
    |         ----^^^^^^^
    |         |
    |         help: remove this `mut`
@@ -432,7 +432,7 @@ error: couldn't read `frontend/src/../../css/landing.css`: No such file or direc
 [0m[91mwarning: variable does not need to be mutable
   --> frontend/src/grpc/mod.rs:92:9
    |
-92 |     let mut request = tonic::Request::new(epochalquant_bot::BotActionRequest {
+92 |     let mut request = tonic::Request::new(agontrade_bot::BotActionRequest {
    |         ----^^^^^^^
    |         |
    |         help: remove this `mut`
@@ -440,7 +440,7 @@ error: couldn't read `frontend/src/../../css/landing.css`: No such file or direc
 [0m[91mwarning: variable does not need to be mutable
    --> frontend/src/grpc/mod.rs:110:9
     |
-110 |     let mut request = tonic::Request::new(epochalquant_bot::BotActionRequest {
+110 |     let mut request = tonic::Request::new(agontrade_bot::BotActionRequest {
     |         ----^^^^^^^
     |         |
     |         help: remove this `mut`
@@ -560,8 +560,8 @@ help: `reseller_stats` is captured in macro and introduced a unused variable
     | |_________^
     = note: this warning originates in the macro `to_owned` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-[0m[91mwarning: `epochalquant_frontend` (lib) generated 20 warnings
-error: could not compile `epochalquant_frontend` (lib) due to 5 previous errors; 20 warnings emitted
+[0m[91mwarning: `agontrade_frontend` (lib) generated 20 warnings
+error: could not compile `agontrade_frontend` (lib) due to 5 previous errors; 20 warnings emitted
 [0m[91mError: Compiling your crate to WebAssembly failed
 Caused by: Compiling your crate to WebAssembly failed
 Caused by: failed to execute `cargo build`: exited with exit status: 101

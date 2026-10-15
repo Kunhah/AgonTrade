@@ -337,11 +337,11 @@
       "package.json",
       "package-lock.json"
     ],
-    "path": "/home/kunhah/Code/EpochalQuant/EpochalQuant_Bot/sdks/typescript",
+    "path": "/home/kunhah/Code/AgonTrade/AgonTrade_Bot/sdks/typescript",
     "scanned_at": "2026-08-21T23:48:26+00:00",
     "subject": "typescript"
   },
-  "target": "/home/kunhah/Code/EpochalQuant/EpochalQuant_Bot/sdks/typescript",
+  "target": "/home/kunhah/Code/AgonTrade/AgonTrade_Bot/sdks/typescript",
   "transitive": {
     "checked": 101,
     "examined": true,

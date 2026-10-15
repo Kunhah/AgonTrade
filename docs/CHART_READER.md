@@ -1,9 +1,9 @@
-# Chart photo reader (EpochalQuant Vision)
+# Chart photo reader (AgonTrade Vision)
 
 Status: **implemented, undeployed**
 Date: 2026-08-08, extended 2026-08-19
-Scope: `EpochalQuant_Bot/src/vision/`, `src/api/chart_reader.rs`,
-`src/trading/scanner.rs`, and the `EpochalQuant_Vision` mobile client.
+Scope: `AgonTrade_Bot/src/vision/`, `src/api/chart_reader.rs`,
+`src/trading/scanner.rs`, and the `AgonTrade_Vision` mobile client.
 
 ---
 
@@ -182,13 +182,13 @@ Both were pre-existing and both were load-bearing:
 ## 7. The Android apps
 
 Both apps are built by `scripts/build_android_apks.sh` and land in
-`EpochalQuant_Frontend/static/downloads/`, which the frontend serves at
+`AgonTrade_Frontend/static/downloads/`, which the frontend serves at
 `/static/downloads/` and links from `frontend/src/pages/download.rs`.
 
 | App | Package | Size | Label |
 |---|---|---|---|
-| EpochalQuant Vision | `io.epochalquant.vision` | 8.2 MB | EpochalQuant Vision |
-| EpochalQuant (platform) | `io.epochalquant.app` | 11 MB | EpochalQuant |
+| AgonTrade Vision | `io.agontrade.vision` | 8.2 MB | AgonTrade Vision |
+| AgonTrade (platform) | `io.agontrade.app` | 11 MB | AgonTrade |
 
 arm64-v8a, minSdk 24 (Android 7.0), debug-signed. Distinct package IDs, so the
 two install side by side.
@@ -203,7 +203,7 @@ Four things in that script are load-bearing, each because the failure is silent:
 * **`--target aarch64-linux-android` is mandatory.** Without it dx picks the
   host ABI (x86_64), producing an APK that installs on an emulator and no phone.
 * **The app label comes from the crate name**, so the home screen would read
-  "EpochalquantVision" / "EpochalquantFrontend". The script patches
+  "agontradeVision" / "agontradeFrontend". The script patches
   `strings.xml` and re-assembles.
 * **A FileProvider must be injected** or the camera never opens — see below.
 * **`dx` must match the dioxus version exactly** (`--version '=0.7.3'`, note the

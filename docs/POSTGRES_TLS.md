@@ -16,7 +16,7 @@ The server cert's SAN **must** include the hostname the backends connect to —
 mkdir -p pgcerts && cd pgcerts
 # Self-signed CA
 openssl req -new -x509 -nodes -newkey rsa:2048 -keyout ca.key -out ca.crt -days 3650 \
-  -subj "/CN=EpochalQuant-CA" \
+  -subj "/CN=AgonTrade-CA" \
   -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
 # Server key + CSR
 openssl req -new -nodes -newkey rsa:2048 -keyout server.key -out server.csr -subj "/CN=postgres"
@@ -73,7 +73,7 @@ In dokploy, set the two env vars in the service env UI and mount the CA file.
 docker exec <pg> psql "$URL" -tAc "SHOW ssl;"            # -> on
 # All app connections encrypted
 docker exec <pg> psql "$URL" -tAc \
-  "SELECT count(*) FILTER (WHERE ssl), count(*) FROM pg_stat_ssl JOIN pg_stat_activity USING(pid) WHERE application_name LIKE 'epochalquant%';"
+  "SELECT count(*) FILTER (WHERE ssl), count(*) FROM pg_stat_ssl JOIN pg_stat_activity USING(pid) WHERE application_name LIKE 'agontrade%';"
 # Verification is real: wrong CA must fail
 psql "host=postgres sslmode=verify-full sslrootcert=/wrong.crt ..."   # -> certificate verify failed
 ```

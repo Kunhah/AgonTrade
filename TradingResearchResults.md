@@ -1,4 +1,4 @@
-# EpochalQuant — Trading Research Results (Master Compilation)
+# AgonTrade — Trading Research Results (Master Compilation)
 
 _Organized 2026-07-16. This file collects **five** research efforts run between 2026-05 and
 2026-07 into one record. They were originally dumped end-to-end; this pass adds a table of
@@ -23,7 +23,7 @@ follow unchanged (Parts I–IV) with a pointer to the newest audit (Part V)._
 - **Part V — Newer-strategy audit** (2026-07-16): grid, Donchian, options VRP, market making, Polymarket
 
 > **Note on overlap:** Part II is an older snapshot of the tracked `STRATEGY_RESEARCH_FINDINGS.md`
-> (canonical copy in `EpochalQuant_Bot/`, now extended with a §7 newer-strategy audit — see Part V).
+> (canonical copy in `AgonTrade_Bot/`, now extended with a §7 newer-strategy audit — see Part V).
 > Where a number appears twice, the tracked file is authoritative.
 
 ---
@@ -476,7 +476,7 @@ these markdown files. The raw numbers are gone unless re-run.
 # Part II — Strategy Research Findings
 
 > **Snapshot note (2026-07-16):** this is an older copy of the tracked
-> `EpochalQuant_Bot/STRATEGY_RESEARCH_FINDINGS.md`. The canonical file has since gained a
+> `AgonTrade_Bot/STRATEGY_RESEARCH_FINDINGS.md`. The canonical file has since gained a
 > **§6 follow-up** (basis/macro, regime conditioning, the multi-sleeve book) — reproduced
 > below — and a **§7 newer-strategy audit** (grid/Donchian/options/MM/Polymarket) that is
 > summarized in **Part V**. Where numbers overlap, the tracked file wins.
@@ -712,7 +712,7 @@ It has the two safeguards the advice (correctly) insisted on: **exponential deca
 
 ## 5. Reproduce it yourself (tooling added/extended this round)
 
-All in the research harness `src/bin/ml_test.rs` (run from `EpochalQuant_Bot/`):
+All in the research harness `src/bin/ml_test.rs` (run from `AgonTrade_Bot/`):
 
 | Command | What it does |
 |---|---|
@@ -1412,7 +1412,7 @@ sitting in cash. The signal hunt is over; the product is risk management.
 _Five strategy sleeves added since the funding-fade work — **market making, grid, options
 VRP short-vol, Donchian breakout, and Polymarket prediction-arbitrage** — were finally held
 to the same bar as everything above (net of fees, walk-forward, vs buy&hold, deflated Sharpe,
-willing to say no). Full write-ups live in `EpochalQuant_Bot/docs/`:_
+willing to say no). Full write-ups live in `AgonTrade_Bot/docs/`:_
 - _`STRATEGY_PROFITABILITY_AUDIT_2026-07-16.md` — the pooled verdicts + correctness fixes._
 - _`STRATEGY_REGIME_BREAKDOWN_2026-07-16.md` — the per-regime breakdown (folded into §B above)._
 - _Tracked summary: `STRATEGY_RESEARCH_FINDINGS.md` §7._
@@ -1451,7 +1451,7 @@ signature as the Drawdown Shield, vol-gated MR, and adaptive re-tuning.
 
 ## V.4 Options structures + FUTURES long/short (2026-07-23) — the thesis gets a footnote
 
-_Full write-up: `EpochalQuant_Bot/docs/OPTIONS_AND_FUTURES_RESULTS_2026-07-23.md`; tracked summary
+_Full write-up: `AgonTrade_Bot/docs/OPTIONS_AND_FUTURES_RESULTS_2026-07-23.md`; tracked summary
 in `STRATEGY_RESEARCH_FINDINGS.md` §8._
 
 Two gaps were closed: options had been tested on **one** structure, and **every backtest in this
@@ -1492,7 +1492,7 @@ long/short" as the program's most valuable open **hypothesis**, not a result.
 ## V.3 Reproduction
 
 ```bash
-cd EpochalQuant_Bot
+cd AgonTrade_Bot
 cargo run --release --bin donchian_backtest       --target-dir target-local   # daily, fast
 cargo run --release --bin options_offline_verdict --target-dir target-local   # daily, fast, offline
 cargo run --release --bin grid_backtest           --target-dir target-local   # ~minutes (5m load)

@@ -1,8 +1,8 @@
 # Supply Chain Risk Report — `typescript`
 
-**Scanned:** `/home/kunhah/Code/EpochalQuant/EpochalQuant_Bot/sdks/typescript`  
-**Manifests read:** `package.json`, `package-lock.json`  
-**Scanned at:** 2026-08-21T23:48:26+00:00  
+**Scanned:** `/home/kunhah/Code/AgonTrade/AgonTrade_Bot/sdks/typescript`
+**Manifests read:** `package.json`, `package-lock.json`
+**Scanned at:** 2026-08-21T23:48:26+00:00
 **Direct dependencies:** 3 (npm 3)
 
 ## Summary

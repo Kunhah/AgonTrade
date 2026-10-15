@@ -1,7 +1,7 @@
 {
   "_comment": [
     "Data mirror of the static-serving route table in",
-    "EpochalQuant_Frontend/backend/src/main.rs (see lines ~940-1016 for the routers and",
+    "AgonTrade_Frontend/backend/src/main.rs (see lines ~940-1016 for the routers and",
     "~1967-1973 for the merge order). Consumed by scripts/verify_web_asset_graph.py.",
     "",
     "'strict': true  => a nested ServeDir with NO fallback. A miss is a real 404.",
@@ -21,8 +21,8 @@
   ],
 
   "exact": {
-    "/epochalquant_frontend.js": { "file": "epochalquant_frontend.js", "strict": true },
-    "/epochalquant_frontend_bg.wasm": { "file": "epochalquant_frontend_bg.wasm", "strict": true }
+    "/agontrade_frontend.js": { "file": "agontrade_frontend.js", "strict": true },
+    "/agontrade_frontend_bg.wasm": { "file": "agontrade_frontend_bg.wasm", "strict": true }
   },
 
   "prefixes": [
@@ -59,19 +59,19 @@
   ],
   "mode_invariants": {
     "wasmpack": {
-      "require_files": ["epochalquant_frontend.js", "epochalquant_frontend_bg.wasm"],
+      "require_files": ["agontrade_frontend.js", "agontrade_frontend_bg.wasm"],
       "require_globs": ["snippets/*/inline0.js"],
-      "forbid_globs": ["assets/epochalquant_frontend-*.js"],
+      "forbid_globs": ["assets/agontrade_frontend-*.js"],
       "forbid_html_contains": ["eq-boot-mode"],
       "bindgen_funcref_check": {
-        "js": "epochalquant_frontend.js",
-        "wasm": "epochalquant_frontend_bg.wasm"
+        "js": "agontrade_frontend.js",
+        "wasm": "agontrade_frontend_bg.wasm"
       }
     },
     "dx": {
       "require_globs": [
-        "assets/epochalquant_frontend-*.js",
-        "assets/epochalquant_frontend_bg-*.wasm"
+        "assets/agontrade_frontend-*.js",
+        "assets/agontrade_frontend_bg-*.wasm"
       ],
       "require_html_contains": ["eq-boot-mode"],
       "require_boot_mode_pairing": true

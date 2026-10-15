@@ -234,7 +234,7 @@ GET /api/v1/stablecoin-screen
 Or run a one-off, credential-free screen:
 
 ```bash
-cd EpochalQuant_Arbitrage
+cd AgonTrade_Arbitrage
 ARB_RUN_MODE=screen-stablecoins cargo run --quiet
 ```
 

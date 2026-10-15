@@ -75,7 +75,7 @@ aws lambda add-permission --function-name ses-autopause \
 
 # A human should hear about it too.
 aws sns subscribe --topic-arn $TOPIC_ARN --protocol email \
-  --notification-endpoint ops@epochalquant.cloud --region $REGION
+  --notification-endpoint ops@agontrade.cloud --region $REGION
 ```
 
 ## 4. CloudWatch alarms (trip *below* AWS's limits, with margin)

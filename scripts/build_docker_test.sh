@@ -4,9 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker_bootstrap.sh"
 
-FRONTEND_IMAGE="${FAST_FRONTEND_IMAGE:-epochalquant-frontend:test}"
-BACKEND_IMAGE="${FAST_BACKEND_IMAGE:-epochalquant-backend:test}"
-AGENT_IMAGE="${FAST_AGENT_IMAGE:-epochalquant-agent:test}"
+FRONTEND_IMAGE="${FAST_FRONTEND_IMAGE:-agontrade-frontend:test}"
+BACKEND_IMAGE="${FAST_BACKEND_IMAGE:-agontrade-backend:test}"
+AGENT_IMAGE="${FAST_AGENT_IMAGE:-agontrade-agent:test}"
 
 TARGET="${1:-all}"
 NO_CACHE="${NO_CACHE:-0}"
@@ -72,25 +72,25 @@ case "$TARGET" in
     ;;
   all)
     # Build in parallel for speed
-    build_image "$BACKEND_IMAGE" "$ROOT_DIR/EpochalQuant_Bot" backend &
+    build_image "$BACKEND_IMAGE" "$ROOT_DIR/AgonTrade_Bot" backend &
     pid1=$!
 
-    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/EpochalQuant_Frontend" frontend &
+    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/AgonTrade_Frontend" frontend &
     pid2=$!
 
-    build_image "$AGENT_IMAGE" "$ROOT_DIR/EpochalQuant_Agent" agent &
+    build_image "$AGENT_IMAGE" "$ROOT_DIR/AgonTrade_Agent" agent &
     pid3=$!
 
     wait $pid1 $pid2 $pid3
     ;;
   backend)
-    build_image "$BACKEND_IMAGE" "$ROOT_DIR/EpochalQuant_Bot" backend
+    build_image "$BACKEND_IMAGE" "$ROOT_DIR/AgonTrade_Bot" backend
     ;;
   frontend)
-    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/EpochalQuant_Frontend" frontend
+    build_image "$FRONTEND_IMAGE" "$ROOT_DIR/AgonTrade_Frontend" frontend
     ;;
   agent)
-    build_image "$AGENT_IMAGE" "$ROOT_DIR/EpochalQuant_Agent" agent
+    build_image "$AGENT_IMAGE" "$ROOT_DIR/AgonTrade_Agent" agent
     ;;
   *)
     die "unknown target '$TARGET'. Use: all | backend | frontend | agent | none"

@@ -1,7 +1,7 @@
 ----
 Service : frontend
-Tag     : docker.io/kunhah/epochalquant-frontend:20260502-174055-d5d1d5f3
-The push refers to repository [docker.io/kunhah/epochalquant-frontend]
+Tag     : docker.io/kunhah/agontrade-frontend:20260502-174055-d5d1d5f3
+The push refers to repository [docker.io/kunhah/agontrade-frontend]
 9fd65a347425: Waiting
 29905060e62e: Waiting
 3f060cb7b482: Waiting

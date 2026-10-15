@@ -1,25 +1,25 @@
-[submodule "EpochalQuant_Bot"]
-	path = EpochalQuant_Bot
-	url = https://github.com/Kunhah/EpochalQuant_Bot.git
+[submodule "AgonTrade_Bot"]
+	path = AgonTrade_Bot
+	url = https://github.com/Kunhah/AgonTrade_Bot.git
 
-[submodule "EpochalQuant_Discord"]
-	path = EpochalQuant_Discord
-	url = https://github.com/Kunhah/EpochalQuant_Discord.git
+[submodule "AgonTrade_Discord"]
+	path = AgonTrade_Discord
+	url = https://github.com/Kunhah/AgonTrade_Discord.git
 
-[submodule "EpochalQuant_Frontend"]
-	path = EpochalQuant_Frontend
-	url = https://github.com/Kunhah/EpochalQuant_Frontend.git
+[submodule "AgonTrade_Frontend"]
+	path = AgonTrade_Frontend
+	url = https://github.com/Kunhah/AgonTrade_Frontend.git
 
-[submodule "EpochalQuant_Telegram"]
-	path = EpochalQuant_Telegram
-	url = https://github.com/Kunhah/EpochalQuant_Telegram.git
+[submodule "AgonTrade_Telegram"]
+	path = AgonTrade_Telegram
+	url = https://github.com/Kunhah/AgonTrade_Telegram.git
 
-[submodule "EpochalQuant_Agent"]
-	path = EpochalQuant_Agent
-	url = https://github.com/Kunhah/EpochalQuant_Agent.git
-[submodule "EpochalQuant_Arbitrage"]
-	path = EpochalQuant_Arbitrage
-	url = https://github.com/Kunhah/EpochalQuant_Arbitrage.git
-[submodule "EpochalQuant_Vision"]
-	path = EpochalQuant_Vision
-	url = https://github.com/Kunhah/EpochalQuant_Vision.git
+[submodule "AgonTrade_Agent"]
+	path = AgonTrade_Agent
+	url = https://github.com/Kunhah/AgonTrade_Agent.git
+[submodule "AgonTrade_Arbitrage"]
+	path = AgonTrade_Arbitrage
+	url = https://github.com/Kunhah/AgonTrade_Arbitrage.git
+[submodule "AgonTrade_Vision"]
+	path = AgonTrade_Vision
+	url = https://github.com/Kunhah/AgonTrade_Vision.git

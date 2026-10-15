@@ -1,5 +1,5 @@
 # One shared k3s cluster on Hetzner Cloud; dedicated tenants are isolated as
-# namespaces by the epochalquant Helm chart (charts/epochalquant), exactly as
+# namespaces by the agontrade Helm chart (charts/agontrade), exactly as
 # on the EKS design — only the substrate changes. Differences vs EKS worth
 # knowing before you apply:
 #   - No managed control plane: the k3s server node is ours to patch/back up

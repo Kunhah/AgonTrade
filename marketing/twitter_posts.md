@@ -1,4 +1,4 @@
-# EpochalQuant — X/Twitter Post Bank
+# AgonTrade — X/Twitter Post Bank
 
 _Built from `marketing/flagship_video_script.md` and `marketing/CONTENT_PLAN.md`. Same theme as the
 YouTube channel: **the only crypto quant account that shows you what DOESN'T work, with the

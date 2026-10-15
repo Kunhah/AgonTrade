@@ -6,7 +6,7 @@
 
 web
 
-(The free Vision chart-reader app in `EpochalQuant_Vision` is a separate surface; its app-store release is planned for Phase 2. Telegram and Discord bots are companion channels, not design surfaces.)
+(The free Vision chart-reader app in `AgonTrade_Vision` is a separate surface; its app-store release is planned for Phase 2. Telegram and Discord bots are companion channels, not design surfaces.)
 
 ## Users
 
@@ -40,8 +40,8 @@ The product does not sell profit. It is the platform that measures honesty: ever
 
 ## Capabilities and Constraints
 
-- **Brands:** Agon Trade is the public brand as of 2026-10-13, replacing Axiom Finance (2026-10-07), launched with a business partner. EpochalQuant is the underlying platform and engine, and its brand is parked but may return. Design decisions target Agon Trade. One frontend source tree serves both: frontend copy is written as the word `EpochalQuant` and rewritten at build time by `scripts/apply_brand.sh`. Agon logos live in `EpochalQuant_Frontend/brands/agon/images/`; the official kit (PNG + SVG) is `LogosAgonTrade/`.
-- **Stack:** Rust/Dioxus 0.7 compiled to WASM (`EpochalQuant_Frontend/frontend`), with a Rust backend. Bundle size matters because the WASM download is on the critical path.
+- **Brands:** AgonTrade is the public brand as of 2026-10-13, replacing AgonTrade (2026-10-07), launched with a business partner. AgonTrade is the underlying platform and engine, and its brand is parked but may return. Design decisions target AgonTrade. One frontend source tree serves both: frontend copy is written as the word `AgonTrade` and rewritten at build time by `scripts/apply_brand.sh`. Agon logos live in `AgonTrade_Frontend/brands/agon/images/`; the official kit (PNG + SVG) is `LogosAgonTrade/`.
+- **Stack:** Rust/Dioxus 0.7 compiled to WASM (`AgonTrade_Frontend/frontend`), with a Rust backend. Bundle size matters because the WASM download is on the critical path.
 - **Languages:** Portuguese, Spanish, and English on every surface at launch, Latin America first. Prices are shown in local currency, and P2P covers BRL and ARS. Vision also ships in French.
 - **Data density:** terminal panels show rich, dense data organized clearly. They are never simplified into "one question, one answer" views. That means matrices, wide tables with grouped columns, in-cell sparklines, linked selection across panels, and drill-down.
 - **Open decisions:** billing go-live and legal work (terms, risk disclosures, LGPD) are still in progress. The Funding fade strategy stays paper-only until it is re-audited.

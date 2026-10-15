@@ -1,6 +1,6 @@
-# EpochalQuant — Upsell & Monetization Map
+# AgonTrade — Upsell & Monetization Map
 
-_Drafted 2026-07-17. Grounded in actual code gates (EpochalQuant_Bot / _Frontend / _Arbitrage), not aspiration._
+_Drafted 2026-07-17. Grounded in actual code gates (AgonTrade_Bot / _Frontend / _Arbitrage), not aspiration._
 
 ## TL;DR
 
@@ -110,7 +110,7 @@ A dark but powerful upgrade incentive: **higher tier = keep more of your winning
 - ~~**Tier enum mismatch:** `auth.rs:41` maps Fund=5/Enterprise=6, but `users.rs:613` maps
   Enterprise=5/Fund=6.~~ **FIXED 2026-08-18.** The `users.rs` half of this was already corrected;
   the live offender turned out to be a *different* file — the frontend backend's own private
-  `UserTier` enum (`EpochalQuant_Frontend/backend/src/auth.rs`), which had **no `Fund` variant at
+  `UserTier` enum (`AgonTrade_Frontend/backend/src/auth.rs`), which had **no `Fund` variant at
   all**: it mapped 5→Enterprise and let 6 fall through to Free. Since that enum is serialized into
   the `tier` JWT claim the bot backend gates on, every Fund subscriber (tier 5) was silently granted
   **Enterprise** entitlements, and every Enterprise customer (tier 6) was downgraded to **Free** and

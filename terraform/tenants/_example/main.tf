@@ -9,7 +9,7 @@ terraform {
   }
   # Use a real remote backend in practice (S3 + DynamoDB lock), one key/tenant.
   # backend "s3" {
-  #   bucket = "epochalquant-tfstate"
+  #   bucket = "agontrade-tfstate"
   #   key    = "tenants/acme-corp.tfstate"
   #   region = "us-east-1"
   # }

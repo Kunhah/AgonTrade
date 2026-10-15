@@ -319,11 +319,11 @@
       "pyproject.toml",
       "uv.lock"
     ],
-    "path": "/home/kunhah/Code/EpochalQuant/EpochalQuant_Bot/sdks/python",
+    "path": "/home/kunhah/Code/AgonTrade/AgonTrade_Bot/sdks/python",
     "scanned_at": "2026-08-21T23:48:27+00:00",
     "subject": "python"
   },
-  "target": "/home/kunhah/Code/EpochalQuant/EpochalQuant_Bot/sdks/python",
+  "target": "/home/kunhah/Code/AgonTrade/AgonTrade_Bot/sdks/python",
   "transitive": {
     "checked": 13,
     "examined": true,

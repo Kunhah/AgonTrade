@@ -6,7 +6,7 @@
 #   ./scripts/build_android_apks.sh vision     # just the chart reader
 #   ./scripts/build_android_apks.sh platform   # just the trading client
 #
-# Output lands in EpochalQuant_Frontend/static/downloads/, which the frontend
+# Output lands in AgonTrade_Frontend/static/downloads/, which the frontend
 # serves at /static/downloads/ and frontend/src/pages/download.rs links to. The
 # filenames there are hard-coded, so if you rename anything here, change that
 # file too.
@@ -59,7 +59,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT_DIR="${ROOT_DIR}/EpochalQuant_Frontend/static/downloads"
+OUT_DIR="${ROOT_DIR}/AgonTrade_Frontend/static/downloads"
 RUST_TARGET="aarch64-linux-android"
 
 # dx shells out to itself during an Android build, so it has to be resolvable
@@ -151,7 +151,7 @@ build_one() {
   "${DX}" build --release --platform android --target "${RUST_TARGET}" "${extra_args[@]}"
 
   # dx derives the Android app label from the CRATE name, so the home-screen
-  # icon reads "EpochalquantVision" / "EpochalquantFrontend" unless we fix it.
+  # icon reads "agontradeVision" / "agontradeFrontend" unless we fix it.
   # Patch the generated string resource and re-assemble through the gradle
   # project dx just produced — cheap, since the native library is already built.
   local gradle_dir
@@ -298,18 +298,18 @@ case "${targets[0]}" in
 esac
 
 if [[ "${want_vision}" == true ]]; then
-  build_one "EpochalQuant Vision" \
-    "${ROOT_DIR}/EpochalQuant_Vision" \
-    "epochalquant-vision-android-arm64.apk"
+  build_one "AgonTrade Vision" \
+    "${ROOT_DIR}/AgonTrade_Vision" \
+    "agontrade-vision-android-arm64.apk"
 fi
 
 if [[ "${want_platform}" == true ]]; then
   # The frontend is a workspace; the app crate has to be named explicitly, and
   # the mobile feature selects the phone entry point over the desktop one.
-  build_one "EpochalQuant" \
-    "${ROOT_DIR}/EpochalQuant_Frontend" \
-    "epochalquant-android-arm64.apk" \
-    --package epochalquant_frontend --features mobile
+  build_one "AgonTrade" \
+    "${ROOT_DIR}/AgonTrade_Frontend" \
+    "agontrade-android-arm64.apk" \
+    --package agontrade_frontend --features mobile
 fi
 
 echo

@@ -9,7 +9,7 @@ Driver: competitor packaging review (Cryptohopper, 3Commas) — see §0.
 ## 0. Why
 
 We are heavily **metered** and barely **gated**. `TierLimits::for_tier`
-(`EpochalQuant_Bot/src/security/auth.rs:276`) carries 20+ countable axes, but a
+(`AgonTrade_Bot/src/security/auth.rs:276`) carries 20+ countable axes, but a
 grep of every `UserTier::` comparison outside the tier tables themselves finds
 only four real feature gates in the whole backend:
 
@@ -61,7 +61,7 @@ that bot/backtest/MC limits must be hand-synced across `auth.rs`,
 `free_tier.rs` and the frontend `home.rs`. Adding 20 ad-hoc gates makes that
 worse.
 
-**Solution:** a single new module, `EpochalQuant_Bot/src/security/entitlements.rs`,
+**Solution:** a single new module, `AgonTrade_Bot/src/security/entitlements.rs`,
 that is the *only* place a feature→tier mapping is written.
 
 ```rust
@@ -443,7 +443,7 @@ aid, not an alpha oracle. Worth building; wrong to copy.
 - **Admin.** Vault panel needs an `entitlement_overrides` editor.
 - **Docs.** Update `docs/POSITIONING.md` and `docs/COMMERCIAL_READINESS.md`.
 - **wasm check** (per `reference_frontend_wasm_check`):
-  `cargo check -p epochalquant_frontend --target wasm32-unknown-unknown --no-default-features --features web`
+  `cargo check -p agontrade_frontend --target wasm32-unknown-unknown --no-default-features --features web`
 
 ---
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-10-08T14:25:10.365775+00:00",
-  "title": "Design System: Axiom Finance (EpochalQuant platform)",
+  "title": "Design System: AgonTrade (AgonTrade platform)",
   "extensions": {
     "colorMeta": {
       "night-ground": {
@@ -455,7 +455,7 @@
       "Do use tabular Plex Mono numerals for every figure, and show the buy-and-hold comparison and data provenance as first-class UI.",
       "Do keep terminals dense: simplify the organization, never the data.",
       "Do honor prefers-reduced-motion, forced colors, the 11px floor, and 44px coarse-pointer targets.",
-      "Do write the brand name as the exact word EpochalQuant in frontend copy so the Axiom build rewrite catches it."
+      "Do write the brand name as the exact word AgonTrade in frontend copy so the Axiom build rewrite catches it."
     ],
     "donts": [
       "Don't add new greens. #3fcf9b is canonical.",

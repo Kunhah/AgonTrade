@@ -1,4 +1,4 @@
-# EpochalQuant — Positioning & Copy
+# AgonTrade — Positioning & Copy
 
 _Last updated 2026-06-04. Reflects the pivot from "profitable bots" to
 "honest validation + automation tooling." Grounded in: (a) our own rigorous
@@ -71,7 +71,7 @@ mode. The tooling that keeps a bad day from becoming a blown account.
 ## Landing page hero (draft)
 
 > # Build it. Break it. Then trade it.
-> EpochalQuant is the crypto automation platform that validates your strategy
+> AgonTrade is the crypto automation platform that validates your strategy
 > the honest way — rolling out-of-sample testing that catches overfitting before
 > it costs you. Then runs it 24/7 across your exchanges, with the risk controls
 > to keep you in the game.

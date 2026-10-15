@@ -1,11 +1,11 @@
-# EpochalQuant SaaS Trading Platform - Specification
+# AgonTrade SaaS Trading Platform - Specification
 
 **Date**: 2026-02-23  
 **Status**: Draft (based on current repo + configuration)  
 **Scope**: Trading bot SaaS for end users and business stakeholders.
 
 ## 1. Purpose
-Define the functional and non-functional requirements for the EpochalQuant trading bot SaaS, covering user-facing features, platform capabilities, and operational/business needs.
+Define the functional and non-functional requirements for the AgonTrade trading bot SaaS, covering user-facing features, platform capabilities, and operational/business needs.
 
 ## 2. In-Scope Systems
 1. Backend trading engine and APIs (REST/gRPC/optional GraphQL).

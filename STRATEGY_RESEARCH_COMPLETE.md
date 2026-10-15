@@ -1,4 +1,4 @@
-# EpochalQuant — Complete Strategy Research (Single-File Master)
+# AgonTrade — Complete Strategy Research (Single-File Master)
 
 **Compiled 2026-07-23.** This is the one file that gathers **everything** from the strategy
 profitability work: every strategy tested, when each profits and when it doesn't, across 18 coins and
@@ -7,7 +7,7 @@ marketing angle, and a full manifest of the detailed docs and code. It is self-c
 findings; the linked docs hold the full derivations.
 
 > **Companion files:** `TradingResearchResults.md` (the earlier research: GPU search, funding fade,
-> drawdown shield — with a market-moments synthesis) and `EpochalQuant_Bot/STRATEGY_RESEARCH_FINDINGS.md`
+> drawdown shield — with a market-moments synthesis) and `AgonTrade_Bot/STRATEGY_RESEARCH_FINDINGS.md`
 > (the tracked, canonical findings log). This file is the 2026-07 strategy-audit capstone.
 
 ---
@@ -197,7 +197,7 @@ unverified) had three money-losing bugs, now fixed:
 3. **Naked partials** — now abort loudly for manual unwind instead of proceeding.
 
 **Verdict:** paper detector safe; live path safer but must not touch funds until signing is diffed vs
-`py-clob-client`. _(Files: `EpochalQuant_Arbitrage/exchanges/polymarket_exec.rs`, `polymarket.rs`.)_
+`py-clob-client`. _(Files: `AgonTrade_Arbitrage/exchanges/polymarket_exec.rs`, `polymarket.rs`.)_
 
 ---
 
@@ -240,7 +240,7 @@ unverified) had three money-losing bugs, now fixed:
 
 ## 10. Full manifest — where everything lives
 
-### Detailed research docs (`EpochalQuant_Bot/docs/`)
+### Detailed research docs (`AgonTrade_Bot/docs/`)
 | File | Covers |
 |---|---|
 | `STRATEGY_PROFITABILITY_AUDIT_2026-07-16.md` | Pooled verdicts: MM, grid, options, Donchian, Polymarket + correctness fixes |
@@ -253,11 +253,11 @@ unverified) had three money-losing bugs, now fixed:
 | `MASTER_CROSS_COIN_REGIME_2026-07-23.md` | 18-coin per-coin × regime capstone |
 
 ### Tracked / top-level
-- `EpochalQuant_Bot/STRATEGY_RESEARCH_FINDINGS.md` — canonical findings log (§7 audit, §8 options/futures)
+- `AgonTrade_Bot/STRATEGY_RESEARCH_FINDINGS.md` — canonical findings log (§7 audit, §8 options/futures)
 - `TradingResearchResults.md` — earlier program (GPU search, funding, shield) + market-moments synthesis
 - `STRATEGY_RESEARCH_COMPLETE.md` — **this file**
 
-### Code (`EpochalQuant_Bot/src/`)
+### Code (`AgonTrade_Bot/src/`)
 | File | What it is |
 |---|---|
 | `backtest_regime.rs` | Shared regime/calendar slicing helper (year, trend, vol labels; Bucket) |
@@ -274,7 +274,7 @@ unverified) had three money-losing bugs, now fixed:
 - `flagship_video_script.md` — shot-by-shot script for the "3.5M backtests" flagship
 - `UPSELL_MAP.md` — (parallel work)
 
-### Arbitrage repo (`EpochalQuant_Arbitrage/`)
+### Arbitrage repo (`AgonTrade_Arbitrage/`)
 - `exchanges/polymarket_exec.rs`, `polymarket.rs` — live-path bug fixes + fail-closed fill detection
 
 ---
@@ -282,7 +282,7 @@ unverified) had three money-losing bugs, now fixed:
 ## 11. Reproduce everything
 
 ```bash
-cd EpochalQuant_Bot
+cd AgonTrade_Bot
 # strategy backtests (all read only past_data/, print per-coin + per-regime)
 cargo run --release --bin market_making_backtest  --target-dir target-local
 cargo run --release --bin grid_backtest           --target-dir target-local  # 18 coins, spot + futures
@@ -293,7 +293,7 @@ cargo run --release --bin long_straddle_search    --target-dir target-local  # p
 python3 scripts/fetch_dvol.py
 
 # arbitrage repo
-cd ../EpochalQuant_Arbitrage && cargo test --lib   # 188 + polymarket fill-detection test
+cd ../AgonTrade_Arbitrage && cargo test --lib   # 188 + polymarket fill-detection test
 ```
 
 **Status:** everything uncommitted, nothing deployed. `past_data/` and `saved_results/` are gitignored

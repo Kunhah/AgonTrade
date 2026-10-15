@@ -1,30 +1,30 @@
 services:
   frontend:
     build:
-      context: ./EpochalQuant_Frontend
+      context: ./AgonTrade_Frontend
       additional_contexts:
         marketing: ./marketing
       args:
         CARGO_INCREMENTAL: ${CARGO_INCREMENTAL:-1}
-    image: ${FAST_FRONTEND_IMAGE:-epochalquant-frontend:test}
+    image: ${FAST_FRONTEND_IMAGE:-agontrade-frontend:test}
     pull_policy: never
 
   backend:
     build:
-      context: ./EpochalQuant_Bot
+      context: ./AgonTrade_Bot
       dockerfile: Dockerfile
       args:
         CARGO_INCREMENTAL: ${CARGO_INCREMENTAL:-1}
-    image: ${FAST_BACKEND_IMAGE:-epochalquant-backend:test}
+    image: ${FAST_BACKEND_IMAGE:-agontrade-backend:test}
     pull_policy: never
     environment:
       - ALLOW_EMAIL_DELIVERY_FALLBACK=true
 
   agent:
     build:
-      context: ./EpochalQuant_Agent
+      context: ./AgonTrade_Agent
       dockerfile: Dockerfile
       args:
         CARGO_INCREMENTAL: ${CARGO_INCREMENTAL:-1}
-    image: ${FAST_AGENT_IMAGE:-epochalquant-agent:test}
+    image: ${FAST_AGENT_IMAGE:-agontrade-agent:test}
     pull_policy: never

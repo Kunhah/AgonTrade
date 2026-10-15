@@ -1,4 +1,4 @@
-# EpochalQuant blue/green deploy on Dokploy
+# AgonTrade blue/green deploy on Dokploy
 
 This directory holds five Compose files, each meant to be deployed as a
 separate Dokploy "Compose" application. Together they replace the old
@@ -58,7 +58,7 @@ MASTER_ENCRYPTION_KEY=<32-byte base64 key>
 PASSWORD_PEPPER=<random secret>
 POSTGRES_DATABASE_URL=<the URL Dokploy gave you for eq-postgres>
 TELOXIDE_TOKEN=<your Telegram bot token>
-BACKEND_APP_DOMAIN=api.epochalquant.cloud
+BACKEND_APP_DOMAIN=api.agontrade.cloud
 BACKEND_CPU_LIMIT=2.0
 BACKEND_MEM_LIMIT=2g
 ```
@@ -72,7 +72,7 @@ COMPOSE_PROFILES=
 # Same JWT_*, MASTER_ENCRYPTION_KEY, PASSWORD_PEPPER, POSTGRES_DATABASE_URL.
 # TELOXIDE_TOKEN can be omitted while inactive (compose only requires it
 # when COMPOSE_PROFILES=telegram).
-BACKEND_APP_DOMAIN=api.epochalquant.cloud
+BACKEND_APP_DOMAIN=api.agontrade.cloud
 # Idle resources — bump these only when scaling green up before cutover.
 BACKEND_CPU_LIMIT=0.25
 BACKEND_MEM_LIMIT=384m
@@ -83,8 +83,8 @@ Compose: `frontend.compose.yml`. Env:
 ```
 STACK_COLOR=blue
 TRAEFIK_ENABLE=true
-FRONTEND_APP_DOMAIN=epochalquant.cloud
-FRONTEND_WWW_DOMAIN=www.epochalquant.cloud
+FRONTEND_APP_DOMAIN=agontrade.cloud
+FRONTEND_WWW_DOMAIN=www.agontrade.cloud
 JWT_ACCESS_SECRET=<same as backend>
 JWT_PUBLIC_SECRET=<same as backend>
 MASTER_ENCRYPTION_KEY=<same as backend>
@@ -113,10 +113,10 @@ FRONTEND_MEM_LIMIT=384m
 
 In your Hostinger DNS:
 - `A @ → <your VPS IP>` (apex)
-- `CNAME www → epochalquant.cloud`
-- `A api → <your VPS IP>` (for `api.epochalquant.cloud`)
+- `CNAME www → agontrade.cloud`
+- `A api → <your VPS IP>` (for `api.agontrade.cloud`)
 
-Wait for propagation. Visit `https://epochalquant.cloud` — should hit the
+Wait for propagation. Visit `https://agontrade.cloud` — should hit the
 blue frontend, which calls `backend-blue` over the `dokploy-network`.
 
 ## Cutover (deploying a new release)

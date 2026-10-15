@@ -1,5 +1,5 @@
 ---
-name: Agon Trade (EpochalQuant platform)
+name: AgonTrade (AgonTrade platform)
 description: Honest crypto trading terminals — dense data and execution on a dark night-desk ground.
 colors:
   night-ground: "#05080d"
@@ -117,9 +117,9 @@ components:
     padding: "10px 12px"
 ---
 
-# Design System: Agon Trade (EpochalQuant platform)
+# Design System: AgonTrade (AgonTrade platform)
 
-<!-- Source of truth in code: EpochalQuant_Frontend/css/eq-system.css (token foundation, loads last),
+<!-- Source of truth in code: AgonTrade_Frontend/css/eq-system.css (token foundation, loads last),
      landing.css (:root palette, .eq-panel surface set), eq-fx.css (motion). One system serves both
      brands; Agon differs only by name and logo files in brands/agon/images/. -->
 
@@ -145,7 +145,7 @@ Evidence matters more than atmosphere. Tabular figures, provenance labels, and t
 The palette is cool near-black with two warm-to-cool accents. Each accent owns one meaning and keeps it.
 
 ### Primary
-- **Agon Cyan** (#00b2fc): the action and live color, taken from the logo's accent stroke. Use it for primary CTAs, live-data indicators, the current nav item, links, checkbox and range accents, and selection. It is 8.4:1 on the ground. Its washes and glows run at about 70% of the old mint opacity, because saturated cyan reads stronger than mint at the same alpha. It replaced Desk Mint (#3fcf9b) in the 2026-10-13 Agon Trade rebrand.
+- **Agon Cyan** (#00b2fc): the action and live color, taken from the logo's accent stroke. Use it for primary CTAs, live-data indicators, the current nav item, links, checkbox and range accents, and selection. It is 8.4:1 on the ground. Its washes and glows run at about 70% of the old mint opacity, because saturated cyan reads stronger than mint at the same alpha. It replaced Desk Mint (#3fcf9b) in the 2026-10-13 AgonTrade rebrand.
 - **Bright Cyan** (#7fd3ff): the hover and focus partner. Use it for the focus ring, accent edges, and cyan text on dark when the base cyan is too saturated for small type.
 - **Cyan Wash Ink** (#d2edff): text color inside cyan-washed pills and chips, such as the current nav link and status chips.
 - **Ink on Cyan** (#04101f): text laid on a solid cyan fill (8.0:1).
@@ -279,7 +279,7 @@ A fixed bottom bar: one line of text, the policy link, and two equal-weight butt
 - **Do** use tabular Plex Mono numerals for every figure, and show the buy-and-hold comparison and data provenance as first-class UI.
 - **Do** keep terminals dense: matrices, grouped wide tables, in-cell sparklines, linked selection. Simplify the organization, never the data.
 - **Do** honor `prefers-reduced-motion`, forced colors, the 11px floor, and 44px coarse-pointer targets.
-- **Do** write the brand name as the exact word `EpochalQuant` in frontend copy so the Agon build rewrite catches it.
+- **Do** write the brand name as the exact word `AgonTrade` in frontend copy so the Agon build rewrite catches it.
 
 ### Don't:
 - **Don't** use green as a brand or action color; it means a gain. Use `--accent-brand` / `--eq-accent` for brand and `--gain` / `--eq-gain` for gains, never raw hex.

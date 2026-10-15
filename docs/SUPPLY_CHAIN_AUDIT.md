@@ -44,8 +44,8 @@ All eight Rust targets compile clean after the changes (`cargo check --all-targe
 frontend additionally checked for `wasm32-unknown-unknown` with `--no-default-features
 --features web`):
 
-`EpochalQuant_Agent`, `EpochalQuant_Arbitrage`, `EpochalQuant_Bot`, `EpochalQuant_Discord`,
-`EpochalQuant_Frontend` (backend and wasm), `EpochalQuant_Telegram`, `EpochalQuant_Vision`.
+`AgonTrade_Agent`, `AgonTrade_Arbitrage`, `AgonTrade_Bot`, `AgonTrade_Discord`,
+`AgonTrade_Frontend` (backend and wasm), `AgonTrade_Telegram`, `AgonTrade_Vision`.
 
 The TypeScript SDK passes 26 of 26 tests and typechecks clean on the upgraded toolchain. The
 Python SDK passes 36 of 36 tests against the newly committed lockfile.
@@ -77,7 +77,7 @@ in the Bot. `cargo audit` reported none of these; the OSV scan did.
 ### `jsonwebtoken` 9 → 10.4.0 — Arbitrage
 
 GHSA-h395-gr6q-cpjc is a type confusion leading to potential authentication bypass, fixed in
-10.3.0. `EpochalQuant_Arbitrage/security/auth.rs` — compiled into the crate through a `#[path]`
+10.3.0. `AgonTrade_Arbitrage/security/auth.rs` — compiled into the crate through a `#[path]`
 module in `src/lib.rs` — verifies EdDSA access tokens on the fund-moving endpoints, so this sat
 on the service's own authentication path rather than in a transitive corner.
 
@@ -97,7 +97,7 @@ sites changed.
 ### `async-std` removed — Frontend
 
 `async-std` is discontinued (RUSTSEC-2025-0052). It was declared in
-`EpochalQuant_Frontend/frontend/Cargo.toml` and referenced nowhere in the source, so it was
+`AgonTrade_Frontend/frontend/Cargo.toml` and referenced nowhere in the source, so it was
 deleted outright. Resolution dropped thirteen crates with it, including `async-io`, `polling`
 and `blocking`.
 
@@ -138,7 +138,7 @@ is available; the finding will persist until upstream ships a fix.
 ### `lettre` RUSTSEC-2026-0141 did not apply to this configuration
 
 Rated critical — TLS hostname verification disabled — but only under the Boring TLS backend.
-`EpochalQuant_Frontend/backend/Cargo.toml:49` declares `default-features = false` with
+`AgonTrade_Frontend/backend/Cargo.toml:49` declares `default-features = false` with
 `tokio1-rustls-tls`, so Boring is not compiled in. The crate was still moved to 0.11.23 to keep
 the lockfile clean; this closed a report line, not an exposure.
 
@@ -176,14 +176,14 @@ crate-versions are governed by Solana and Anchor pins.
 
 | Target | Ecosystem | Packages resolved | Tool |
 |---|---|---|---|
-| EpochalQuant_Bot | crates.io | 1023 | cargo audit + OSV |
-| EpochalQuant_Frontend | crates.io | 883 | cargo audit + OSV |
-| EpochalQuant_Vision | crates.io | 511 | cargo audit + OSV |
-| EpochalQuant_Telegram | crates.io | 442 | cargo audit + OSV |
-| EpochalQuant_Frontend/solana_program | crates.io | 412 | cargo audit + OSV |
-| EpochalQuant_Discord | crates.io | 411 | cargo audit + OSV |
-| EpochalQuant_Arbitrage | crates.io | 398 | cargo audit + OSV |
-| EpochalQuant_Agent | crates.io | 208 | cargo audit + OSV |
+| AgonTrade_Bot | crates.io | 1023 | cargo audit + OSV |
+| AgonTrade_Frontend | crates.io | 883 | cargo audit + OSV |
+| AgonTrade_Vision | crates.io | 511 | cargo audit + OSV |
+| AgonTrade_Telegram | crates.io | 442 | cargo audit + OSV |
+| AgonTrade_Frontend/solana_program | crates.io | 412 | cargo audit + OSV |
+| AgonTrade_Discord | crates.io | 411 | cargo audit + OSV |
+| AgonTrade_Arbitrage | crates.io | 398 | cargo audit + OSV |
+| AgonTrade_Agent | crates.io | 208 | cargo audit + OSV |
 | sdks/typescript | npm | 3 direct + 101 transitive | ToB collector |
 | sdks/python | PyPI | 3 direct + 13 transitive | ToB collector |
 
@@ -202,7 +202,7 @@ Limits that bound every claim above:
 
 ## Unrelated change made to complete verification
 
-`EpochalQuant_Bot/src/bin/cross_sectional_reversal.rs` did not compile before this audit: at
+`AgonTrade_Bot/src/bin/cross_sectional_reversal.rs` did not compile before this audit: at
 line 41 `equity` and `peak` were inferred as an ambiguous `{float}`, so `peak.max(equity)`
 failed with E0689. The file is untracked and the defect is local type inference, independent of
 any dependency, but the failure aborted the Bot build and blocked verification of the remaining
@@ -222,9 +222,9 @@ done
 # SDKs — Trail of Bits collector
 git clone --depth 1 https://github.com/trailofbits/skills.git
 S=skills/plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor/scripts
-uv run $S/collect.py EpochalQuant_Bot/sdks/typescript --json ts-findings.json
+uv run $S/collect.py AgonTrade_Bot/sdks/typescript --json ts-findings.json
 uv run $S/render.py ts-findings.json --out ts-report.md
-uv run $S/collect.py EpochalQuant_Bot/sdks/python --json py-findings.json
+uv run $S/collect.py AgonTrade_Bot/sdks/python --json py-findings.json
 uv run $S/render.py py-findings.json --out py-report.md
 ```
 

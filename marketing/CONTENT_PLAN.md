@@ -1,7 +1,7 @@
-# EpochalQuant — YouTube Content Plan
+# AgonTrade — YouTube Content Plan
 
 _Created 2026-07-16. Marketing/user-acquisition plan built from the research corpus:
-`TradingResearchResults.md` and `EpochalQuant_Bot/docs/STRATEGY_*_2026-07-16.md`._
+`TradingResearchResults.md` and `AgonTrade_Bot/docs/STRATEGY_*_2026-07-16.md`._
 
 ---
 
@@ -171,7 +171,7 @@ Two features these videos pre-sell:
 | Deflated Sharpe ≈ 0 across 20k configs | `saved_results/STRATEGY_REGISTRY.md` |
 | Seed-randomness (different winners) | `saved_results/mtf_2026-05-30/5m_s{0,1,2}/` |
 | Drawdown Shield 74%→46%, 86/90 folds | Part IV §8 / `RESEARCH_2026-07-15_*.md` |
-| Grid/Donchian/MM/options regime tables | `EpochalQuant_Bot/docs/STRATEGY_REGIME_BREAKDOWN_2026-07-16.md` |
+| Grid/Donchian/MM/options regime tables | `AgonTrade_Bot/docs/STRATEGY_REGIME_BREAKDOWN_2026-07-16.md` |
 | Funding fade t=3.36 + OFI −74→−9% | `STRATEGY_RESEARCH_FINDINGS.md` §2 |
 
 ⚠️ `saved_results/` and `past_data/` are gitignored and exist on one machine only — back them up

@@ -48,10 +48,10 @@ What's covered:
 
 | Alert | When it fires |
 | --- | --- |
-| `epochalquant_cpu_pressure` | system CPU > 85% for 5 min |
-| `epochalquant_ram_pressure` | system RAM > 90% for 3 min |
-| `epochalquant_disk_fill_root` | `/` over 90% |
-| `epochalquant_disk_fill_var` | `/var/lib/docker` over 90% |
+| `agontrade_cpu_pressure` | system CPU > 85% for 5 min |
+| `agontrade_ram_pressure` | system RAM > 90% for 3 min |
+| `agontrade_disk_fill_root` | `/` over 90% |
+| `agontrade_disk_fill_var` | `/var/lib/docker` over 90% |
 | `cassandra_cpu_saturation` | Cassandra container CPU pinned 5 min |
 | `valkey_evictions` | Valkey container CPU sustained pressure |
 | `backend_cpu_saturation` | Backend-blue container CPU pinned |
@@ -80,9 +80,9 @@ You don't have to wire any of that up — opening the dashboard is enough.
 
 | Service | Endpoint | Returns |
 | --- | --- | --- |
-| backend (`EpochalQuant_Bot`) | `/health` | 200 with status |
-| agent (`EpochalQuant_Agent`) | `/health` | `"ok"` |
-| frontend (`EpochalQuant_Frontend`) | `/health` | 200 (added in this change) |
+| backend (`AgonTrade_Bot`) | `/health` | 200 with status |
+| agent (`AgonTrade_Agent`) | `/health` | `"ok"` |
+| frontend (`AgonTrade_Frontend`) | `/health` | 200 (added in this change) |
 
 These are what Dokploy's compose `healthcheck:` blocks call, what
 UptimeRobot polls, and what k6 hits in the load tests.

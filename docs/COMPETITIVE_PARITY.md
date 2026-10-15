@@ -2,9 +2,9 @@
 
 Status: **implemented, undeployed**
 Date: 2026-08-19
-Scope: `EpochalQuant_Bot/src/trading/{patterns,playbook,education}.rs`,
-`EpochalQuant_Bot/src/market/**`, `EpochalQuant_Bot/src/api/{alpha,chart_reader}.rs`,
-and the `EpochalQuant_Vision` mobile client.
+Scope: `AgonTrade_Bot/src/trading/{patterns,playbook,education}.rs`,
+`AgonTrade_Bot/src/market/**`, `AgonTrade_Bot/src/api/{alpha,chart_reader}.rs`,
+and the `AgonTrade_Vision` mobile client.
 
 ---
 
@@ -49,9 +49,9 @@ screens in the mobile app.
 | Strategy reasoning | Every observation that moved the decision, with its signed weight, including the ones that pointed the other way | `TradePlan::observations`, `TradePlan::against` |
 | News for the asset | Six public RSS feeds, whole-word matched to the asset's ticker **and** its common name | `market::news` |
 | News sentiment / impact score | ✅ **with its measured error rate published beside it** — see §4 | `market::sentiment` |
-| History and tracking | Already shipped; now stores the pattern layer and the plan too | `EpochalQuant_Vision/src/history.rs` |
+| History and tracking | Already shipped; now stores the pattern layer and the plan too | `AgonTrade_Vision/src/history.rs` |
 | Educational mode | A glossary that states, for every term: what it is, **how this platform measures it**, **what it is not**, and **how it usually fails** | `trading::education`, `/api/chart-reader/education` |
-| English, Spanish, French, Portuguese | Same four, resolved on the device | `EpochalQuant_Vision/src/i18n.rs` |
+| English, Spanish, French, Portuguese | Same four, resolved on the device | `AgonTrade_Vision/src/i18n.rs` |
 | Stocks, crypto, forex, commodities, ETFs | The reader is market-agnostic — it measures pixels. The live tools are crypto only, and say so. | — |
 
 ### The one that matters
@@ -346,7 +346,7 @@ at another host.
    *denied*, not unlimited.
 2. Nothing new needs an API key. Every upstream is a public, unauthenticated
    endpoint.
-3. `MARKET_INTELLIGENCE_DATA_DIR` (or `EPOCHALQUANT_MARKET_DATA_DIR`) must
+3. `MARKET_INTELLIGENCE_DATA_DIR` (or `agontrade_MARKET_DATA_DIR`) must
    point at the collector's output for the **observed** liquidation endpoints.
    Without it they correctly report `no_data` rather than zero activity.
 4. `bin/live_collector` must be running for observed liquidations to have any

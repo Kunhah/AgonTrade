@@ -2,8 +2,8 @@
 
 Status: **implemented, undeployed**
 Date: 2026-08-19
-Scope: `EpochalQuant_Bot/src/market/**`, `EpochalQuant_Bot/src/api/alpha.rs`,
-`EpochalQuant_Vision` markets screens.
+Scope: `AgonTrade_Bot/src/market/**`, `AgonTrade_Bot/src/api/alpha.rs`,
+`AgonTrade_Vision` markets screens.
 
 ---
 

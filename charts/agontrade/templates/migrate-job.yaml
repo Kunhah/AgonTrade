@@ -1,0 +1,36 @@
+{{- if .Values.config.runMigrations }}
+# Opt-in pre-upgrade migration hook. The backend normally self-migrates on boot;
+# enable this only when you have an explicit, idempotent migrate command.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Values.tenant.id }}-migrate
+  namespace: {{ include "eq.namespace" . }}
+  labels:
+    {{- include "eq.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      serviceAccountName: {{ .Values.tenant.id }}-app
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: {{ include "eq.image" (dict "root" . "service" "backend") }}
+          {{- with .Values.config.migrateCommand }}
+          command: {{ toJson . }}
+          {{- end }}
+          envFrom:
+            - configMapRef: { name: agontrade-config }
+          env:
+            {{- if eq .Values.data.postgres "rds" }}
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: agontrade-secrets, key: DATABASE_URL } }
+            {{- end }}
+            - name: MASTER_ENCRYPTION_KEY
+              valueFrom: { secretKeyRef: { name: agontrade-secrets, key: MASTER_ENCRYPTION_KEY } }
+{{- end }}

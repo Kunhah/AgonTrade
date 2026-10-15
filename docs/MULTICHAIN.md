@@ -1,12 +1,12 @@
 # Multi-chain Configuration
 
-This is the operator's reference for the chains EpochalQuant trades on, the
+This is the operator's reference for the chains AgonTrade trades on, the
 environment variables that wire them up, and where each piece of code
 expects what.
 
 The platform supports seven EVM chains plus Solana. Construction is
 env-driven via `ChainRegistry::from_env()`
-([web3/chains/mod.rs](EpochalQuant_Bot/src/web3/chains/mod.rs)). Adding a
+([web3/chains/mod.rs](AgonTrade_Bot/src/web3/chains/mod.rs)). Adding a
 new EVM chain is config-only; non-EVM families take a new `Chain` impl.
 
 ## At a glance
@@ -51,7 +51,7 @@ ONCHAIN_SLIPPAGE_TOLERANCE__POLYGON=0.005           # optional, default 0.5%
 ```
 
 Repeat for each `<CHAIN>` in `REFERRAL_ALLOWED_CHAINS`. Refer to
-[chain_config.rs](EpochalQuant_Bot/src/web3/chain_config.rs) for the full
+[chain_config.rs](AgonTrade_Bot/src/web3/chain_config.rs) for the full
 list of supported keys.
 
 ### External aggregators (optional but recommended)
@@ -68,7 +68,7 @@ candidates side by side.
 
 ### Solana
 
-EpochalQuant on Solana is **asset-agnostic**: a deployment registers
+AgonTrade on Solana is **asset-agnostic**: a deployment registers
 one settlement asset (AUDD by default; any SPL stablecoin works) at
 `initialize_protocol` time. Any swap whose output mint matches that
 settlement asset routes through the Anchor program's `settle`
@@ -123,11 +123,11 @@ Each EVM chain takes one deployment of three contracts: `ChainlinkPriceFeed`,
 USDT/USDC, and heartbeats are seeded at deploy time from JSON config:
 
 ```bash
-cd EpochalQuant_Frontend/trading_bot_smart_contract
+cd AgonTrade_Frontend/trading_bot_smart_contract
 CHAIN=polygon forge script script/Swap.s.sol --rpc-url $RPC --broadcast
 ```
 
-Configs live in [trading_bot_smart_contract/script/config/](EpochalQuant_Frontend/trading_bot_smart_contract/script/config/);
+Configs live in [trading_bot_smart_contract/script/config/](AgonTrade_Frontend/trading_bot_smart_contract/script/config/);
 add a new chain by dropping a new `<chain>.json` and running the script
 with `CHAIN=<chain>`.
 
@@ -137,7 +137,7 @@ After deploy, set `ALLOWANCE_SPENDER_ADDRESS__<CHAIN>` to the deployed
 ### Solana (`epochal_swap` Anchor program)
 
 ```bash
-cd EpochalQuant_Frontend/solana_program
+cd AgonTrade_Frontend/solana_program
 anchor build
 anchor deploy --provider.cluster mainnet
 ```
@@ -155,13 +155,13 @@ After deploy:
    `FX.AUD/USD` raw feed id. For a USD-pegged stablecoin deployment, pass
    `[0u8; 32]` as the feed id to skip the oracle.
 
-See [solana_program/README.md](EpochalQuant_Frontend/solana_program/README.md)
+See [solana_program/README.md](AgonTrade_Frontend/solana_program/README.md)
 for the full setup.
 
 ## Performance-fee model
 
 Both EVM and Solana use the inverted tier ladder defined in
-[api/billing_tiers.rs](EpochalQuant_Bot/src/api/billing_tiers.rs):
+[api/billing_tiers.rs](AgonTrade_Bot/src/api/billing_tiers.rs):
 
 | Tier (DB int) | Name | Fee bps | Fee % |
 |---|---|---|---|

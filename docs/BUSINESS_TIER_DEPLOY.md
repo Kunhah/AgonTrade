@@ -12,7 +12,7 @@ real AWS account yet.
 ## Layout
 
 ```
-charts/epochalquant/          Helm chart — one release == one tenant namespace
+charts/agontrade/          Helm chart — one release == one tenant namespace
   values.yaml                   defaults
   values.schema.json            validates each tenant.yaml
   templates/                    namespace, quota, netpol, ESO secret, backend,
@@ -33,7 +33,7 @@ scripts/provision_tenant.sh    terraform apply -> patch values -> helm -> smoke
 - `terraform >= 1.5`, `helm >= 3.12`, `kubectl`, `aws` CLI (authenticated),
   `jq`, `yq`.
 - A Route53 hosted zone for the tenant domains.
-- Docker images pushed to `docker.io/kunhah/epochalquant-*` at a known tag
+- Docker images pushed to `docker.io/kunhah/agontrade-*` at a known tag
   (built by [`scripts/publish_images.sh`](scripts/publish_images.sh) — the
   `${timestamp}-${sha}` tag is what you pin in `tenant.yaml`).
 
@@ -43,7 +43,7 @@ scripts/provision_tenant.sh    terraform apply -> patch values -> helm -> smoke
 cd terraform/shared/eks-cluster
 terraform init
 terraform apply              # VPC + EKS + addons + controllers (~15-20 min)
-aws eks update-kubeconfig --name epochalquant-business --region us-east-1
+aws eks update-kubeconfig --name agontrade-business --region us-east-1
 ```
 
 This creates the cluster, the `gp3` default StorageClass, the AWS Load Balancer
@@ -76,7 +76,7 @@ feature works:
 
 ```bash
 aws secretsmanager put-secret-value \
-  --secret-id epochalquant/acme-corp/STRIPE_SECRET_KEY --secret-string 'sk_live_...'
+  --secret-id agontrade/acme-corp/STRIPE_SECRET_KEY --secret-string 'sk_live_...'
 ```
 
 Finally, point the tenant domain at the ALB (CNAME/alias to the Ingress

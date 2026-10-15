@@ -4,7 +4,7 @@
 #
 # Eviction is OFF (noeviction), AOF is fsync'd on every write. The
 # existing `valkey` Service stays as the cache instance (allkeys-lru,
-# appendfsync everysec) — see k8s/epochalquant.yaml.
+# appendfsync everysec) — see k8s/agontrade.yaml.
 #
 # Clients connect via Sentinel; on failover Sentinel rewrites
 # `replicaof` in /data/valkey.conf (writable PVC), then promotes a
@@ -14,7 +14,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: valkey-stream-scripts
-  namespace: epochalquant
+  namespace: agontrade
 data:
   valkey.conf: |
     bind 0.0.0.0
@@ -43,7 +43,7 @@ data:
     #!/bin/sh
     set -e
     ORDINAL="${HOSTNAME##*-}"
-    PRIMARY_HOST="valkey-stream-0.valkey-stream-headless.epochalquant.svc.cluster.local"
+    PRIMARY_HOST="valkey-stream-0.valkey-stream-headless.agontrade.svc.cluster.local"
     # Copy conf to writable location so Sentinel can CONFIG REWRITE
     # the replicaof line during failover.
     cp /etc/valkey/valkey.conf /data/valkey.conf
@@ -55,7 +55,7 @@ data:
   start-sentinel.sh: |
     #!/bin/sh
     set -e
-    PRIMARY_HOST="valkey-stream-0.valkey-stream-headless.epochalquant.svc.cluster.local"
+    PRIMARY_HOST="valkey-stream-0.valkey-stream-headless.agontrade.svc.cluster.local"
     # Sentinel needs an IP at bootstrap; once running it tracks the
     # primary by name and survives DNS / pod churn.
     for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -84,7 +84,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: valkey-stream-headless
-  namespace: epochalquant
+  namespace: agontrade
 spec:
   clusterIP: None
   selector:
@@ -102,7 +102,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: valkey-stream
-  namespace: epochalquant
+  namespace: agontrade
 spec:
   selector:
     app: valkey-stream
@@ -116,7 +116,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: valkey-sentinel
-  namespace: epochalquant
+  namespace: agontrade
 spec:
   clusterIP: None
   selector:
@@ -130,7 +130,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: valkey-stream
-  namespace: epochalquant
+  namespace: agontrade
 spec:
   serviceName: valkey-stream-headless
   replicas: 3
@@ -215,7 +215,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: valkey-sentinel
-  namespace: epochalquant
+  namespace: agontrade
 spec:
   serviceName: valkey-sentinel
   replicas: 3

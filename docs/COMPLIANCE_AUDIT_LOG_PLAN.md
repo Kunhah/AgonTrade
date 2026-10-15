@@ -3,7 +3,7 @@
 > Status: **DESIGN / PLAN** (no code written yet). Created 2026-06-13.
 > Scope chosen by owner: Financial/AML + GDPR + Auth/Admin security + Payments/subscription, stored in an **append-only Postgres table**.
 
-> ⚠️ **Not legal advice.** This plan implements the *technical capability* to retain and produce compliance records. The exact obligations (which jurisdictions' AML/MiCA/MSB rules apply, mandatory retention periods, DSAR timelines) depend on where EpochalQuant is incorporated and licensed and **must be confirmed with counsel**. Retention numbers below are common defaults to be ratified, not legal conclusions. See `AUDD_GRANT.md` for the regulatory framing already in-repo.
+> ⚠️ **Not legal advice.** This plan implements the *technical capability* to retain and produce compliance records. The exact obligations (which jurisdictions' AML/MiCA/MSB rules apply, mandatory retention periods, DSAR timelines) depend on where AgonTrade is incorporated and licensed and **must be confirmed with counsel**. Retention numbers below are common defaults to be ratified, not legal conclusions. See `AUDD_GRANT.md` for the regulatory framing already in-repo.
 
 ---
 
@@ -11,9 +11,9 @@
 
 | Service | Existing audit infra | Verdict |
 |---|---|---|
-| **Bot** (`EpochalQuant_Bot`) | Valkey event bus (`eq:events:bot`) → `audit_archiver` worker → append-only **`event_audit_log`** (`migrations/20260516000013`). Plus `org_audit_events`, `order_lifecycle_events`, `org_api_key_usage`, `pending_orders`, withdrawal-scope audit in `api/funds.rs`. Retention via `organizations.audit_retention_days`. | **Strong.** Financial/AML money-movement events already emitted (`order.executed/failed`, `order.lifecycle_changed`). Mostly needs *semantic enrichment* + a retention carve-out, not new plumbing. |
-| **Frontend backend** (`EpochalQuant_Frontend/backend`) | Event-*specific* tables only: `subscription_events`, `auth_sessions`, `user_2fa_challenges`, `notification_deliveries`, `crypto_payments`, `admin_login_approval_requests`. Logging is mostly `println!`/`tracing` to stdout. **No unified audit table.** | **Gap.** Admin mutations, credential reveal/rotate/revoke, and GDPR events are **not persisted** in a queryable, append-only form. This is the bulk of the work. |
-| **Arbitrage** (`EpochalQuant_Arbitrage`) | Shared Postgres `arbitrage` schema; EdDSA-authed. | Lower priority; fold into the same `audit_log` once Frontend pattern lands. |
+| **Bot** (`AgonTrade_Bot`) | Valkey event bus (`eq:events:bot`) → `audit_archiver` worker → append-only **`event_audit_log`** (`migrations/20260516000013`). Plus `org_audit_events`, `order_lifecycle_events`, `org_api_key_usage`, `pending_orders`, withdrawal-scope audit in `api/funds.rs`. Retention via `organizations.audit_retention_days`. | **Strong.** Financial/AML money-movement events already emitted (`order.executed/failed`, `order.lifecycle_changed`). Mostly needs *semantic enrichment* + a retention carve-out, not new plumbing. |
+| **Frontend backend** (`AgonTrade_Frontend/backend`) | Event-*specific* tables only: `subscription_events`, `auth_sessions`, `user_2fa_challenges`, `notification_deliveries`, `crypto_payments`, `admin_login_approval_requests`. Logging is mostly `println!`/`tracing` to stdout. **No unified audit table.** | **Gap.** Admin mutations, credential reveal/rotate/revoke, and GDPR events are **not persisted** in a queryable, append-only form. This is the bulk of the work. |
+| **Arbitrage** (`AgonTrade_Arbitrage`) | Shared Postgres `arbitrage` schema; EdDSA-authed. | Lower priority; fold into the same `audit_log` once Frontend pattern lands. |
 
 **Design consequence:** Don't bolt a second parallel system onto the Bot. Build the Frontend's missing spine to a **canonical schema**, keep the Bot's `event_audit_log` as the financial source of truth, and provide a **unified compliance read/export view** over both.
 

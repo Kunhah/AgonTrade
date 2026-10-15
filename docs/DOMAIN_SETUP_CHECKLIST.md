@@ -1,6 +1,6 @@
 # Domain Setup Checklist (do these when the production domain is bought)
 
-Living checklist of everything to wire up when we move off `epochalquant.cloud` onto the
+Living checklist of everything to wire up when we move off `agontrade.cloud` onto the
 real production domain. Ordered roughly by impact. Check items off as they're done.
 
 > Current state for context: single origin behind Traefik, **no CDN**, TLS + HSTS already
@@ -65,7 +65,7 @@ proper auth, these land in spam.
 - [ ] (Optional) **BIMI** for the brand logo in inboxes (needs DMARC at enforcement + VMC).
 - [ ] Wire up the **SES SNS bounce/complaint webhook** (noted as pending in `email_service.rs`)
       and the suppression list.
-- [ ] Confirm reset-password / verification links use the new `EPOCHALQUANT_SITE_URL` (see §4).
+- [ ] Confirm reset-password / verification links use the new `agontrade_SITE_URL` (see §4).
 
 ---
 
@@ -86,14 +86,14 @@ proper auth, these land in spam.
 
 These must be updated to the new domain or the app breaks (CORS, canonical URLs, redirects):
 
-- [ ] `EPOCHALQUANT_SITE_URL` — drives SSG canonical / OG / hreflang URLs, sitemap, robots,
+- [ ] `agontrade_SITE_URL` — drives SSG canonical / OG / hreflang URLs, sitemap, robots,
       and email links. **Rebuild + redeploy** after changing (SSG bakes it into every page).
 - [ ] `APP_BASE_URL`.
 - [ ] `ALLOWED_ORIGINS` — CORS **and** the `/ws` WebSocket origin gate. Must include the new
       domain (and `www`) or live data / WS closes 1006.
 - [ ] `EQ_TURNSTILE_SITE_KEY` — add the new domain in the Cloudflare Turnstile dashboard
       (keys are domain-scoped).
-- [ ] Regenerate `sitemap.xml` + `robots.txt` (SSG does this from `EPOCHALQUANT_SITE_URL`).
+- [ ] Regenerate `sitemap.xml` + `robots.txt` (SSG does this from `agontrade_SITE_URL`).
 - [ ] OG/Twitter absolute image URLs (baked by SSG from site URL).
 
 ---
@@ -111,13 +111,13 @@ These must be updated to the new domain or the app breaks (CORS, canonical URLs,
 
 ---
 
-## 6. SEO / domain migration (moving off `epochalquant.cloud`)
+## 6. SEO / domain migration (moving off `agontrade.cloud`)
 
 - [ ] Decide whether the old domain is retired or kept. If retired:
   - [ ] **301 redirect** every old URL → the new equivalent (preserve path + language prefix).
   - [ ] Keep the old domain + redirect live for a while so existing links/QR codes don't 404.
 - [ ] Add the new domain as a property in **Google Search Console**; submit the new sitemap.
-- [ ] Update canonical / hreflang / OG to the new domain (handled by `EPOCHALQUANT_SITE_URL`
+- [ ] Update canonical / hreflang / OG to the new domain (handled by `agontrade_SITE_URL`
       rebuild, but verify).
 - [ ] Update any external listings, social profiles, app-store/desktop download links, docs.
 

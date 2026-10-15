@@ -5,10 +5,10 @@ IMAGE_TAG=${IMAGE_TAG:-}
 ROLLBACK_TAG=${ROLLBACK_TAG:-previous}
 STABLE_TAG=${STABLE_TAG:-stable}
 
-# frontend-agon is the EpochalQuant_Frontend source branded as Agon Trade, the
+# frontend-agon is the AgonTrade_Frontend source branded as AgonTrade, the
 # brand being launched (2026-10) and the only site in the default set.
-# `frontend` (the EpochalQuant brand) is parked: add it to SERVICES explicitly
-# and deploy with COMPOSE_PROFILES=epochalquant to bring that site back.
+# `frontend` (the AgonTrade brand) is parked: add it to SERVICES explicitly
+# and deploy with COMPOSE_PROFILES=agontrade to bring that site back.
 # discord is not in the default set: its service is commented out in the
 # Dokploy compose, so building it only cost ~2 minutes for an unused image.
 SERVICES=${SERVICES:-frontend-agon,backend,agent,telegram,arbitrage}
@@ -36,11 +36,11 @@ PUSH_RETRIES=${PUSH_RETRIES:-3}
 # so a flake is never silent. A file rather than an array because PARALLEL_BUILDS
 # runs each service in a `( ... ) &` subshell, and a subshell's array assignments
 # never reach the parent that prints the summary.
-FAILED_LATEST_LOG="$(mktemp -t epochalquant-latest-push-XXXXXX)"
+FAILED_LATEST_LOG="$(mktemp -t agontrade-latest-push-XXXXXX)"
 # "<image base>\t<versioned ref>" for every service whose versioned and stable
 # tags both reached the registry. A file for the same subshell reason as above.
 # Read on exit to print the exact docker-compose edits for this release.
-PUBLISHED_LOG="$(mktemp -t epochalquant-published-XXXXXX)"
+PUBLISHED_LOG="$(mktemp -t agontrade-published-XXXXXX)"
 log_dir=""
 trap on_exit EXIT
 MIN_FREE_MB=${MIN_FREE_MB:-4096}
@@ -85,16 +85,16 @@ if [[ -z "$IMAGE_TAG" ]]; then
   IMAGE_TAG="${timestamp_utc}-${root_sha}"
 fi
 
-frontend_image=${EPOCHALQUANT_FRONTEND_IMAGE:-docker.io/kunhah/epochalquant-frontend:latest}
+frontend_image=${agontrade_FRONTEND_IMAGE:-docker.io/kunhah/agontrade-frontend:latest}
 agon_frontend_image=${AGON_FRONTEND_IMAGE:-docker.io/kunhah/agontrade-frontend:latest}
 # Public origins each brand bakes into canonical/OG/hreflang URLs.
 AGON_SITE_URL=${AGON_SITE_URL:-https://agontrade.io}
-EPOCHALQUANT_SITE_URL=${EPOCHALQUANT_SITE_URL:-https://epochalquant.cloud}
-backend_image=${EPOCHALQUANT_BACKEND_IMAGE:-docker.io/kunhah/epochalquant-backend:latest}
-agent_image=${EPOCHALQUANT_AGENT_IMAGE:-docker.io/kunhah/epochalquant-agent:latest}
-telegram_image=${EPOCHALQUANT_TELEGRAM_IMAGE:-docker.io/kunhah/epochalquant-telegram:latest}
-discord_image=${EPOCHALQUANT_DISCORD_IMAGE:-docker.io/kunhah/epochalquant-discord:latest}
-arbitrage_image=${EPOCHALQUANT_ARBITRAGE_IMAGE:-docker.io/kunhah/epochalquant-arbitrage:latest}
+agontrade_SITE_URL=${agontrade_SITE_URL:-https://agontrade.cloud}
+backend_image=${agontrade_BACKEND_IMAGE:-docker.io/kunhah/agontrade-backend:latest}
+agent_image=${agontrade_AGENT_IMAGE:-docker.io/kunhah/agontrade-agent:latest}
+telegram_image=${agontrade_TELEGRAM_IMAGE:-docker.io/kunhah/agontrade-telegram:latest}
+discord_image=${agontrade_DISCORD_IMAGE:-docker.io/kunhah/agontrade-discord:latest}
+arbitrage_image=${agontrade_ARBITRAGE_IMAGE:-docker.io/kunhah/agontrade-arbitrage:latest}
 
 DOKPLOY_COMPOSE_FILE=${DOKPLOY_COMPOSE_FILE:-$ROOT_DIR/docker-compose.dokploy.yml}
 
@@ -281,14 +281,14 @@ compose_pinned_ref() {
 
 brand_for_service() {
   case "$1" in
-    frontend) echo "epochalquant" ;;
+    frontend) echo "agontrade" ;;
     frontend-agon) echo "agon" ;;
   esac
 }
 
 site_url_for_service() {
   case "$1" in
-    frontend) echo "$EPOCHALQUANT_SITE_URL" ;;
+    frontend) echo "$agontrade_SITE_URL" ;;
     frontend-agon) echo "$AGON_SITE_URL" ;;
   esac
 }
@@ -395,16 +395,16 @@ smoke_test_for_service() {
     # a missing/corrupt collector binary otherwise surfaces only as a container
     # that restarts quietly while the volume stops advancing — so verify each.
     backend)
-      smoke_test_image "$versioned" "/app/epochalquant" || return 1
+      smoke_test_image "$versioned" "/app/agontrade" || return 1
       smoke_test_image "$versioned" "/app/live_collector" || return 1
       smoke_test_image "$versioned" "/app/l2_collector" || return 1
       smoke_test_image "$versioned" "/app/options_surface_collector" || return 1
       smoke_test_image "$versioned" "/app/bybit_l2_collector" || return 1
       ;;
-    agent)    smoke_test_image "$versioned" "/usr/local/bin/epochalquant-agent" ;;
-    telegram) smoke_test_image "$versioned" "/app/epochalquant-telegram-bot" ;;
-    discord)  smoke_test_image "$versioned" "/app/epochalquant-discord-bot" ;;
-    arbitrage) smoke_test_image "$versioned" "/usr/local/bin/epochalquant_arbitrage" ;;
+    agent)    smoke_test_image "$versioned" "/usr/local/bin/agontrade-agent" ;;
+    telegram) smoke_test_image "$versioned" "/app/agontrade-telegram-bot" ;;
+    discord)  smoke_test_image "$versioned" "/app/agontrade-discord-bot" ;;
+    arbitrage) smoke_test_image "$versioned" "/usr/local/bin/agontrade_arbitrage" ;;
     *)        echo "  (no smoke test defined for $service)" ;;
   esac
 }
@@ -431,7 +431,7 @@ do_build_image() {
   [[ "$service" == frontend* ]] && extra_args+=(--build-context "marketing=$ROOT_DIR/marketing")
   [[ "$service" == frontend* ]] && extra_args+=(
     --build-arg "SITE_BRAND=$(brand_for_service "$service")"
-    --build-arg "EPOCHALQUANT_SITE_URL=$(site_url_for_service "$service")"
+    --build-arg "agontrade_SITE_URL=$(site_url_for_service "$service")"
   )
   [[ "$PULL_BASE" == "1" ]] && extra_args+=(--pull)
   [[ -n "$CODEGEN_UNITS" && "$service" != frontend* ]] \
@@ -583,8 +583,8 @@ build_and_push() {
     # before this image can be served as a different company's site.
     if [[ "$service" == "frontend-agon" ]]; then
       docker run --rm --entrypoint /bin/sh "$versioned" -lc \
-        "grep -q 'Agon Trade' /web-dist/en-us/index.html && ! grep -qw 'EpochalQuant' /web-dist/en-us/index.html" \
-        || die "Agon build still shows the EpochalQuant name; refusing to publish $versioned"
+        "grep -q 'AgonTrade' /web-dist/en-us/index.html && ! grep -qw 'AgonTrade' /web-dist/en-us/index.html" \
+        || die "Agon build still shows the AgonTrade name; refusing to publish $versioned"
     fi
 
     # Build-shape assertion: the image must actually be the shape we asked for.
@@ -597,13 +597,13 @@ build_and_push() {
     if [[ "$WASM_SPLIT" == "0" ]]; then
       docker run --rm --entrypoint /bin/sh "$versioned" -lc '
         set -e
-        [ -f /web-dist/epochalquant_frontend.js ] \
-          || { echo "monolith glue /web-dist/epochalquant_frontend.js is missing" >&2; exit 1; }
-        [ -f /web-dist/epochalquant_frontend_bg.wasm ] \
-          || { echo "monolith wasm /web-dist/epochalquant_frontend_bg.wasm is missing" >&2; exit 1; }
+        [ -f /web-dist/agontrade_frontend.js ] \
+          || { echo "monolith glue /web-dist/agontrade_frontend.js is missing" >&2; exit 1; }
+        [ -f /web-dist/agontrade_frontend_bg.wasm ] \
+          || { echo "monolith wasm /web-dist/agontrade_frontend_bg.wasm is missing" >&2; exit 1; }
         ls /web-dist/snippets/*/inline0.js >/dev/null 2>&1 \
           || { echo "wasm-bindgen snippets/ missing from image (the 07-23 failure mode)" >&2; exit 1; }
-        if ls /web-dist/assets/epochalquant_frontend-*.js >/dev/null 2>&1; then
+        if ls /web-dist/assets/agontrade_frontend-*.js >/dev/null 2>&1; then
           echo "dx split assets present in a monolith build -- stale web-dist/assets/ will flip the SSG boot mode" >&2; exit 1
         fi
         if grep -q "eq-boot-mode" /web-dist/en-us/index.html; then
@@ -672,19 +672,19 @@ IFS=',' read -r -a selected_services <<< "$SERVICES"
 dispatch_service() {
   local service="$1"
   case "$service" in
-    frontend) build_and_push "frontend" "$frontend_image" "$ROOT_DIR/EpochalQuant_Frontend" ;;
-    frontend-agon) build_and_push "frontend-agon" "$agon_frontend_image" "$ROOT_DIR/EpochalQuant_Frontend" ;;
-    backend)  build_and_push "backend"  "$backend_image"  "$ROOT_DIR/EpochalQuant_Bot" ;;
-    agent)    build_and_push "agent"    "$agent_image"    "$ROOT_DIR/EpochalQuant_Agent" ;;
-    telegram) build_and_push "telegram" "$telegram_image" "$ROOT_DIR/EpochalQuant_Telegram" ;;
-    discord)  build_and_push "discord"  "$discord_image"  "$ROOT_DIR/EpochalQuant_Discord" ;;
-    arbitrage) build_and_push "arbitrage" "$arbitrage_image" "$ROOT_DIR/EpochalQuant_Arbitrage" ;;
+    frontend) build_and_push "frontend" "$frontend_image" "$ROOT_DIR/AgonTrade_Frontend" ;;
+    frontend-agon) build_and_push "frontend-agon" "$agon_frontend_image" "$ROOT_DIR/AgonTrade_Frontend" ;;
+    backend)  build_and_push "backend"  "$backend_image"  "$ROOT_DIR/AgonTrade_Bot" ;;
+    agent)    build_and_push "agent"    "$agent_image"    "$ROOT_DIR/AgonTrade_Agent" ;;
+    telegram) build_and_push "telegram" "$telegram_image" "$ROOT_DIR/AgonTrade_Telegram" ;;
+    discord)  build_and_push "discord"  "$discord_image"  "$ROOT_DIR/AgonTrade_Discord" ;;
+    arbitrage) build_and_push "arbitrage" "$arbitrage_image" "$ROOT_DIR/AgonTrade_Arbitrage" ;;
     *)        die "unknown service '$service'" ;;
   esac
 }
 
 if [[ "${PARALLEL_BUILDS:-0}" =~ ^[1-9][0-9]*$ ]]; then
-  log_dir="$(mktemp -d -t epochalquant-publish-XXXXXX)"
+  log_dir="$(mktemp -d -t agontrade-publish-XXXXXX)"
   echo "Parallel builds enabled: PARALLEL_BUILDS=$PARALLEL_BUILDS  logs=$log_dir"
 
   running_pids=()

@@ -6,7 +6,7 @@
 //
 //   1. Disable SES account-level sending (the hard stop — this alone prevents
 //      AWS from suspending the account, regardless of the app).
-//   2. Flip the application `email:paused` flag so the EpochalQuant backend
+//   2. Flip the application `email:paused` flag so the AgonTrade backend
 //      refuses new marketing sends too (transactional/OTP mail still flows;
 //      see email_service.rs `send_email_transactional`).
 //

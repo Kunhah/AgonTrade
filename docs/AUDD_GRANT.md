@@ -1,4 +1,4 @@
-# EpochalQuant — AUDD Grant Proposal
+# AgonTrade — AUDD Grant Proposal
 
 This is the application narrative for the SOLAUDD (via Superteam) and
 AUDDapt (via AUDC) grant programs. The technical reference for the
@@ -11,7 +11,7 @@ below links back to a file you can audit.
 
 > Australian users today have to convert AUD → USDC → trade → USDC →
 > AUD. Each hop is a fee, a tax event, a slippage point, and a
-> regulatory question. EpochalQuant lets them stay in AUDD end-to-end:
+> regulatory question. AgonTrade lets them stay in AUDD end-to-end:
 > deposit AUDD, trade across the Solana ecosystem, settle profit (and
 > pay performance fees) back in AUDD, withdraw AUDD. The on-chain
 > high-water-mark and performance fee are denominated in AUDD; Pyth
@@ -41,21 +41,21 @@ production target), and is symmetric with our seven-chain EVM stack:
   instructions (no-fee `swap_via_jupiter`, HWM-based-fee `settle`),
   admin instructions, on-chain risk config, Anchor events for
   transparency. See
-  [solana_program/programs/epochal_swap/](EpochalQuant_Frontend/solana_program/programs/epochal_swap/).
+  [solana_program/programs/epochal_swap/](AgonTrade_Frontend/solana_program/programs/epochal_swap/).
 - **Bot integration** — Jupiter `/quote` + `/swap-instructions`, Borsh
   encoding, dispatch on settlement mint, Jito bundle support. See
-  [solana.rs](EpochalQuant_Bot/src/web3/chains/solana.rs).
+  [solana.rs](AgonTrade_Bot/src/web3/chains/solana.rs).
 - **Symmetric EVM stack** across seven chains including **Base, where
   AUDD is also deployed** (`0x449B3317…AAe65`). One execution layer
   speaks AUDD on two networks.
 - **Performance-fee tier ladder** (Starter 19.9% → Fund 2.9%) defined
-  in [billing_tiers.rs](EpochalQuant_Bot/src/api/billing_tiers.rs).
+  in [billing_tiers.rs](AgonTrade_Bot/src/api/billing_tiers.rs).
 - **Treasury indexer** with public endpoint
-  [`GET /api/v1/solana/treasury`](EpochalQuant_Bot/src/api/solana_treasury.rs).
+  [`GET /api/v1/solana/treasury`](AgonTrade_Bot/src/api/solana_treasury.rs).
 - **Agent tool surface** — JSON-schema tool descriptors so an LLM
   agent can read treasury stats and trade in AUDD on the user's
   behalf. See
-  [solana_tools.rs](EpochalQuant_Agent/src/solana_tools.rs).
+  [solana_tools.rs](AgonTrade_Agent/src/solana_tools.rs).
 
 The Solana program is **deliberately asset-agnostic**: AUDD is one
 preset constant. This is a feature for the grant — the framework is
@@ -120,7 +120,7 @@ Compliance is the default by construction.
 AUDC has deployed AUDD on eight networks. We support two of them
 (Solana + Base) with one execution layer — the same `Chain` trait, the
 same fee ladder, the same HWM accounting model. A grant reviewer can
-read this as: **EpochalQuant is the canonical place for AUDD trading
+read this as: **AgonTrade is the canonical place for AUDD trading
 infrastructure**, not "an EVM bot bolted on to Solana."
 
 The grant submission leads with Solana. Base is a footnote showing
@@ -154,7 +154,7 @@ Use of funds:
 Before submitting:
 
 - [ ] Replace the placeholder program id in
-      [lib.rs](EpochalQuant_Frontend/solana_program/programs/epochal_swap/src/lib.rs)
+      [lib.rs](AgonTrade_Frontend/solana_program/programs/epochal_swap/src/lib.rs)
       with a real devnet deployment
 - [ ] Run `initialize_protocol` on devnet with the AUDD args above
 - [ ] Stand up a Pyth receiver worker for `FX.AUD/USD`

@@ -32,7 +32,7 @@
 #
 # Optional positional args (when using docker mode):
 #   $1 postgres container name (e.g. dokploy-postgres)
-#   $2 database name           (default: epochalquant)
+#   $2 database name           (default: agontrade)
 #   $3 database user           (default: postgres)
 set -euo pipefail
 
@@ -102,7 +102,7 @@ if [[ "${RAW_PSQL:-0}" != "1" ]]; then
     exit 2
   fi
   POSTGRES_CONTAINER="$1"
-  DATABASE_NAME="${2:-epochalquant}"
+  DATABASE_NAME="${2:-agontrade}"
   DATABASE_USER="${3:-postgres}"
   echo "Using Postgres container: ${POSTGRES_CONTAINER}"
   echo "Using database: ${DATABASE_NAME}"

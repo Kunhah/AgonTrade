@@ -3,7 +3,7 @@
 # Copy this directory to tenants/<your-id>/ and edit. This file is BOTH the
 # human-readable tenant spec and the Helm values override:
 #
-#   helm upgrade --install <id> charts/epochalquant \
+#   helm upgrade --install <id> charts/agontrade \
 #     -n <id> --create-namespace -f tenants/<id>/tenant.yaml
 #
 # Endpoints / ARNs marked "from terraform" are filled in by the provisioning
@@ -64,4 +64,4 @@ serviceAccount:
 externalSecrets:
   enabled: true
   secretStore: aws-secrets-manager
-  remotePrefix: epochalquant     # secrets at epochalquant/<id>/<KEY>
+  remotePrefix: agontrade     # secrets at agontrade/<id>/<KEY>

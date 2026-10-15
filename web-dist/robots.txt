@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://epochalquant.cloud/sitemap.xml
-# Machine-readable research guide: https://epochalquant.cloud/llms.txt
+Sitemap: https://agontrade.cloud/sitemap.xml
+# Machine-readable research guide: https://agontrade.cloud/llms.txt

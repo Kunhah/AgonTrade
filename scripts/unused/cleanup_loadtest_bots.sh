@@ -12,12 +12,12 @@
 # AGE_THRESHOLD_HOURS, and deletes it.
 #
 # Cron suggestion (every day at 3:15 UTC):
-#   15 3 * * * /opt/EpochalQuant/scripts/cleanup_loadtest_bots.sh \
+#   15 3 * * * /opt/AgonTrade/scripts/cleanup_loadtest_bots.sh \
 #     >>/var/log/cleanup_loadtest_bots.log 2>&1
 #
 # Env (all optional):
 #   CASSANDRA_CONTAINER     default cassandra
-#   CASSANDRA_KEYSPACE      default epochalquant
+#   CASSANDRA_KEYSPACE      default agontrade
 #   AGE_THRESHOLD_HOURS     default 24  (won't touch bots younger than this —
 #                                        in case a test is currently running)
 #   DRY_RUN                 set to "1" to log what would be deleted without
@@ -27,7 +27,7 @@
 set -euo pipefail
 
 CONTAINER="${CASSANDRA_CONTAINER:-cassandra}"
-KEYSPACE="${CASSANDRA_KEYSPACE:-epochalquant}"
+KEYSPACE="${CASSANDRA_KEYSPACE:-agontrade}"
 AGE_HOURS="${AGE_THRESHOLD_HOURS:-24}"
 PREFIX="${BOT_NAME_PREFIX:-loadtest_bot_}"
 DRY_RUN="${DRY_RUN:-0}"

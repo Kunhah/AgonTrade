@@ -34,11 +34,11 @@ the conclusions without relying on chat history.
 The daily price-only tests are reproducible with:
 
 ```sh
-cd EpochalQuant_Bot
+cd AgonTrade_Bot
 python3 scripts/price_relative_value_test.py
 ```
 
-Source: `EpochalQuant_Bot/scripts/price_relative_value_test.py`.
+Source: `AgonTrade_Bot/scripts/price_relative_value_test.py`.
 
 ### Defensive overlay, not alpha
 
@@ -50,7 +50,7 @@ the standard for a new trading strategy.
 
 ### Existing OI/liquidation collector
 
-Source: `EpochalQuant_Bot/src/bin/live_collector.rs`.
+Source: `AgonTrade_Bot/src/bin/live_collector.rs`.
 
 - Binance open interest: BTCUSDT and ETHUSDT, configured at five-minute
   attempts with retries.
@@ -63,7 +63,7 @@ Source: `EpochalQuant_Bot/src/bin/live_collector.rs`.
 
 ### L2 trades and order book
 
-Source: `EpochalQuant_Bot/src/bin/l2_collector.rs`.
+Source: `AgonTrade_Bot/src/bin/l2_collector.rs`.
 
 Configured symbols: BTCUSDT, ETHUSDT, SOLUSDT.
 
@@ -91,7 +91,7 @@ after 30 days:
 
 ### Bybit L2 collector (second venue)
 
-Source: `EpochalQuant_Bot/src/bin/bybit_l2_collector.rs`.
+Source: `AgonTrade_Bot/src/bin/bybit_l2_collector.rs`.
 
 Configured symbols: BTCUSDT, ETHUSDT, SOLUSDT. Public Bybit v5 linear streams
 (`publicTrade` and `orderbook.1`), read-only, no credentials.
@@ -118,7 +118,7 @@ second 90 days.
 
 ### New Deribit options-surface collector
 
-Source: `EpochalQuant_Bot/src/bin/options_surface_collector.rs`.
+Source: `AgonTrade_Bot/src/bin/options_surface_collector.rs`.
 
 Configured underlyings: BTC and ETH. Interval: five minutes. No credentials are
 needed; the collector calls public Deribit endpoints through the existing
@@ -172,7 +172,7 @@ image is pushed.
 
 ## 4. Ready-but-locked strategy test
 
-Source: `EpochalQuant_Bot/scripts/l2_options_gate_test.py`.
+Source: `AgonTrade_Bot/scripts/l2_options_gate_test.py`.
 
 This is a **research backtest only**, not a trading bot. It refuses to report a
 result until it finds at least 90 complete UTC days of BOTH:
@@ -225,7 +225,7 @@ idea to bootstrap, latency, fill-model, capacity, and paper-trading checks.
 Run it after collection is ready:
 
 ```sh
-cd EpochalQuant_Bot
+cd AgonTrade_Bot
 python3 scripts/l2_options_gate_test.py --data-dir past_data
 ```
 
@@ -251,7 +251,7 @@ planned L2 capture, enable the `l2-research` profile in Dokploy (or use the
 command above) and then use the VPS deployment directory discovered previously:
 
 ```sh
-cd /etc/dokploy/compose/epochalquant-full-stack-ibvubd/code
+cd /etc/dokploy/compose/agontrade-full-stack-ibvubd/code
 docker compose -f docker-compose.yml ps \
   l2-collector bybit-l2-collector options-surface-collector collector
 docker compose -f docker-compose.yml logs --since 10m \
@@ -261,7 +261,7 @@ docker compose -f docker-compose.yml logs --since 10m \
 Verify actual files, not merely container status:
 
 ```sh
-docker exec epochalquant-full-stack-ibvubd-collector-1 sh -lc \
+docker exec agontrade-full-stack-ibvubd-collector-1 sh -lc \
   'tail -3 /app/past_data/BTCUSDT/open_interest/BTCUSDT-oi-live.csv'
 
 docker exec <l2-container-name> sh -lc \
@@ -279,7 +279,7 @@ files. For options, the CSV should gain a row every five minutes.
 
 Doing the above by hand answers "is it alive right now" once. A collector that
 dies quietly afterwards costs 90 days before anyone notices, so
-`EpochalQuant_Bot/scripts/collection_health.py` reports every source at once:
+`AgonTrade_Bot/scripts/collection_health.py` reports every source at once:
 freshness, complete days (using the *same* thresholds as the gate test), missing
 days, short days, and raw-file liveness for the current incomplete day. It exits
 non-zero when any rate-based source is stale, missing, or future-dated, so it
@@ -289,8 +289,8 @@ Against the shared volume on the VPS, with no Python needed on the host:
 
 ```sh
 docker run --rm \
-  -v epochalquant-full-stack-ibvubd_past_data:/data \
-  -v "$PWD/EpochalQuant_Bot/scripts":/s python:3.12-slim \
+  -v agontrade-full-stack-ibvubd_past_data:/data \
+  -v "$PWD/AgonTrade_Bot/scripts":/s python:3.12-slim \
   python3 /s/collection_health.py --data-dir /data
 ```
 
@@ -333,7 +333,7 @@ permanent per-minute features.
 2. **Done, with a gap now closed.** `scripts/publish_images.sh` builds and
    pushes the backend image, and Compose pins `pull_policy: always`, so build
    precedes start. However, the publish smoke test only checked
-   `/app/epochalquant`; a missing or corrupt collector binary would have
+   `/app/agontrade`; a missing or corrupt collector binary would have
    published cleanly and failed only at container start. The backend smoke test
    now covers all three collector binaries as well.
 3. **Done.** `past_data` is declared as a named volume in the root Compose file
