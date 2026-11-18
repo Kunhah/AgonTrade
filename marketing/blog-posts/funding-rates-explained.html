@@ -1,21 +1,62 @@
-<p><strong>Funding is a periodic payment between long and short traders in perpetual futures. It keeps a perpetual contract close to its underlying spot price—and it can reveal when one side of the market is crowded.</strong></p>
-<p>When perpetual futures trade rich, funding is commonly positive: longs pay shorts. When they trade at a discount, funding can turn negative: shorts pay longs. Funding rules and intervals differ by venue, so traders should always inspect the contract specification rather than assume a universal rate.</p>
-<h2>Why extreme funding is interesting</h2><p>Very positive funding can signal crowded long positioning; very negative funding can signal crowded short positioning. That does not mean “short every positive rate” or “long every negative rate.” A naïve strategy that traded every interval lost to costs in our tests.</p>
-<h2>Our cost-aware result</h2><p>For BTC and ETH only, we studied fading the most extreme funding observations, using a conviction gate and approximately one-day holds. Net of a 10-basis-point taker round trip, the pooled walk-forward result was +0.19% per trade with a t-statistic of 3.36 and an estimated net Sharpe near 1.15. It was positive in four of five calendar years, but it also struggled during a 2025 grind-down.</p>
-<h2>The important caveat</h2><p>Funding is not free yield and extreme funding is not a standalone buy or sell signal. It is one non-price input that may be useful when tested with costs, liquid-market constraints, and strict risk controls. Results are historical research, not a recommendation to trade perpetual futures.</p><!-- expanded-2026-08 -->
-<hr><h2>Putting Funding Rates Explained into practice</h2>
-<p>The useful question is not whether this idea sounds plausible in isolation, but whether it can survive a complete decision process. That process includes the information available at the time, the action taken, the cost of taking it, the risks carried between decisions, and the conditions that invalidate the premise. Keeping those pieces together turns a market opinion into something that can be examined, improved, or rejected.</p>
-<h2>What a serious implementation should include</h2>
-<p>Derivatives add a second layer of economics to the price move. In addition to direction, account for funding or basis, contract specifications, mark price, margin mode, maintenance requirements, settlement conventions, and the venue’s liquidation process. A strategy can have a positive directional forecast and a negative net result once these mechanics are included.</p><p>Model the complete cash flow: entry and exit fees, funding payments at their actual timestamps, spread, slippage, collateral yield or opportunity cost, and the cost of reducing risk during a crowded move. Use mark and index prices consistently, and do not assume that an observed liquidation price is an executable exit. Leverage magnifies small modeling errors as well as returns.</p>
-<h2>How to evaluate the result</h2>
-<p>Before using derivatives, define a maximum notional, a margin buffer, a de-leveraging rule, and what happens when funding becomes extreme or the contract trades away from its reference. Test gaps and rapid moves through multiple funding intervals. Pay attention to path dependence: two positions with the same final price can have very different liquidation and funding histories.</p><p>The right comparison is not simply spot return versus futures return. Compare risk-adjusted performance, drawdown, collateral utilization, turnover, and operational complexity. If the derivative advantage disappears under a modestly worse funding or slippage assumption, treat that sensitivity as a central result rather than an inconvenience.</p>
-<h2>A practical review checklist</h2>
-<ul><li>Write the hypothesis, eligible markets, timing, sizing rule, and exit conditions before reviewing the final result.</li><li>Compare with a simple, relevant benchmark and separate development, validation, and locked evaluation data.</li><li>Include fees, spread, slippage, funding, liquidity limits, and operational failures in the base case.</li><li>Review return, drawdown, recovery time, turnover, concentration, exposure, and performance across market regimes.</li><li>Define what would make you reduce risk, pause the process, or conclude that the original hypothesis no longer holds.</li></ul>
-<p><strong>Bottom line:</strong> Funding Rates Explained is best treated as one input to a disciplined research and risk process. More detail can improve a decision, but it cannot turn uncertain evidence into a guarantee. Preserve the assumptions, test the uncomfortable scenarios, and let the size of the position reflect how much uncertainty remains.</p>
-<p><em>Research, not investment advice.</em></p><!-- expanded-2026-08-more -->
-<h2>A deeper decision framework</h2>
-<p>A derivatives result should be decomposed into price exposure, carry, financing, and execution. This decomposition makes the source of the outcome visible. A positive return driven almost entirely by unusually favorable funding may be a carry observation rather than a durable directional strategy. Conversely, an apparently weak result may contain a useful hedge whose value appears only during a stress scenario.</p><p>Work through the position lifecycle, not just the entry and exit. Ask how collateral is posted, how margin changes as price moves, when funding is charged, how a mark price is formed, and what the venue does if liquidity disappears. Test a position that is profitable on the reference index but cannot exit at the assumed price. That uncomfortable case is often more informative than a smooth backtest.</p><p>Live review should track effective leverage, distance to liquidation, funding paid or received, basis behavior, margin buffer, and the difference between local and venue position records. Set alerts for abnormal carry, widening basis, mark/index divergence, and rejected risk-reducing orders. These are not merely dashboard metrics; they indicate when the strategy is operating outside the conditions used to validate it.</p>
-<h2>Questions to revisit over time</h2>
-<p>Funding Rates Explained should not be treated as a one-time conclusion. Revisit the original hypothesis when the market universe, venue, data source, fee schedule, leverage, or operating process changes. Ask whether the mechanism is still present, whether the risk has moved to a different part of the system, and whether a simpler alternative now achieves the same objective. Historical evidence remains useful context, but it does not exempt a live process from continuous review.</p>
-<ol><li>What assumption contributes most to the expected result?</li><li>What observation would make that assumption less credible?</li><li>Which cost, delay, or failure mode is least well measured?</li><li>What is the smallest safe experiment that could answer the next question?</li></ol>
-<p><strong>Practical takeaway:</strong> The value of a longer analysis is not more confident language; it is a clearer map of decisions, trade-offs, and uncertainty. Use the additional detail to decide what to measure next, what to limit, and what evidence would justify changing course.</p>
+<p><strong>A funding rate is a periodic payment between long and short traders in a perpetual futures contract. When it is positive, longs pay shorts; when it is negative, shorts pay longs. It keeps the perpetual close to the spot price, and extreme readings can show that one side of the market is crowded.</strong></p>
+
+<h2>Key takeaways</h2>
+<ul>
+<li>A funding rate is a periodic payment between longs and shorts in a perpetual future; positive means longs pay shorts.</li>
+<li>Normalise rates to the same period before comparing exchanges, because payment intervals differ.</li>
+<li>Extreme funding can signal crowded positioning, but it is information, not a trading instruction.</li>
+<li>Funding rate arbitrage is not free yield: funding can flip, fees hit both legs, and the perpetual leg can be liquidated.</li>
+</ul>
+
+<h2>What is a funding rate?</h2>
+<p>A perpetual future has no expiry date, so nothing forces its price back to the spot market the way settlement does for a dated future. Funding does that job. At each funding time, traders holding a position exchange a payment based on their position size. If the perpetual trades above the index price, funding is usually positive and longs pay shorts, which makes holding the long more expensive and pulls the price down toward spot. If it trades below, funding can turn negative and shorts pay longs.</p>
+<p>The payment goes between traders, not to the exchange. On most venues only positions open at the funding time pay or receive it, but the rules differ, so always read the contract specification.</p>
+
+<h2>How is funding calculated?</h2>
+<p>Each venue publishes its own formula. Most combine a <em>premium</em> component (how far the perpetual trades from the index) with an <em>interest</em> component, and cap the result. The interval also varies: many contracts settle every eight hours, while some venues settle every four hours or every hour. Two rates that look the same can therefore cost very different amounts per day.</p>
+
+<h2>How to read a funding rate, step by step</h2>
+<ol>
+<li><strong>Check the interval.</strong> A rate means nothing until you know how often it is paid.</li>
+<li><strong>Normalise it.</strong> Convert every rate to the same period, per hour or per year, before comparing venues.</li>
+<li><strong>Compare across venues.</strong> The same asset can carry different funding on different exchanges at the same time.</li>
+<li><strong>Compare with its own history.</strong> A reading is only extreme relative to what is normal for that asset.</li>
+<li><strong>Subtract the costs.</strong> Fees on both legs, slippage and the spread you pay to open the position come out of any funding you collect.</li>
+</ol>
+<table>
+<caption>Normalising funding rates (illustrative arithmetic, not market quotes)</caption>
+<thead><tr><th>Quoted rate</th><th>Paid every</th><th>Per hour</th><th>Per day</th><th>Per year (simple)</th></tr></thead>
+<tbody>
+<tr><td>0.01%</td><td>8 hours</td><td>0.00125%</td><td>0.03%</td><td>10.95%</td></tr>
+<tr><td>0.01%</td><td>4 hours</td><td>0.0025%</td><td>0.06%</td><td>21.9%</td></tr>
+<tr><td>0.00125%</td><td>1 hour</td><td>0.00125%</td><td>0.03%</td><td>10.95%</td></tr>
+</tbody>
+</table>
+<p>The first and last rows cost the same per day even though the quoted rates differ eightfold. That is why the Agon arbitrage terminal compares funding across exchanges on a common basis and net of fees.</p>
+
+<h2>What can extreme funding tell you?</h2>
+<p>Very positive funding means longs are paying heavily to stay long, which can signal crowded long positioning. Very negative funding can signal crowded shorts. That is information, not an instruction: crowded positioning can persist, and a strategy that simply traded against every positive or negative reading lost to costs in our tests.</p>
+
+<h2>What our research found</h2>
+<p>For BTC and ETH only, we studied fading the most extreme funding observations, using a conviction gate and approximately one-day holds. Net of a 10-basis-point taker round trip, the pooled walk-forward result was +0.19% per trade with a t-statistic of 3.36 and an estimated net Sharpe near 1.15. It was positive in four of five calendar years, but it also struggled during a 2025 grind-down. These are past, hypothetical research results, not a forecast.</p>
+
+<h2>What is funding rate arbitrage, and what does it cost?</h2>
+<p>Funding rate arbitrage tries to collect funding while staying close to market-neutral. The classic version holds the asset on spot and an equal short perpetual when funding is positive, or takes opposite perpetual positions on two venues whose funding differs. It is not free yield:</p>
+<ul>
+<li>Funding can shrink or flip sign while the position is open.</li>
+<li>Fees are paid on both legs, on entry and on exit, and the opening spread can erase several intervals of funding.</li>
+<li>The perpetual leg is margined and can be liquidated in a sharp move even when the combined position is hedged.</li>
+<li>Each leg sits on an exchange, with that exchange's operational risk.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+<h3>Do I pay funding if I close the position before the funding time?</h3>
+<p>On most venues, no: only positions open at the funding time pay or receive it. Check the contract specification, because rules differ.</p>
+<h3>What does negative funding mean?</h3>
+<p>Shorts are paying longs, usually because the perpetual trades below the index. It can indicate crowded short positioning.</p>
+<h3>What are the risks of funding rate arbitrage?</h3>
+<p>Funding can shrink or change sign, fees and spreads come out of every trade, and the perpetual leg can be liquidated in a sharp move. Any opportunity has to be judged net of all of them.</p>
+<h3>Where can I compare funding across exchanges?</h3>
+<p>Exchanges publish their own rates. The Agon arbitrage terminal shows funding and price spreads across exchanges, net of taker fees on both legs and order-book depth.</p>
+
+<p><em>Research, not investment advice.</em></p>

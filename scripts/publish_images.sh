@@ -583,8 +583,8 @@ build_and_push() {
     # before this image can be served as a different company's site.
     if [[ "$service" == "frontend-agon" ]]; then
       docker run --rm --entrypoint /bin/sh "$versioned" -lc \
-        "grep -q 'AgonTrade' /web-dist/en-us/index.html && ! grep -qw 'AgonTrade' /web-dist/en-us/index.html" \
-        || die "Agon build still shows the AgonTrade name; refusing to publish $versioned"
+        "grep -q '<title>Agon[ |<]' /web-dist/en-us/index.html && ! grep -qw 'AgonTrade' /web-dist/en-us/index.html" \
+        || die "Agon build is missing the Agon title or still shows the raw AgonTrade token; refusing to publish $versioned"
     fi
 
     # Build-shape assertion: the image must actually be the shape we asked for.

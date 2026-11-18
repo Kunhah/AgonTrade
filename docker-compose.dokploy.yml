@@ -19,7 +19,12 @@ x-frontend-environment: &frontend-environment
   # and the proxy rejects every /api/arbitrage/* call with 403 again.
   ARBITRAGE_MODULE_LOCKED: "${ARBITRAGE_MODULE_LOCKED:-false}"
   CASSANDRA_CONTACT_POINTS: "${FRONTEND_CASSANDRA_CONTACT_POINTS:-cassandra}"
-  CASSANDRA_KEYSPACE: "${FRONTEND_CASSANDRA_KEYSPACE:-agontrade_auth}"
+  # Data identifiers keep their pre-rebrand names: the stored data lives under them.
+  # Renaming any of these points the app at an empty keyspace/cluster. Never rebrand them.
+  CASSANDRA_KEYSPACE: "${FRONTEND_CASSANDRA_KEYSPACE:-epochalquant_auth}"
+  # Featured leaders live in the main data keyspace, not the auth one. The code default
+  # became "agontrade" in the rebrand, a keyspace that does not exist.
+  FEATURED_LEADERS_KEYSPACE: "${FEATURED_LEADERS_KEYSPACE:-epochalquant}"
   APP_BASE_URL: "${FRONTEND_APP_BASE_URL:-https://agontrade.trading}"
   COOKIE_SECURE: "${COOKIE_SECURE:-true}"
   EMAIL_DELIVERY_PROVIDER: "${EMAIL_DELIVERY_PROVIDER:-resend}"
@@ -62,7 +67,7 @@ x-frontend-environment: &frontend-environment
   DATABASE_SSL_ROOT_CERT: "${DATABASE_SSL_ROOT_CERT:-}"
   PGHOST: "${POSTGRES_HOST:-postgres}"
   PGPORT: "${POSTGRES_PORT:-5432}"
-  PGDATABASE: "${POSTGRES_DB:-agontrade}"
+  PGDATABASE: "${POSTGRES_DB:-epochalquant}"
   PGUSER: "${POSTGRES_USER:-postgres}"
   PGPASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value}"
   VALKEY_URL: "${FRONTEND_VALKEY_URL:-redis://valkey:6379}"
@@ -135,14 +140,15 @@ services:
     #
     # The services do not have to share a tag: the script stamps one per
     # invocation, so publishing only the frontend leaves the others on theirs.
-    image: docker.io/kunhah/agontrade-frontend:20261007-175739-d7eb5a72
+    image: docker.io/kunhah/agontrade-frontend:20261118-113940-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       <<: *frontend-environment
       BACKGROUND_WORKERS_ENABLED: "false"
-    ports:
-      # Host port 5000 -> container port 5000. 8080 belongs to frontend-agon.
-      - "${FRONTEND_PORT:-5000}:5000"
+    # No host port (removed 2026-11-05, AEO/security audit AG-016; owner: "port
+    # 5000 is not necessary anymore"). It published an old-brand build on
+    # http://<server-ip>:5000 in plain HTTP, login page included. Traefik reaches
+    # containers over dokploy-network, so a host port is never needed for traffic.
     depends_on:
       backend:
         condition: service_healthy
@@ -173,7 +179,7 @@ services:
     init: true
     # Literal tag for the same reasons as the frontend image above;
     # scripts/publish_images.sh rewrites it on every publish.
-    image: docker.io/kunhah/agontrade-frontend:20261014-020827-d7eb5a72
+    image: docker.io/kunhah/agontrade-frontend:20261118-113940-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       <<: *frontend-environment
@@ -196,7 +202,12 @@ services:
       # 5000 inside the container). A Dokploy domain for this site must target
       # service `frontend-agon`, port 5000 -- Traefik talks to the container
       # directly, never to the host port, so "port 8080" there is a 502.
-      - "${AGON_FRONTEND_PORT:-${AXIOM_FRONTEND_PORT:-8080}}:5000"
+      #
+      # Bound to 127.0.0.1 (2026-11-05, AEO/security audit AG-016): on all
+      # interfaces it served the full site, login included, as plain HTTP on
+      # http://72.62.107.127:8080, bypassing Traefik and TLS. Loopback keeps it
+      # usable for debugging on the VPS (curl, or an SSH tunnel) only.
+      - "127.0.0.1:${AGON_FRONTEND_PORT:-${AXIOM_FRONTEND_PORT:-8080}}:5000"
     depends_on:
       backend:
         condition: service_healthy
@@ -227,7 +238,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
@@ -241,6 +252,10 @@ services:
       - RUST_LOG=${EQ_RUST_LOG:-warn,agontrade=info}
       - PORT=5000
       - GRPC_PORT=5001
+      # Optional operator-wide slippage cap, in basis points. When set, live
+      # market orders use a bounded IOC where supported; a confirmed fill above
+      # this adverse threshold also trips that bot's kill switch for review.
+      - EQ_MAX_SLIPPAGE_BPS=${EQ_MAX_SLIPPAGE_BPS:-}
 
       # Auth / Secrets (override in Dokploy)
       - JWT_SECRET=${JWT_SECRET:-change_me_legacy_only}
@@ -255,7 +270,7 @@ services:
       # Cassandra
       - CASSANDRA_NODES=cassandra:9042
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
-      - CASSANDRA_KEYSPACE=agontrade
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
       - CASSANDRA_REPLICATION_FACTOR=1
 
       # PostgreSQL (auth/admin/business/payment domains)
@@ -266,7 +281,7 @@ services:
       - POSTGRES_STRICT_REPLICA_CONSISTENCY=${POSTGRES_STRICT_REPLICA_CONSISTENCY:-false}
       - PGHOST=postgres
       - PGPORT=${POSTGRES_PORT:-5432}
-      - PGDATABASE=${POSTGRES_DB:-agontrade}
+      - PGDATABASE=${POSTGRES_DB:-epochalquant}
       - PGUSER=${POSTGRES_USER:-postgres}
       - PGPASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value}
 
@@ -386,7 +401,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Forward OI/liquidation capture is research ingestion, not a production
     # dependency. It keeps an all-market WebSocket open, so make it explicit.
@@ -435,7 +450,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Full tick capture is intentionally opt-in. It receives every Binance
     # aggTrade for every configured market, which is material public ingress
@@ -479,7 +494,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Keep the second-venue full-tick stream behind the same explicit research
     # profile as Binance. Its sample interval reduces disk writes, not the
@@ -516,7 +531,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261013-220546-d7eb5a72
+    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Options snapshots are compact but still continuous external polling.
     # Collect them only during a defined research window.
@@ -552,7 +567,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-agent:20261013-220546-d7eb5a72
+    image: docker.io/kunhah/agontrade-agent:20261112-004110-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       # Everything defaults to warn; only our own crate logs at info. A bare
@@ -568,7 +583,7 @@ services:
       - OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
       - LLAMA_ENDPOINT=${LLAMA_ENDPOINT:-}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
-      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-agontrade}
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
       - VALKEY_URL=redis://valkey:6379
       - VALKEY_POOL_MAX_SIZE=${VALKEY_POOL_MAX_SIZE:-20}
       - VALKEY_POOL_MIN_IDLE=${VALKEY_POOL_MIN_IDLE:-2}
@@ -628,7 +643,7 @@ services:
     # image from the registry, not compile Rust on the deploy host — and a
     # `build:` present alongside a stale local `:local` tag is precisely how a
     # deploy ends up running old code.
-    image: docker.io/kunhah/agontrade-arbitrage:20261013-220546-d7eb5a72
+    image: docker.io/kunhah/agontrade-arbitrage:20261118-113940-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     profiles: ["arbitrage"]
     environment:
@@ -833,7 +848,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-arbitrage:20261013-220546-d7eb5a72
+    image: docker.io/kunhah/agontrade-arbitrage:20261118-113940-6c495257
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     profiles: ["recorder"]
     environment:
@@ -883,7 +898,7 @@ services:
       # Fail closed: the old default was the trivial password "postgres". Set a
       # strong POSTGRES_PASSWORD in .env / Dokploy secrets (openssl rand -hex 24).
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set to a strong value; the old "postgres" default is unsafe}
-      - POSTGRES_DB=${POSTGRES_DB:-agontrade}
+      - POSTGRES_DB=${POSTGRES_DB:-epochalquant}
       - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
     # Serve TLS so app↔Postgres transit is encrypted, but NEVER crash-loop over
     # it. Certs go in a clean rootfs dir (not the home/data dir — a path quirk
@@ -1042,12 +1057,12 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-telegram:20261013-220546-d7eb5a72
+    image: docker.io/kunhah/agontrade-telegram:20261021-202657-nogit
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       - TELOXIDE_TOKEN=${TELOXIDE_TOKEN:?set_your_telegram_bot_token}
       - CASSANDRA_CONTACT_POINTS=cassandra:9042
-      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-agontrade}
+      - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
       - agontrade_API_URL=http://backend:5000
       - agontrade_NOTIFICATION_API_URL=http://frontend-agon:5000
       - agontrade_AGENT_URL=http://agent:3000
@@ -1076,7 +1091,7 @@ services:
   #     - agontrade_NOTIFICATION_API_URL=http://frontend:5000
   #     - agontrade_AGENT_URL=http://agent:3000
   #     - CASSANDRA_CONTACT_POINTS=cassandra:9042
-  #     - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-agontrade}
+  #     - CASSANDRA_KEYSPACE=${CASSANDRA_KEYSPACE:-epochalquant}
   #     - RUST_LOG=info
   #   depends_on:
   #     backend:
@@ -1099,7 +1114,8 @@ services:
     init: true
     image: cassandra:4.1
     environment:
-      - CASSANDRA_CLUSTER_NAME=AgonTradeCluster
+      # Must match the cluster name saved in cassandra_data (set before the rebrand).
+      - CASSANDRA_CLUSTER_NAME=EpochalQuantCluster
       - CASSANDRA_DC=dc1
       - CASSANDRA_RACK=rack1
       - CASSANDRA_NUM_TOKENS=16

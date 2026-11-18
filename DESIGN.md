@@ -2,7 +2,7 @@
 name: AgonTrade (AgonTrade platform)
 description: Honest crypto trading terminals — dense data and execution on a dark night-desk ground.
 colors:
-  night-ground: "#05080d"
+  night-ground: "#030407"
   night-raised: "#0b1118"
   night-tertiary: "#17202a"
   panel-ink: "#080d16"
@@ -16,7 +16,7 @@ colors:
   proof-gold: "#e7c078"
   proof-gold-muted: "#d0b06a"
   paper-text: "#edf3f8"
-  muted-text: "#8a98a8"
+  muted-text: "#a7b3c1"
   placeholder-text: "#7d8b9a"
   loss-red: "#ff4757"
   caution-orange: "#ff6b35"
@@ -64,8 +64,8 @@ typography:
 rounded:
   terminal: "8px"
   sm: "8px"
-  tile: "14px"
-  panel: "22px"
+  tile: "10px"
+  panel: "16px"
   chip: "999px"
 spacing:
   "1": "4px"
@@ -127,7 +127,7 @@ components:
 
 **Creative North Star: "The Night Desk"**
 
-This is a trader's desk after hours. The ground is almost black (#05080d), and instruments sit on it in quiet layers. Cyan light marks what is live or actionable; green is kept for one job, a gain. Gold marks what has been proven. Nothing is decorative for its own sake: every glow, edge, and number on the desk tells the trader something. The desk is calm because the trader is handling real money. Urgency comes from the data, not the chrome.
+This is a trader's desk after hours. The ground is almost black (#030407), and instruments sit on it in quiet layers. Cyan light marks what is live or actionable; green is kept for one job, a gain. Gold marks what has been proven. Nothing is decorative for its own sake: every glow, edge, and number on the desk tells the trader something. The desk is calm because the trader is handling real money. Urgency comes from the data, not the chrome.
 
 The system has two densities. The **marketing desk** (landing, business, guides) is spacious, with soft rounded glass panels, generous rhythm, and Inter Tight display type. The **terminal desk** (arbitrage, bots, markets) is dense: matrices, wide grouped tables, in-cell sparklines, and linked selection. It uses tighter corners, hairlines instead of glows, and more data per pixel. Both share one palette, one type family, one spacing scale, and one meaning per color.
 
@@ -155,12 +155,12 @@ The palette is cool near-black with two warm-to-cool accents. Each accent owns o
 - **Proof Gold** (#e7c078): the proof color. Use it for verified results, research evidence, premium and business tiers, and marketplace "verified" marks. It appears on the business/white-label section as a wash (gold at 10%) with a gold edge (32%). **Proof Gold Muted** (#d0b06a) is the older landing variant; use it only where a gold glow already exists.
 
 ### Neutral
-- **Night Ground** (#05080d): page ground and the base of every surface.
+- **Night Ground** (#030407): page ground and the base of every surface. Deepened and neutralised on 2026-11-06 for contrast; the landing page runs one step deeper still (#020306).
 - **Night Raised** (#0b1118): raised sections and the terminal panel fill.
 - **Night Tertiary** (#17202a): tertiary surfaces, table header bands, and hover rows.
 - **Panel Ink** (#080d16): the opaque top of the marketing panel gradient (rgba 8,13,22 at 0.96).
 - **Paper Text** (#edf3f8): primary text.
-- **Muted Text** (#8a98a8): secondary text and meta.
+- **Muted Text** (#a7b3c1, 9.4:1): secondary text. Raised from #8a98a8 on 2026-11-06 so the hierarchy reads white → cool grey → dim grey (#8794a4, meta) instead of three close greys.
 - **Placeholder Text** (#7d8b9a): field placeholders (4.6:1 contrast).
 - **Edges:** use quiet edges (rgba(211,223,236,0.16), 1.9:1) for internal divisions and strong edges (0.26 alpha, 2.6:1) for card and panel boundaries. The legacy `--glass-border` composited to 1.20:1 and is effectively invisible, so don't build new edges on it.
 
@@ -204,13 +204,13 @@ The palette is cool near-black with two warm-to-cool accents. Each accent owns o
 
 ## Layout
 
-Spacing uses a 4px base: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 64 / 80 / 96. The legacy CSS shipped 63 distinct spacing values; new work uses only the scale. Marketing sections breathe on a fluid rhythm of clamp(72px, 7vw, 112px), or clamp(48px, 4.5vw, 72px) when tight. Section grounds are atmospheric, not flat: each marketing section layers soft radial glows (cyan and Agon blue, a faint gold behind the research ledger) over a dark linear gradient, and neighbouring sections vary them so a long page doesn't scroll as one undifferentiated dark surface. The owner prefers this atmosphere; never replace it with flat fills. The landing opens on the real-time chart, and the exchanges section keeps the 3D coin orbit (`data-eq-scene="orbit"`, built by `eq-fx.js`).
+Spacing uses a 4px base: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 64 / 80 / 96. The legacy CSS shipped 63 distinct spacing values; new work uses only the scale. Marketing sections breathe on a fluid rhythm of clamp(72px, 7vw, 112px), or clamp(48px, 4.5vw, 72px) when tight. Section grounds are atmospheric, not flat: each marketing section layers soft radial glows (cyan and Agon blue, a faint gold behind the research ledger) over a dark linear gradient, and neighbouring sections vary them so a long page doesn't scroll as one undifferentiated dark surface. The owner prefers this atmosphere; never replace it with flat fills. The landing (rebuilt 2026-11-06, `css/ag-landing.css`, scoped to `.ag-home`) opens on the arbitrage claim beside a WebGL 3D object (see Hero Object), then the real delayed terminal as the product shot. Sections are separated by a 6% white hairline as well as their light. The CSS coin orbit is no longer mounted on the landing.
 
 Terminals use full width. Panels sit in a grid with 8–12px gutters, matrices can scroll horizontally with sticky first columns, and wide tables group their columns into collapsible sets. One selection drives every linked panel. The fixed header offsets anchor targets so headings aren't hidden underneath it. On coarse pointers, interactive targets grow to 44px. Below 1200px the nav collapses, and the current-page pill gets heavier because it loses its row context.
 
 ## Elevation & Depth
 
-This is a hybrid system: tonal layering first, then real-offset shadows. Surfaces stack ground (#05080d), raised (#0b1118), then tertiary (#17202a), with a 1px inset top highlight (rgba 255,255,255,0.04) that catches light like a bevel. Shadows always have a real vertical offset and soft blur. None is a zero-offset colored halo. Marketing panels get a faint cyan radial in the top-right corner (12%) as a light source. Terminals drop it.
+This is a hybrid system: tonal layering first, then real-offset shadows. Surfaces stack ground (#030407), raised (#0b1118), then tertiary (#17202a), with a 1px inset top highlight (rgba 255,255,255,0.04) that catches light like a bevel. Shadows always have a real vertical offset and soft blur. None is a zero-offset colored halo. Marketing panels get a faint cyan radial in the top-right corner (12%) as a light source. Terminals drop it.
 
 ### Shadow Vocabulary
 - **elev-1** (`0 1px 2px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.20)`): chips, inputs, small tiles.
@@ -223,14 +223,14 @@ This is a hybrid system: tonal layering first, then real-offset shadows. Surface
 
 ## Shapes
 
-Corners scale with distance from the data. Marketing panels are softly rounded (22px) and tiles and buttons are gently rounded (14px). Terminal panels are crisp (8px), with table cells and matrix cells square or at most 4px. Chips and nav links are full pills (999px). Avatars and status dots are circles. Borders are 1px hairlines, never thicker.
+Corners scale with distance from the data. Marketing panels are rounded 16–18px and tiles 10–12px (tightened from 22/14px on 2026-11-06 for a sharper feel). Buttons are full pills. Terminal panels are crisp (8px), with table cells and matrix cells square or at most 4px. Chips and nav links are full pills (999px). Avatars and status dots are circles. Borders are 1px hairlines, never thicker.
 
 ## Components
 
 ### Buttons
-Confident, uppercase, compact.
-- **Shape:** gently rounded (14px). In terminals, use 8px and drop to the Body UI size.
-- **Primary:** solid Agon Cyan, or the cyan gradient (#00b2fc → #7fd3ff) on marketing pages. Text is Ink on Cyan, 700 weight, uppercase, +0.04em tracking, 13×25px padding. The shadow is `0 10px 26px rgba(63,207,155,.22)`, the one sanctioned cyan shadow, used only on the marketing primary CTA.
+Sentence case, one weight, pill-shaped (changed 2026-11-06 from tracked uppercase; the owner's reference sites all set buttons this way).
+- **Shape:** full pill, 48px tall (54px large). In terminals, use 8px corners and drop to the Body UI size.
+- **Primary:** solid Agon Cyan (#00b2fc; hover #2cc1ff), text #03101e at 600. Inset white top highlight plus `0 10px 28px -8px rgba(0,178,252,.55)`, the one sanctioned cyan shadow, used only on primary CTAs. The arrow icon nudges 3px on hover.
 - **Outline:** 1px rgba(146,177,164,.28) edge, near-transparent fill, light sage text.
 - **Focus:** two-layer ring with a 2px dark halo (#04070c) inside and a 2px Bright Cyan ring outside. It's visible on any ground, including cyan fills.
 - **Execute (terminal row action):** a cyan-outline button that fills to solid cyan on hover. It is the only cyan fill in a table row.
@@ -239,7 +239,7 @@ Confident, uppercase, compact.
 - **Style:** pill, 12px label text, Cyan Wash Ink on a cyan wash (8%) with a cyan edge (22%). Gold variant for "verified" and Orange variant for "paper-only" or "unverified".
 
 ### Cards / Containers
-- **Marketing panel:** 22px radius, vertical gradient from Panel Ink to Night Raised, faint cyan corner light, 1px hairline, panel shadow, 20–24px fluid padding.
+- **Marketing panel:** 16–18px radius, vertical gradient from Panel Ink to Night Raised, faint cyan corner light, 1px hairline, panel shadow, 20–24px fluid padding.
 - **Terminal panel:** 8px radius, flat Night Raised fill, strong-edge hairline, no radial glow, 12px padding, and a sticky header band in Night Tertiary carrying an uppercase Label title.
 
 ### Inputs / Fields
@@ -253,7 +253,10 @@ Confident, uppercase, compact.
 ### Signature: Data Matrix (terminals)
 Coin × exchange and exchange × exchange grids. Cells use tabular mono numerals on a diverging heat scale (red ← neutral → green) that stays identical across panels. Headers are sticky in both axes. Hovering crosshairs the row and column, and a click selects the cell and filters every linked panel. Provenance (source exchange, timestamp, delayed or live) sits in the panel header, never hidden.
 
-### Arbitrage Preview Panel (landing hero)
+### Hero Object (landing)
+One WebGL2 fragment shader in `static/eq-hero3d.js`, no library: a chrome hexagonal Agon coin with the logo's G raised on its faces, standing inside a glass Möbius ribbon with a cyan grid and packets of light running along it, and two small coins (USDT, ETH) riding the ribbon. It is lit by a procedural studio (cyan key, Agon blue rim, white top strip) on a transparent canvas, follows the pointer slightly, renders only while visible, steps its resolution down on slow GPUs, renders one still frame under reduced motion, and falls back to a CSS hexagon without WebGL2. Three fact floats sit over it (venue/feed count, trade-only keys, net of fees), and a "Works with" strip of venue wordmarks closes the hero.
+
+### Arbitrage Preview Panel (landing product shot)
 The real terminal, delayed: a funding matrix (6 assets × 5 venues, diverging heat, tabular mono) over a "best net, after fees" table (best qualified row per kind, gross − fees = net with units, size at top, locked Execute). A provenance stamp above it shows the delay, screen time and venue count, and turns caution orange when the data is over 30 minutes old. It has four states: loading (final-size skeleton), ready, nothing clearing fees (said plainly), and unavailable (no numbers). It uses the terminal's own `.tm` styles, so a cell means the same thing as in the app.
 
 ### Research Ledger
@@ -263,7 +266,7 @@ A ruled table, never stat tiles: Tested · Result · Sample · Fails when. Resul
 A ruled two-column list with a title and one sentence per item. It replaced same-size icon cards.
 
 ### Venue Board (exchanges section)
-A grid of exchange tiles under the 3D orbit, replacing the old table. Each tile has a monogram, the name and a feed status; perpetual and spot listings as bars scaled to the largest venue; and chips for taker fees (spot / perp) and the funding interval. It sorts by Most listed or Lowest fees, shows twelve tiles, and opens the rest on demand.
+A grid of exchange tiles, replacing the old table. Each tile has a monogram, the name and a feed status; perpetual and spot listings as bars scaled to the largest venue; and chips for taker fees (spot / perp) and the funding interval. It sorts by Most listed or Lowest fees, shows twelve tiles, and opens the rest on demand.
 
 ### Aurora Layer
 One decorative `.eq-atmos` element per landing section: soft cyan and Agon blue light fields drift slowly (38s, alternating) over the section gradient, under a 56px grid that fades out radially. A modifier per section sets where the light comes from. It is still under reduced motion.
@@ -283,7 +286,7 @@ A fixed bottom bar: one line of text, the policy link, and two equal-weight butt
 
 ### Don't:
 - **Don't** use green as a brand or action color; it means a gain. Use `--accent-brand` / `--eq-accent` for brand and `--gain` / `--eq-gain` for gains, never raw hex.
-- **Don't** put glows, radial lights, or 22px corners on terminal surfaces.
+- **Don't** put glows, radial lights, or marketing-size corners on terminal surfaces.
 - **Don't** use the old `--glass-border` (1.20:1) for any edge you expect people to see.
 - **Don't** strip focus outlines; the old landing CSS did, and eq-system.css exists partly to undo it.
 - **Don't** put section numbers or eyebrow labels above headings; the heading carries itself.

@@ -575,10 +575,17 @@ def check_mode_invariants(mode, expect_mode, inventory, tree, table_cfg, verifie
                     "INVARIANT", f"/{rel}", "", "",
                     f"contains {needle!r}, which must not appear in a {mode} build"))
                 break
+    # The marker matters only where bootstrap.js runs: it is what bootstrap.js reads to pick
+    # its launch path. Standalone pages that never load the app (e.g. the self-contained
+    # /static/downloads/*.html tools, one inline <script>) cannot double-launch, so they are
+    # exempt; every page that loads bootstrap.js is still checked.
+    def _loads_app(rel):
+        p = tree / rel
+        return p.exists() and "/static/bootstrap" in p.read_text(encoding="utf-8", errors="replace")
+    app_html_files = [rel for rel in html_files if _loads_app(rel)]
     for needle in inv.get("require_html_contains", []):
-        missing = [rel for rel in html_files
-                   if (tree / rel).exists()
-                   and needle not in (tree / rel).read_text(encoding="utf-8", errors="replace")]
+        missing = [rel for rel in app_html_files
+                   if needle not in (tree / rel).read_text(encoding="utf-8", errors="replace")]
         if missing:
             findings.append(Finding(
                 "INVARIANT", needle, "", "",

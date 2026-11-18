@@ -1,17 +1,46 @@
-<p><strong>Monte Carlo analysis asks how sensitive a strategy’s outcome is to plausible variation: reordered trades, resampled returns, execution noise, or alternative paths.</strong></p><p>It is useful for understanding uncertainty around a backtest, but it cannot rescue a flawed premise. In our GPU search, Monte Carlo initially agreed that several apparent winners looked credible. The locked holdout later rejected every one. The simulation had measured stability conditional on the selected historical strategy; it had not corrected the selection process that found it.</p><h2>Use Monte Carlo for the right job</h2><p>Use it to estimate drawdown ranges, sequence risk, and dependence on a small number of trades. Do not use it as a substitute for unseen data, realistic costs, or multiple-testing corrections. If the input strategy is overfit, a sophisticated resampling exercise can simply produce precise confidence around the wrong answer.</p><p>The hierarchy matters: first protect the evaluation set, then account for costs and search breadth, then use Monte Carlo to understand the remaining uncertainty.</p><p><em>Research, not investment advice.</em></p><!-- expanded-2026-08 -->
-<hr><h2>Putting Monte Carlo Backtesting into practice</h2>
-<p>The useful question is not whether this idea sounds plausible in isolation, but whether it can survive a complete decision process. That process includes the information available at the time, the action taken, the cost of taking it, the risks carried between decisions, and the conditions that invalidate the premise. Keeping those pieces together turns a market opinion into something that can be examined, improved, or rejected.</p>
-<h2>What a serious implementation should include</h2>
-<p>A credible test starts with a written hypothesis and a precise decision rule. Define the universe, observation frequency, entry and exit timing, position-sizing rule, rebalance schedule, and failure condition before looking at the final performance curve. This prevents a familiar pattern from being quietly rewritten after the result is known.</p><p>The evaluation should separate discovery from confirmation. Use an in-sample period to develop the idea, a validation period to compare a small number of variants, and a genuinely untouched holdout for the final question. Keep a dated research log so that every tested variant, discarded idea, and change in assumptions remains visible. A holdout that influences selection is no longer a holdout.</p>
-<h2>How to evaluate the result</h2>
-<p>Report more than a headline return: include annualized return, volatility, maximum drawdown, time to recovery, turnover, exposure, losing streaks, and performance by market regime. Show how the result changes after fees, spread, slippage, funding, and conservative fill assumptions. If a small number of trades or one extreme event explains most of the result, say so plainly.</p><p>Useful robustness checks include nearby parameters, alternative data vendors, delayed execution, different asset subsets, and a second out-of-sample window. These checks do not prove that an edge will persist; they reveal which assumptions the conclusion depends on. The goal is not to find a perfect historical curve, but to understand the range of plausible outcomes.</p>
-<h2>A practical review checklist</h2>
-<ul><li>Write the hypothesis, eligible markets, timing, sizing rule, and exit conditions before reviewing the final result.</li><li>Compare with a simple, relevant benchmark and separate development, validation, and locked evaluation data.</li><li>Include fees, spread, slippage, funding, liquidity limits, and operational failures in the base case.</li><li>Review return, drawdown, recovery time, turnover, concentration, exposure, and performance across market regimes.</li><li>Define what would make you reduce risk, pause the process, or conclude that the original hypothesis no longer holds.</li></ul>
-<p><strong>Bottom line:</strong> Monte Carlo Backtesting is best treated as one input to a disciplined research and risk process. More detail can improve a decision, but it cannot turn uncertain evidence into a guarantee. Preserve the assumptions, test the uncomfortable scenarios, and let the size of the position reflect how much uncertainty remains.</p>
-<p><em>Research, not investment advice.</em></p><!-- expanded-2026-08-more -->
-<h2>A deeper decision framework</h2>
-<p>A useful way to deepen the analysis is to separate three questions: did the pattern exist in the historical sample, could it have been identified without hindsight, and is there a reasonable mechanism for it to persist? These are different questions. A statistically unusual result answers only part of the first one. The second requires a faithful information timeline, while the third requires an explanation grounded in behavior, incentives, liquidity, or risk transfer.</p><p>For example, if a signal appears strongest at one exact lookback, test a neighborhood around it rather than reporting only the winning value. If nearby values perform similarly, the result is less dependent on precision. If performance vanishes immediately outside the chosen value, treat the parameter as a warning sign. The same principle applies to asset selection, entry delay, rebalance frequency, and the exact start and end dates of the sample.</p><p>After publication or deployment, preserve a forecast record. Store what the strategy expected, what actually happened, and which assumptions were active at the time. This allows a later review to distinguish normal variance from a broken mechanism. A losing period is not automatically evidence of failure, but unexplained drift, rising costs, changing exposure, or a broken data relationship deserves investigation before more tuning.</p>
-<h2>Questions to revisit over time</h2>
-<p>Monte Carlo Backtesting should not be treated as a one-time conclusion. Revisit the original hypothesis when the market universe, venue, data source, fee schedule, leverage, or operating process changes. Ask whether the mechanism is still present, whether the risk has moved to a different part of the system, and whether a simpler alternative now achieves the same objective. Historical evidence remains useful context, but it does not exempt a live process from continuous review.</p>
-<ol><li>What assumption contributes most to the expected result?</li><li>What observation would make that assumption less credible?</li><li>Which cost, delay, or failure mode is least well measured?</li><li>What is the smallest safe experiment that could answer the next question?</li></ol>
-<p><strong>Practical takeaway:</strong> The value of a longer analysis is not more confident language; it is a clearer map of decisions, trade-offs, and uncertainty. Use the additional detail to decide what to measure next, what to limit, and what evidence would justify changing course.</p>
+<p><strong>Monte Carlo backtesting reruns a strategy's results thousands of times with plausible variation (reordered trades, resampled returns, execution noise) to show the range of outcomes it could have produced. It is good at estimating drawdowns and sequence risk. It cannot tell you whether the strategy itself was found by luck.</strong></p>
+
+<h2>Key takeaways</h2>
+<ul>
+<li>Monte Carlo reruns a backtest's results with plausible variation to show the range of outcomes, especially drawdowns.</li>
+<li>Read the pessimistic tail, not the median, when sizing positions.</li>
+<li>It cannot tell you whether the strategy was found by luck; only unseen data can.</li>
+</ul>
+
+<h2>What does a Monte Carlo simulation do to a backtest?</h2>
+<p>A single backtest is one path through history. Monte Carlo creates many alternative paths from the same strategy, so you see a distribution instead of a single number: the typical drawdown, a bad but plausible drawdown, and how often the strategy would have ended below where it started.</p>
+<table>
+<caption>Common Monte Carlo methods for backtests</caption>
+<thead><tr><th>Method</th><th>What it varies</th><th>What it estimates</th><th>Limitation</th></tr></thead>
+<tbody>
+<tr><td>Trade reshuffling</td><td>The order of the same trades</td><td>Drawdown and sequence risk</td><td>Assumes trades are independent</td></tr>
+<tr><td>Bootstrap resampling</td><td>Which trades or returns are drawn, with replacement</td><td>Range of total return and drawdown</td><td>Can only reuse what the backtest produced</td></tr>
+<tr><td>Execution noise</td><td>Fills, slippage and fees per trade</td><td>Sensitivity to worse execution</td><td>Depends on realistic noise assumptions</td></tr>
+<tr><td>Parameter perturbation</td><td>Small changes to the strategy's settings</td><td>Fragility of the configuration</td><td>Does not test unseen market data</td></tr>
+</tbody>
+</table>
+
+<h2>How to use Monte Carlo in a backtest, step by step</h2>
+<ol>
+<li><strong>Start from a backtest with realistic costs.</strong> Noise around an unrealistic result is still unrealistic.</li>
+<li><strong>Choose the method for the question.</strong> Reshuffle trades for drawdown risk; add execution noise for cost sensitivity; perturb parameters for fragility.</li>
+<li><strong>Run enough simulations</strong> for the distribution to stop changing noticeably when you add more.</li>
+<li><strong>Read the tails, not the median.</strong> Size positions for a bad but plausible drawdown, not the one the single backtest happened to show.</li>
+<li><strong>Record the result next to the out-of-sample test,</strong> never instead of it.</li>
+</ol>
+
+<h2>What can't Monte Carlo validate?</h2>
+<p>It cannot rescue a flawed premise. In our GPU search, Monte Carlo initially agreed that several apparent winners looked credible. The locked holdout later rejected every one. The simulation had measured stability conditional on the selected historical strategy; it had not corrected the selection process that found it. If the input strategy is overfit, a sophisticated resampling exercise can simply produce precise confidence around the wrong answer. Past, hypothetical research results.</p>
+
+<h2>In what order should the tests come?</h2>
+<p>The hierarchy matters: first protect the evaluation set, then account for costs and search breadth, then use Monte Carlo to understand the remaining uncertainty. In Agon, every strategy goes through backtest, Monte Carlo, walk-forward and paper trading, and must pass walk-forward validation before real-money mode is unlocked.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>How many Monte Carlo runs are enough?</h3>
+<p>Enough that adding more no longer changes the percentiles you care about. Check by comparing the results of two different run counts.</p>
+<h3>Is Monte Carlo a substitute for out-of-sample testing?</h3>
+<p>No. It reuses the backtest's own trades or returns. Only data the strategy was not chosen on can show whether its edge was real.</p>
+<h3>What is the most useful number Monte Carlo gives?</h3>
+<p>Usually a pessimistic drawdown percentile. It is a better basis for position sizing than the single drawdown that one historical path happened to show.</p>
+
+<p><em>Research, not investment advice.</em></p>
