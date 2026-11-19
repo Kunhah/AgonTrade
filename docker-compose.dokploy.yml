@@ -140,7 +140,7 @@ services:
     #
     # The services do not have to share a tag: the script stamps one per
     # invocation, so publishing only the frontend leaves the others on theirs.
-    image: docker.io/kunhah/agontrade-frontend:20261118-113940-6c495257
+    image: docker.io/kunhah/agontrade-frontend:20261118-212159-4faf7123
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       <<: *frontend-environment
@@ -179,7 +179,7 @@ services:
     init: true
     # Literal tag for the same reasons as the frontend image above;
     # scripts/publish_images.sh rewrites it on every publish.
-    image: docker.io/kunhah/agontrade-frontend:20261118-113940-6c495257
+    image: docker.io/kunhah/agontrade-frontend:20261118-212159-4faf7123
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       <<: *frontend-environment
@@ -238,7 +238,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
+    image: docker.io/kunhah/agontrade-backend:20261118-212159-4faf7123
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
@@ -401,7 +401,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
+    image: docker.io/kunhah/agontrade-backend:20261118-212159-4faf7123
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Forward OI/liquidation capture is research ingestion, not a production
     # dependency. It keeps an all-market WebSocket open, so make it explicit.
@@ -450,7 +450,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
+    image: docker.io/kunhah/agontrade-backend:20261118-212159-4faf7123
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Full tick capture is intentionally opt-in. It receives every Binance
     # aggTrade for every configured market, which is material public ingress
@@ -494,7 +494,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
+    image: docker.io/kunhah/agontrade-backend:20261118-212159-4faf7123
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Keep the second-venue full-tick stream behind the same explicit research
     # profile as Binance. Its sample interval reduces disk writes, not the
@@ -531,7 +531,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261118-113940-6c495257
+    image: docker.io/kunhah/agontrade-backend:20261118-212159-4faf7123
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Options snapshots are compact but still continuous external polling.
     # Collect them only during a defined research window.
@@ -643,7 +643,7 @@ services:
     # image from the registry, not compile Rust on the deploy host — and a
     # `build:` present alongside a stale local `:local` tag is precisely how a
     # deploy ends up running old code.
-    image: docker.io/kunhah/agontrade-arbitrage:20261118-113940-6c495257
+    image: docker.io/kunhah/agontrade-arbitrage:20261118-212159-4faf7123
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     profiles: ["arbitrage"]
     environment:
@@ -848,7 +848,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-arbitrage:20261118-113940-6c495257
+    image: docker.io/kunhah/agontrade-arbitrage:20261118-212159-4faf7123
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     profiles: ["recorder"]
     environment:
