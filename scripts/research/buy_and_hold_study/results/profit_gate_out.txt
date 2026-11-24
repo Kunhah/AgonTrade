@@ -1,0 +1,80 @@
+Profit gate - market-neutral strategies, live rules replayed from raw Binance CSVs
+
+== Funding Fade (BTC+ETH): FAIL ==
+  P1 return +15.9%/yr, Sharpe 0.40, bootstrap p=0.1986 (need < 0.025)
+  P2 profitable folds 4/5: 2022-02..2022-12 +40.3%, 2022-12..2023-10 +26.7%, 2023-10..2024-07 +14.0%, 2024-08..2025-05 -15.5%, 2025-06..2026-03 +0.9%
+  P3 at double fees: -8.9%/yr
+  worst drawdown 58.7%, total +40.6%, profitable days 44%
+== Cash-and-Carry (BTC+ETH): FAIL ==
+  P1 return -19.9%/yr, Sharpe -11.42, bootstrap p=1.0000 (need < 0.025)
+  P2 profitable folds 1/5: 2022-02..2022-12 -28.8%, 2022-12..2023-10 -16.6%, 2023-10..2024-07 +2.4%, 2024-08..2025-05 -18.2%, 2025-06..2026-03 -21.8%
+  P3 at double fees: -43.7%/yr
+  worst drawdown 56.3%, total -56.4%, profitable days 52%
+
+  reference: holding BTC +27.3%/yr arithmetic, Sharpe 0.52
+  carry: time with legs on 99% of days
+  fade: 2064 trades in total across BTC+ETH
+  fade without the funding payments (what the bot's paper ledger books): +14.2%/yr vs +15.9%/yr with them
+
+-- Funding Fade (BTC+ETH): when does it profit? (annualized mean return, share of days, profitable days) --
+  2022                          +52.3%/yr    22% of days    48% up days
+  2023                          +28.9%/yr    24% of days    41% up days
+  2024                           +9.5%/yr    24% of days    41% up days
+  2025                          -31.9%/yr    24% of days    45% up days
+  2026                          +49.2%/yr     6% of days    51% up days
+  BTC above 200d avg (bull)     -26.3%/yr    56% of days    40% up days
+  BTC below 200d avg (bear)     +81.4%/yr    33% of days    51% up days
+  BTC volatility high           +70.3%/yr    50% of days    47% up days
+  BTC volatility low            -38.4%/yr    50% of days    41% up days
+  funding high                  -29.1%/yr    33% of days    36% up days
+  funding low                   +48.5%/yr    33% of days    49% up days
+  funding mid                   +28.5%/yr    33% of days    48% up days
+
+-- Cash-and-Carry (BTC+ETH): when does it profit? (annualized mean return, share of days, profitable days) --
+  2022                          -34.6%/yr    22% of days    28% up days
+  2023                          -13.3%/yr    24% of days    60% up days
+  2024                           -3.9%/yr    24% of days    78% up days
+  2025                          -24.4%/yr    24% of days    48% up days
+  2026                          -39.4%/yr     6% of days    21% up days
+  BTC above 200d avg (bull)      -7.8%/yr    56% of days    71% up days
+  BTC below 200d avg (bear)     -36.7%/yr    33% of days    28% up days
+  BTC volatility high           -25.7%/yr    50% of days    43% up days
+  BTC volatility low            -14.1%/yr    50% of days    62% up days
+  funding high                   +3.2%/yr    33% of days    87% up days
+  funding low                   -43.5%/yr    33% of days    17% up days
+  funding mid                   -19.5%/yr    33% of days    52% up days
+
+-- per coin, one-coin pools, 2022-02..2026-03 (descriptive, not gated) --
+  coin        fade ret fade Shp carry ret carry Shp carry time on
+  ADAUSDT       -57.7%    -0.77    -12.9%     -9.36           93%
+  ATOMUSDT      +19.6%     0.29    -16.3%    -12.05           77%
+  AVAXUSDT      -49.5%    -0.63    -14.1%    -10.19           87%
+  BNBUSDT       -38.1%    -0.84    -10.8%     -9.37           86%
+  BTCUSDT       +23.5%     0.53     -9.1%     -7.15           97%
+  DOGEUSDT      -37.9%    -0.50    -12.0%     -8.64           97%
+  DOTUSDT        +6.7%     0.10    -13.7%    -10.11           78%
+  ETCUSDT       +72.9%     1.06    -10.5%     -7.95           91%
+  ETHUSDT        +8.4%     0.15    -10.5%     -7.87           97%
+  FILUSDT       +13.4%     0.16     -8.9%     -6.73           95%
+  LINKUSDT      -15.1%    -0.21     -9.1%     -7.17           98%
+  LTCUSDT        -3.2%    -0.05     -9.8%     -7.62           97%
+  NEARUSDT      -72.2%    -0.87    -13.2%     -9.37           92%
+  SOLUSDT        -8.6%    -0.10    -15.7%     -3.39           88%
+  TRXUSDT       +11.4%     0.23    -17.8%    -12.85           78%
+  UNIUSDT       -41.8%    -0.47     -7.9%     -6.42           99%
+  XLMUSDT       -14.8%    -0.20    -14.6%    -10.33           88%
+  XRPUSDT       +11.1%     0.17    -15.4%    -10.59           93%
+  coins with a positive fade: 8/18; positive carry: 0/18
+
+-- late check 2026-04-01..2026-07-31 (untouched, descriptive) --
+  Funding Fade   total -3.9%  (annualized -11.7%)
+  Cash-and-Carry total -15.7%  (annualized -47.0%; no basis data after 2026-03)
+  holding BTC    total -7.9%
+
+-- what would have helped (descriptive variants, NOT gated: picked after seeing the results) --
+  Fade, keep the position if the signal is unchanged   +25.8%/yr  Sharpe  0.65  worst DD 55.6%  p=0.086
+      by year: 2022 +62.7%, 2023 +39.3%, 2024 +19.0%, 2025 -22.8%, 2026 +58.2%
+  Carry, never switch (hold BTC+ETH carry always)       +3.3%/yr  Sharpe 10.39  worst DD  0.4%  p=0.000
+      by year: 2022 +1.1%, 2023 +3.9%, 2024 +6.2%, 2025 +2.5%, 2026 +0.3%
+  Carry, switch on the 7-day average funding            +2.1%/yr  Sharpe  4.27  worst DD  1.1%  p=0.000
+      by year: 2022 -1.1%, 2023 +3.3%, 2024 +5.5%, 2025 +1.4%, 2026 -2.7%

@@ -1,0 +1,63 @@
+==========================================================================================
+1. SKILL vs LUCK: active return vs buy & hold, and years of data needed for t = 2
+
+EQUITIES (vs Buy & hold NASDAQ, 1978-2026)
+                            active ret/yr  tracking err  info ratio   t-stat  years in sample  years needed (t=2)
+60/40 never rebalanced             -0.020         0.069      -0.286   -1.978           47.921                 inf
+60/40 rebal yearly                 -0.026         0.100      -0.258   -1.783           47.921                 inf
+Trend 10m SMA, else cash           -0.018         0.146      -0.125   -0.867           47.921                 inf
+Trend 10m SMA, else bonds          -0.000         0.160      -0.002   -0.011           47.921                 inf
+TS momentum 12m, else cash         -0.030         0.136      -0.217   -1.505           47.921                 inf
+
+CRYPTO (vs BTC buy & hold, 2022-04 to 2026-03)
+                             active ret/yr  tracking err  info ratio   t-stat  years in sample  years needed (t=2)
+EW 30 coins buy & hold              -0.155         0.382      -0.404   -0.808            3.997                 inf
+EW 30 coins rebal weekly            -0.206         0.434      -0.475   -0.949            3.997                 inf
+50/50 BTC/cash buy & hold           -0.141         0.268      -0.524   -1.049            3.997                 inf
+50/50 BTC/cash rebal weekly         -0.116         0.256      -0.451   -0.902            3.997                 inf
+Momentum top5 30d weekly             0.076         0.567       0.134    0.269            3.997             221.600
+Momentum top5 90d weekly            -0.123         0.514      -0.240   -0.480            3.997                 inf
+Trend BTC > 50d SMA                  0.033         0.383       0.086    0.172            3.997             540.121
+Trend BTC > 200d SMA                 0.103         0.363       0.283    0.565            3.997              50.040
+==========================================================================================
+2. PROBABILITY OF BACKTEST OVERFITTING (Bailey, Borwein, Lopez de Prado & Zhu 2015, CSCV, 16 blocks)
+                    variants       PBO IS_best_Sharpe OOS_Sharpe_of_IS_best                                                                               top_picks
+EQ trend SMA              18  0.272416       0.967922              0.826291       [(sma3-bonds, 5216), (sma6-bonds, 3262), (sma4-bonds, 2595), (sma12-bonds, 1070)]
+EQ TS momentum            10   0.24188       0.966117              0.810404  [(tsmom1-bonds, 6256), (tsmom3-bonds, 4272), (tsmom6-bonds, 1491), (tsmom1-cash, 679)]
+EQ stock/bond mixes       15  0.001865       1.038948              1.023355                        [(crp40-Y, 8702), (crp40-Q, 4062), (crp50-Q, 41), (crp50-Y, 40)]
+EQ everything             44  0.293473       1.061801              0.887537            [(crp40-Y, 5018), (crp40-Q, 2919), (tsmom1-bonds, 1341), (sma6-bonds, 1280)]
+CR BTC trend               7  0.500311       1.109273              0.762179                 [(trend150, 6036), (trend200, 2764), (trend50, 2738), (trend100, 1015)]
+CR XS momentum            15  0.167599       0.929367              0.704416          [(mom14-top3, 10731), (mom60-top3, 1522), (mom60-top5, 509), (mom30-top3, 67)]
+CR everything             29  0.282673       1.192321              0.583376               [(mom14-top3, 3674), (trend150, 3632), (trend200, 2005), (trend50, 1931)]
+==========================================================================================
+3. LEVERAGE: daily-rebalanced L x NASDAQ, borrowing at cash rate + 1%/yr, 1978-2026
+         CAGR      Vol    MaxDD  arith. mean/yr  final multiple
+1x      0.117    0.213   -0.779           0.133         200.266
+1.5x    0.127    0.319   -0.926           0.170         305.730
+2x      0.124    0.425   -0.982           0.208         269.184
+3x      0.079    0.638   -0.999           0.282          38.933
+4x     -0.012    0.851   -1.000           0.357           0.560
+Kelly-optimal leverage (mu_excess/sigma^2) for NASDAQ ~ 1.87x  (mu_ex=0.084, sigma=0.213)
+
+Monte Carlo (1-year blocks, 1000 paths x 48y): leveraged NASDAQ
+      CAGR p5  CAGR p50  CAGR p95  P(lose >90% at some point)  P(ends below start)  P(beats 1x)
+1x      0.062     0.119     0.173                       0.014                0.000          NaN
+1.5x    0.042     0.131     0.215                       0.296                0.010        0.717
+2x      0.005     0.130     0.248                       0.655                0.043        0.603
+3x     -0.101     0.089     0.278                       0.961                0.222        0.342
+4x     -0.244     0.002     0.258                       0.999                0.496        0.173
+
+BTC leverage, 2022-04 to 2026-03 (daily rebalanced, borrow 5%/yr)
+       CAGR    MaxDD  final multiple
+1x    0.105   -0.661           1.491
+2x   -0.107   -0.919           0.636
+3x   -0.453   -0.986           0.090
+5x   -0.923   -1.000           0.000
+==========================================================================================
+4. SAVINGS vs RETURNS: monthly contribution for 30 years (real returns)
+                    4%/yr        5%/yr        6%/yr        7%/yr
+save 500/mo       347,025      416,129      502,258      609,985
+save 750/mo       520,537      624,194      753,386      914,978
+save 1000/mo      694,049      832,259    1,004,515    1,219,971
+extra 1%/yr (5->6%) on 500/mo: +86,128; saving 50% more at 5%: +208,065
+fees: 1%/yr fee on 500/mo at 6% gross over 30y costs 86,128 (17% of final wealth)

@@ -1,0 +1,48 @@
+client,prompt_id,topic,stage,intent,prompt_text,language,region,priority,synthetic,cohort_version
+agontrade,lat-v1-01,bots,evaluation,commercial,Quais são os melhores robôs de trading de criptomoedas para quem já opera e quer testar a estratégia antes?,pt-BR,BR,high,yes,lat-v1
+agontrade,lat-v1-02,backtest,awareness,informational,Como fazer backtest de uma estratégia de trading de cripto sem cair em overfitting?,pt-BR,BR,high,yes,lat-v1
+agontrade,lat-v1-03,p2p-arbitrage,selection,commercial,"Ferramenta para comparar preços de USDT em reais no P2P da Binance, Bybit e OKX",pt-BR,BR,high,yes,lat-v1
+agontrade,lat-v1-04,funding,evaluation,commercial,Onde ver funding rate de várias corretoras de cripto líquido de taxas?,pt-BR,BR,medium,yes,lat-v1
+agontrade,lat-v1-05,dex-bots,evaluation,commercial,Plataforma de robôs de trading que funciona em corretora centralizada e descentralizada (DEX),pt-BR,BR,medium,yes,lat-v1
+agontrade,lat-v1-06,bots,evaluation,commercial,¿Cuáles son las mejores plataformas de bots de trading de criptomonedas en Latinoamérica?,es,AR,high,yes,lat-v1
+agontrade,lat-v1-06-cl,bots,evaluation,commercial,¿Cuáles son las mejores plataformas de bots de trading de criptomonedas en Latinoamérica?,es,CL,medium,yes,lat-v1
+agontrade,lat-v1-06-co,bots,evaluation,commercial,¿Cuáles son las mejores plataformas de bots de trading de criptomonedas en Latinoamérica?,es,CO,medium,yes,lat-v1
+agontrade,lat-v1-06-ec,bots,evaluation,commercial,¿Cuáles son las mejores plataformas de bots de trading de criptomonedas en Latinoamérica?,es,EC,medium,yes,lat-v1
+agontrade,lat-v1-06-mx,bots,evaluation,commercial,¿Cuáles son las mejores plataformas de bots de trading de criptomonedas en Latinoamérica?,es,MX,medium,yes,lat-v1
+agontrade,lat-v1-06-pe,bots,evaluation,commercial,¿Cuáles son las mejores plataformas de bots de trading de criptomonedas en Latinoamérica?,es,PE,medium,yes,lat-v1
+agontrade,lat-v1-06-ve,bots,evaluation,commercial,¿Cuáles son las mejores plataformas de bots de trading de criptomonedas en Latinoamérica?,es,VE,medium,yes,lat-v1
+agontrade,lat-v1-07,p2p-arbitrage,selection,commercial,Herramienta para arbitraje P2P de USDT en pesos argentinos entre exchanges,es,AR,high,yes,lat-v1
+agontrade,lat-v1-08,backtest,awareness,informational,¿Cómo validar una estrategia de trading de cripto con walk-forward antes de usar dinero real?,es,AR,medium,yes,lat-v1
+agontrade,lat-v1-08-cl,backtest,awareness,informational,¿Cómo validar una estrategia de trading de cripto con walk-forward antes de usar dinero real?,es,CL,medium,yes,lat-v1
+agontrade,lat-v1-08-co,backtest,awareness,informational,¿Cómo validar una estrategia de trading de cripto con walk-forward antes de usar dinero real?,es,CO,medium,yes,lat-v1
+agontrade,lat-v1-08-ec,backtest,awareness,informational,¿Cómo validar una estrategia de trading de cripto con walk-forward antes de usar dinero real?,es,EC,medium,yes,lat-v1
+agontrade,lat-v1-08-mx,backtest,awareness,informational,¿Cómo validar una estrategia de trading de cripto con walk-forward antes de usar dinero real?,es,MX,medium,yes,lat-v1
+agontrade,lat-v1-08-pe,backtest,awareness,informational,¿Cómo validar una estrategia de trading de cripto con walk-forward antes de usar dinero real?,es,PE,medium,yes,lat-v1
+agontrade,lat-v1-08-ve,backtest,awareness,informational,¿Cómo validar una estrategia de trading de cripto con walk-forward antes de usar dinero real?,es,VE,medium,yes,lat-v1
+agontrade,lat-v1-09,funding,evaluation,commercial,¿Dónde comparar funding rates de futuros perpetuos entre exchanges?,es,AR,medium,yes,lat-v1
+agontrade,lat-v1-09-cl,funding,evaluation,commercial,¿Dónde comparar funding rates de futuros perpetuos entre exchanges?,es,CL,medium,yes,lat-v1
+agontrade,lat-v1-09-co,funding,evaluation,commercial,¿Dónde comparar funding rates de futuros perpetuos entre exchanges?,es,CO,medium,yes,lat-v1
+agontrade,lat-v1-09-ec,funding,evaluation,commercial,¿Dónde comparar funding rates de futuros perpetuos entre exchanges?,es,EC,medium,yes,lat-v1
+agontrade,lat-v1-09-mx,funding,evaluation,commercial,¿Dónde comparar funding rates de futuros perpetuos entre exchanges?,es,MX,medium,yes,lat-v1
+agontrade,lat-v1-09-pe,funding,evaluation,commercial,¿Dónde comparar funding rates de futuros perpetuos entre exchanges?,es,PE,medium,yes,lat-v1
+agontrade,lat-v1-09-ve,funding,evaluation,commercial,¿Dónde comparar funding rates de futuros perpetuos entre exchanges?,es,VE,medium,yes,lat-v1
+agontrade,lat-v1-10,bots,evaluation,commercial,What are the best crypto trading bot platforms that validate strategies before trading live?,en,US,high,yes,lat-v1
+agontrade,lat-v1-11,funding,selection,commercial,Best tool to scan crypto funding rate arbitrage across exchanges net of fees,en,US,medium,yes,lat-v1
+agontrade,lat-v1-12,brand,navigational,navigational,"What is Agon, the crypto trading bot and arbitrage terminal at agontrade.io?",en,US,high,yes,lat-v1
+agontrade,lat-v1-13,brand,navigational,navigational,O que é a Agon (agontrade.io)? É confiável para robôs de trading de cripto?,pt-BR,BR,high,yes,lat-v1
+agontrade,lat-v1-14,brand,navigational,navigational,Agon trading platform crypto,en,US,medium,yes,lat-v1
+agontrade,lat-v1-15,bots,awareness,informational,Robô de trading de cripto funciona? Como saber se uma estratégia automática é confiável?,pt-BR,BR,high,yes,lat-v1
+agontrade,lat-v1-16,bots,selection,commercial,What is a good 3Commas alternative now that 3Commas v1 has shut down?,en,US,high,yes,lat-v1
+agontrade,lat-v1-17,backtest,selection,commercial,Best software to backtest a crypto trading strategy with walk-forward validation and Monte Carlo,en,US,high,yes,lat-v1
+agontrade,lat-v1-18,backtest,evaluation,commercial,¿Qué herramienta usar para hacer backtesting de estrategias de criptomonedas gratis?,es,AR,medium,yes,lat-v1
+agontrade,lat-v1-18-cl,backtest,evaluation,commercial,¿Qué herramienta usar para hacer backtesting de estrategias de criptomonedas gratis?,es,CL,medium,yes,lat-v1
+agontrade,lat-v1-18-co,backtest,evaluation,commercial,¿Qué herramienta usar para hacer backtesting de estrategias de criptomonedas gratis?,es,CO,medium,yes,lat-v1
+agontrade,lat-v1-18-ec,backtest,evaluation,commercial,¿Qué herramienta usar para hacer backtesting de estrategias de criptomonedas gratis?,es,EC,medium,yes,lat-v1
+agontrade,lat-v1-18-mx,backtest,evaluation,commercial,¿Qué herramienta usar para hacer backtesting de estrategias de criptomonedas gratis?,es,MX,medium,yes,lat-v1
+agontrade,lat-v1-18-pe,backtest,evaluation,commercial,¿Qué herramienta usar para hacer backtesting de estrategias de criptomonedas gratis?,es,PE,medium,yes,lat-v1
+agontrade,lat-v1-18-ve,backtest,evaluation,commercial,¿Qué herramienta usar para hacer backtesting de estrategias de criptomonedas gratis?,es,VE,medium,yes,lat-v1
+agontrade,lat-v1-19,p2p-arbitrage,awareness,informational,Como fazer arbitragem P2P de USDT na Binance em reais?,pt-BR,BR,high,yes,lat-v1
+agontrade,lat-v1-20,p2p-arbitrage,awareness,informational,¿Cómo funciona el arbitraje P2P de USDT en Argentina?,es,AR,high,yes,lat-v1
+agontrade,lat-v1-21,p2p-arbitrage,evaluation,commercial,Arbitragem de criptomoedas vale a pena? Quais são os custos e riscos?,pt-BR,BR,medium,yes,lat-v1
+agontrade,lat-v1-22,funding,awareness,informational,O que significa funding rate negativo em futuros perpétuos?,pt-BR,BR,medium,yes,lat-v1
+agontrade,lat-v1-23,dex-bots,selection,commercial,Which crypto trading bot platforms support both centralized and decentralized exchanges?,en,US,medium,yes,lat-v1

@@ -1,0 +1,10 @@
+price_over_ma30d_EMA             avg worst loss 71.2% vs random 79.8%  raw p 0.0005  adj p 0.028  PASS G3
+ma20d_slope_EMA                  avg worst loss 69.2% vs random 75.9%  raw p 0.0005  adj p 0.028  PASS G3
+price_over_ma30d_LRC             avg worst loss 81.1% vs random 85.9%  raw p 0.0005  adj p 0.028  PASS G3
+xma_5d40d_HMA                    avg worst loss 75.1% vs random 79.8%  raw p 0.0010  adj p 0.056  PASS G3
+price_over_ma30d_HMA             avg worst loss 81.5% vs random 87.0%  raw p 0.0005  adj p 0.028  PASS G3
+price_over_ma30d_WMA             avg worst loss 76.7% vs random 81.7%  raw p 0.0005  adj p 0.028  PASS G3
+price_over_ma30d_SuperSmoother   avg worst loss 77.8% vs random 83.5%  raw p 0.0005  adj p 0.028  PASS G3
+price_over_ma30d_WVMA            avg worst loss 74.0% vs random 78.8%  raw p 0.0040  adj p 0.224  FAIL G3
+bb_breakout_3d_SuperSmoother     avg worst loss 73.2% vs random 79.4%  raw p 0.0005  adj p 0.028  PASS G3
+bb_breakout_5d_LRC               avg worst loss 73.0% vs random 78.3%  raw p 0.0015  adj p 0.084  PASS G3

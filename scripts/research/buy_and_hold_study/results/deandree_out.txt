@@ -1,0 +1,72 @@
+PART 5 - DEANDREE's 41 strategies on data after publication (35 coins, 0.10% per trade)
+
+1) The article's own view: average total return across coins (each coin bought/started on the range start)
+  Jan 2022 - Mar 2026 (all)  B&H avg  -56.7% | strategies: median   -7.8%, best  +79.4% (xma_5d40d_WVMA) | beat B&H avg 40/41 | on BTC beat B&H (+46%) 16/41
+  Jan 2023 - Mar 2026        B&H avg  +42.9% | strategies: median  +56.2%, best +184.5% (xma_5d40d_WVMA) | beat B&H avg 25/41 | on BTC beat B&H (+313%) 0/41
+  Jan 2024 - Mar 2026        B&H avg  -38.9% | strategies: median  -21.3%, best   +8.3% (bb_breakout_5d_LRC) | beat B&H avg 37/41 | on BTC beat B&H (+61%) 6/41
+  2022 (bear)                B&H avg  -68.6% | strategies: median  -32.4%, best  -10.6% (ma20d_slope_LRC) | beat B&H avg 41/41 | on BTC beat B&H (-65%) 41/41
+  2023                       B&H avg +225.8% | strategies: median +132.7%, best +170.0% (xma_5d40d_TEMA) | beat B&H avg 0/41 | on BTC beat B&H (+156%) 0/41
+  2024                       B&H avg  +60.7% | strategies: median  +67.8%, best +105.5% (xma_5d40d_ZLEMA) | beat B&H avg 23/41 | on BTC beat B&H (+121%) 0/41
+  2025                       B&H avg  -57.6% | strategies: median  -48.5%, best  -16.3% (xma_5d40d_WVMA) | beat B&H avg 35/41 | on BTC beat B&H (-6%) 6/41
+
+   by family, full range (average total return across coins; B&H -57%):
+     MA crossover          9 rules: median   -1.8%, range  -21.8% ..  +79.4%
+     Price vs MA           9 rules: median  -50.3%, range  -63.2% ..   +9.5%
+     MA slope              9 rules: median   -7.8%, range  -35.2% ..  +54.3%
+     BB breakout           6 rules: median   -5.9%, range  -19.8% ..   +0.9%
+     High/low breakout     2 rules: median  -12.8%, range  -17.6% ..   -7.9%
+     Regression slope      3 rules: median   +1.8%, range  -15.6% ..  +16.3%
+     Supertrend            3 rules: median   +5.0%, range   -4.9% ..  +17.3%
+
+   max drawdown, median over rule x coin: 77% (holding the coins: 94%); round trips per week median 0.46
+
+2) Data-snooping test (Hansen SPA, family of 41, 2022-02..2026-03, 10-day blocks)
+  equal-weight basket  hold  +6.5%/yr | best +20.7%/yr (ma20d_slope_EMA) | SPA p return 0.20, Sharpe 0.44 | naive p of best 0.077
+  BTC                  hold +26.9%/yr | best +24.0%/yr (ma20d_slope_WMA) | SPA p return 0.78, Sharpe 0.83 | naive p of best 0.382
+
+3) Publication gate (drawdown tool), Bonferroni count 15 + 41 = 56
+  xma_5d40d_EMA                  G1 91%  G2 93%  G3 adj p 1.000  FAIL
+  price_over_ma30d_EMA           G1 91%  G2 87%  G3 adj p 0.112  FAIL
+  ma20d_slope_EMA                G1 91%  G2 93%  G3 adj p 0.112  FAIL
+  xma_5d40d_LRC                  G1 86%  G2 92%  G3 adj p 1.000  FAIL
+  price_over_ma30d_LRC           G1 77%  G2 83%  G3 adj p 0.112  FAIL
+  ma20d_slope_LRC                G1 86%  G2 90%  G3 adj p 1.000  FAIL
+  xma_5d40d_HMA                  G1 97%  G2 93%  G3 adj p 0.112  FAIL
+  price_over_ma30d_HMA           G1 80%  G2 82%  G3 adj p 0.112  FAIL
+  ma20d_slope_HMA                G1 91%  G2 93%  G3 adj p 0.894  FAIL
+  xma_5d40d_WMA                  G1 91%  G2 93%  G3 adj p 1.000  FAIL
+  price_over_ma30d_WMA           G1 83%  G2 82%  G3 adj p 0.112  FAIL
+  ma20d_slope_WMA                G1 89%  G2 92%  G3 adj p 0.335  FAIL
+  xma_5d40d_KAMA                 G1 89%  G2 92%  G3 adj p 1.000  FAIL
+  ma20d_slope_KAMA               G1 89%  G2 93%  G3 adj p 0.335  FAIL
+  xma_5d40d_SuperSmoother        G1 89%  G2 90%  G3 adj p 1.000  FAIL
+  price_over_ma30d_SuperSmoother G1 83%  G2 83%  G3 adj p 0.112  FAIL
+  ma20d_slope_SuperSmoother      G1 89%  G2 87%  G3 adj p 1.000  FAIL
+  xma_5d40d_WVMA                 G1 91%  G2 95%  G3 adj p 0.224  FAIL
+  price_over_ma30d_WVMA          G1 89%  G2 89%  G3 adj p 0.112  FAIL
+  ma20d_slope_WVMA               G1 89%  G2 94%  G3 adj p 0.224  FAIL
+  xma_5d40d_TEMA                 G1 91%  G2 90%  G3 adj p 1.000  FAIL
+  ma20d_slope_TEMA               G1 89%  G2 91%  G3 adj p 1.000  FAIL
+  xma_5d40d_ZLEMA                G1 86%  G2 90%  G3 adj p 1.000  FAIL
+  ma20d_slope_ZLEMA              G1 86%  G2 89%  G3 adj p 1.000  FAIL
+  bb_breakout_3d_EMA             G1 89%  G2 93%  G3 adj p 1.000  FAIL
+  bb_breakout_3d_LRC             G1 89%  G2 87%  G3 adj p 0.782  FAIL
+  bb_breakout_3d_SuperSmoother   G1 89%  G2 89%  G3 adj p 0.112  FAIL
+  bb_breakout_5d_EMA             G1 89%  G2 89%  G3 adj p 1.000  FAIL
+  bb_breakout_5d_LRC             G1 91%  G2 93%  G3 adj p 0.112  FAIL
+  bb_breakout_5d_SuperSmoother   G1 94%  G2 94%  G3 adj p 0.447  FAIL
+  hilo_5d                        G1 91%  G2 92%  G3 adj p 1.000  FAIL
+  hilo_10d                       G1 91%  G2 90%  G3 adj p 1.000  FAIL
+  regression_slope_5d            G1 89%  G2 95%  G3 adj p 1.000  FAIL
+  regression_slope_10d           G1 97%  G2 90%  G3 adj p 0.112  FAIL
+  regression_slope_15d           G1 89%  G2 93%  G3 adj p 0.335  FAIL
+  supertrend_5d_x1.5             G1 86%  G2 88%  G3 adj p 1.000  FAIL
+  supertrend_5d_x2.0             G1 94%  G2 93%  G3 adj p 1.000  FAIL
+  supertrend_5d_x2.5             G1 89%  G2 88%  G3 adj p 1.000  FAIL
+  3 rules failed G1 or G2 before G3; 0/41 pass the whole gate
+
+4) regime buckets: best rule per regime (annualized, vs holding the same coins)
+  bear/high  median rule    -27% | best xma_5d40d_HMA    +12% (hold    +52%)
+  bear/low   median rule    +20% | best xma_5d40d_HMA    +55% (hold    -28%)
+  bull/high  median rule    +28% | best xma_5d40d_WVMA    +54% (hold    +36%)
+  bull/low   median rule    +19% | best supertrend_5d_x2.5    +71% (hold    +14%)

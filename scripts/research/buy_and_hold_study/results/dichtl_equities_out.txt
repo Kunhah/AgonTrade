@@ -1,0 +1,142 @@
+NASDAQ monthly 1976-08..2026-05  (price only; cash = 2y Treasury)
+
+================ cost 25 bps per unit traded ================
+
+-- Full 1981-2026 --
+  Buy & hold: CAGR  11.3%  Sharpe(ann)  0.41  MaxDD -75.0%
+  Calendar (4,095 rules) vs B&H      return SPA p=0.952 (lower 0.672, upper 0.971)  best=SEA[JFMAMJJ..OND]  most-sig=SEA[JFMAMJJA.OND] t=0.88 naive p=0.192
+  Calendar (4,095 rules) vs B&H      sharpe SPA p=0.966 (lower 0.714, upper 0.981)  best=SEA[J..AMJJ...ND]  most-sig=SEA[JFMAMJJ..OND] t=1.27 naive p=0.105
+  Technical (18 rules) vs B&H        return SPA p=1.000 (lower 1.000, upper 1.000)  best=MA1-12  most-sig=MA1-12 t=-0.00 naive p=1.000
+  Technical (18 rules) vs B&H        sharpe SPA p=0.696 (lower 0.624, upper 0.696)  best=MA1-12  most-sig=MA1-12 t=0.73 naive p=0.234
+    MA1-10   CAGR  11.0%  Sharpe(ann)  0.47  MaxDD -44.1%
+    MA2-12   CAGR  10.4%  Sharpe(ann)  0.43  MaxDD -38.6%
+    MA1-9    CAGR   9.9%  Sharpe(ann)  0.40  MaxDD -53.2%
+    MOM12    CAGR  10.9%  Sharpe(ann)  0.44  MaxDD -47.1%
+    Sell in May CAGR   9.6%  Sharpe(ann)  0.39  MaxDD -53.9%
+    Sept swoon CAGR  12.3%  Sharpe(ann)  0.46  MaxDD -61.5%
+  Rates/vol models (6) vs B&H [405m] return SPA p=1.000 (lower 1.000, upper 1.000)  best=RVOL  most-sig=RVOL t=-0.40 naive p=1.000
+  Rates/vol models (6) vs B&H [405m] sharpe SPA p=0.807 (lower 0.614, upper 0.867)  best=RVOL  most-sig=RVOL t=0.04 naive p=0.483
+
+-- Dichtl crisis window 2000-2014 --
+  Buy & hold: CAGR   1.0%  Sharpe(ann)  0.07  MaxDD -75.0%
+  Calendar (4,095 rules) vs B&H      return SPA p=0.963 (lower 0.916, upper 0.963)  best=SEA[..MA.....OND]  most-sig=SEA[J.MAMJJA.OND] t=0.84 naive p=0.188
+  Calendar (4,095 rules) vs B&H      sharpe SPA p=0.996 (lower 0.976, upper 0.996)  best=SEA[..MA.....OND]  most-sig=SEA[J.MAMJJA.OND] t=0.79 naive p=0.199
+  Technical (18 rules) vs B&H        return SPA p=0.341 (lower 0.306, upper 0.369)  best=MA3-9  most-sig=MA3-9 t=1.14 naive p=0.134
+  Technical (18 rules) vs B&H        sharpe SPA p=0.295 (lower 0.261, upper 0.322)  best=MA3-9  most-sig=MA3-9 t=1.48 naive p=0.067
+    MA1-10   CAGR   4.9%  Sharpe(ann)  0.24  MaxDD -44.1%
+    MA2-12   CAGR   5.1%  Sharpe(ann)  0.25  MaxDD -32.9%
+    MA1-9    CAGR   3.4%  Sharpe(ann)  0.15  MaxDD -53.2%
+    MOM12    CAGR   4.1%  Sharpe(ann)  0.19  MaxDD -47.1%
+    Sell in May CAGR   1.8%  Sharpe(ann)  0.06  MaxDD -53.9%
+    Sept swoon CAGR   2.8%  Sharpe(ann)  0.13  MaxDD -61.5%
+  Rates/vol models (6) vs B&H [180m] return SPA p=0.717 (lower 0.547, upper 0.717)  best=RVOL  most-sig=RVOL t=0.17 naive p=0.427
+  Rates/vol models (6) vs B&H [180m] sharpe SPA p=1.000 (lower 1.000, upper 1.000)  best=RVOL  most-sig=RVOL t=-0.02 naive p=1.000
+
+-- Up to Dichtl's sample end, 1981-2014 --
+  Buy & hold: CAGR   9.7%  Sharpe(ann)  0.29  MaxDD -75.0%
+  Calendar (4,095 rules) vs B&H      return SPA p=0.952 (lower 0.784, upper 0.955)  best=SEA[JFMAMJ...OND]  most-sig=SEA[JFMAMJ...OND] t=0.89 naive p=0.194
+  Calendar (4,095 rules) vs B&H      sharpe SPA p=0.974 (lower 0.830, upper 0.978)  best=SEA[JFMAM.....ND]  most-sig=SEA[JFMAMJ...OND] t=1.18 naive p=0.132
+  Technical (18 rules) vs B&H        return SPA p=0.658 (lower 0.568, upper 0.658)  best=MA1-12  most-sig=MA1-12 t=0.56 naive p=0.282
+  Technical (18 rules) vs B&H        sharpe SPA p=0.532 (lower 0.467, upper 0.532)  best=MOM1  most-sig=MA1-12 t=1.04 naive p=0.161
+    MA1-10   CAGR  10.9%  Sharpe(ann)  0.40  MaxDD -44.1%
+    MA2-12   CAGR   9.8%  Sharpe(ann)  0.34  MaxDD -38.6%
+    MA1-9    CAGR   9.7%  Sharpe(ann)  0.33  MaxDD -53.2%
+    MOM12    CAGR  10.6%  Sharpe(ann)  0.37  MaxDD -47.1%
+    Sell in May CAGR  10.6%  Sharpe(ann)  0.39  MaxDD -53.9%
+    Sept swoon CAGR  10.4%  Sharpe(ann)  0.33  MaxDD -61.5%
+  Rates/vol models (6) vs B&H [268m] return SPA p=1.000 (lower 1.000, upper 1.000)  best=RVOL  most-sig=RVOL t=-0.41 naive p=1.000
+  Rates/vol models (6) vs B&H [268m] sharpe SPA p=1.000 (lower 1.000, upper 1.000)  best=RVOL  most-sig=RVOL t=-0.19 naive p=1.000
+
+-- AFTER the paper 2015-2026 --
+  Buy & hold: CAGR  16.5%  Sharpe(ann)  0.81  MaxDD -33.1%
+  Calendar (4,095 rules) vs B&H      return SPA p=0.912 (lower 0.698, upper 0.947)  best=SEA[J..AMJJA.ON.]  most-sig=SEA[JFMAMJJA.OND] t=1.07 naive p=0.144
+  Calendar (4,095 rules) vs B&H      sharpe SPA p=0.924 (lower 0.752, upper 0.949)  best=SEA[....MJJ...N.]  most-sig=SEA[JFMAMJJA.OND] t=1.51 naive p=0.076
+  Technical (18 rules) vs B&H        return SPA p=1.000 (lower 1.000, upper 1.000)  best=MOM36  most-sig=MOM36 t=0.00 naive p=1.000
+  Technical (18 rules) vs B&H        sharpe SPA p=1.000 (lower 1.000, upper 1.000)  best=MOM36  most-sig=MOM3 t=-0.40 naive p=1.000
+    MA1-10   CAGR  11.5%  Sharpe(ann)  0.71  MaxDD -17.3%
+    MA2-12   CAGR  12.3%  Sharpe(ann)  0.73  MaxDD -19.1%
+    MA1-9    CAGR  10.6%  Sharpe(ann)  0.66  MaxDD -19.5%
+    MOM12    CAGR  12.0%  Sharpe(ann)  0.66  MaxDD -21.2%
+    Sell in May CAGR   6.9%  Sharpe(ann)  0.39  MaxDD -24.0%
+    Sept swoon CAGR  18.2%  Sharpe(ann)  0.92  MaxDD -29.5%
+  Rates/vol models (6) vs B&H [137m] return SPA p=0.828 (lower 0.500, upper 0.828)  best=TBL  most-sig=TBL t=0.04 naive p=0.471
+  Rates/vol models (6) vs B&H [137m] sharpe SPA p=0.508 (lower 0.239, upper 0.594)  best=TBL  most-sig=TBL t=0.81 naive p=0.204
+================ cost 10 bps per unit traded ================
+
+-- Full 1981-2026 --
+  Buy & hold: CAGR  11.3%  Sharpe(ann)  0.41  MaxDD -75.0%
+  Calendar (4,095 rules) vs B&H      return SPA p=0.905 (lower 0.652, upper 0.915)  best=SEA[JFMAMJJ..OND]  most-sig=SEA[JFMAMJJA.OND] t=1.18 naive p=0.124
+  Calendar (4,095 rules) vs B&H      sharpe SPA p=0.935 (lower 0.721, upper 0.945)  best=SEA[J..AMJJ...ND]  most-sig=SEA[JFMAMJJ..OND] t=1.52 naive p=0.069
+  Technical (18 rules) vs B&H        return SPA p=0.850 (lower 0.735, upper 0.850)  best=MA1-12  most-sig=MA1-12 t=0.10 naive p=0.465
+  Technical (18 rules) vs B&H        sharpe SPA p=0.629 (lower 0.556, upper 0.629)  best=MOM1  most-sig=MA1-12 t=0.86 naive p=0.201
+    MA1-10   CAGR  11.3%  Sharpe(ann)  0.48  MaxDD -43.5%
+    MA2-12   CAGR  10.6%  Sharpe(ann)  0.44  MaxDD -37.9%
+    MA1-9    CAGR  10.2%  Sharpe(ann)  0.42  MaxDD -52.4%
+    MOM12    CAGR  11.1%  Sharpe(ann)  0.44  MaxDD -46.9%
+    Sell in May CAGR  10.0%  Sharpe(ann)  0.41  MaxDD -53.7%
+    Sept swoon CAGR  12.6%  Sharpe(ann)  0.48  MaxDD -61.3%
+  Rates/vol models (6) vs B&H [405m] return SPA p=1.000 (lower 1.000, upper 1.000)  best=RVOL  most-sig=RVOL t=-0.38 naive p=1.000
+  Rates/vol models (6) vs B&H [405m] sharpe SPA p=0.801 (lower 0.612, upper 0.863)  best=RVOL  most-sig=RVOL t=0.05 naive p=0.477
+
+-- Dichtl crisis window 2000-2014 --
+  Buy & hold: CAGR   1.0%  Sharpe(ann)  0.07  MaxDD -75.0%
+  Calendar (4,095 rules) vs B&H      return SPA p=0.921 (lower 0.893, upper 0.921)  best=SEA[..MA.....OND]  most-sig=SEA[J.MAMJJA.OND] t=1.03 naive p=0.143
+  Calendar (4,095 rules) vs B&H      sharpe SPA p=0.983 (lower 0.969, upper 0.983)  best=SEA[..MA.....O..]  most-sig=SEA[J.MAMJJA.OND] t=1.01 naive p=0.142
+  Technical (18 rules) vs B&H        return SPA p=0.326 (lower 0.292, upper 0.354)  best=MA3-9  most-sig=MA3-9 t=1.17 naive p=0.126
+  Technical (18 rules) vs B&H        sharpe SPA p=0.274 (lower 0.242, upper 0.299)  best=MA3-9  most-sig=MA3-9 t=1.54 naive p=0.059
+    MA1-10   CAGR   5.2%  Sharpe(ann)  0.26  MaxDD -43.5%
+    MA2-12   CAGR   5.3%  Sharpe(ann)  0.26  MaxDD -32.7%
+    MA1-9    CAGR   3.8%  Sharpe(ann)  0.17  MaxDD -52.4%
+    MOM12    CAGR   4.3%  Sharpe(ann)  0.20  MaxDD -46.9%
+    Sell in May CAGR   2.1%  Sharpe(ann)  0.07  MaxDD -53.7%
+    Sept swoon CAGR   3.1%  Sharpe(ann)  0.15  MaxDD -61.3%
+  Rates/vol models (6) vs B&H [180m] return SPA p=0.712 (lower 0.545, upper 0.712)  best=RVOL  most-sig=RVOL t=0.18 naive p=0.422
+  Rates/vol models (6) vs B&H [180m] sharpe SPA p=1.000 (lower 1.000, upper 1.000)  best=RVOL  most-sig=RVOL t=-0.01 naive p=1.000
+
+-- Up to Dichtl's sample end, 1981-2014 --
+  Buy & hold: CAGR   9.7%  Sharpe(ann)  0.29  MaxDD -75.0%
+  Calendar (4,095 rules) vs B&H      return SPA p=0.927 (lower 0.787, upper 0.929)  best=SEA[JFMAMJ...OND]  most-sig=SEA[JFMAMJ...OND] t=1.04 naive p=0.157
+  Calendar (4,095 rules) vs B&H      sharpe SPA p=0.957 (lower 0.846, upper 0.957)  best=SEA[J.MAM.....ND]  most-sig=SEA[JFMAMJ...OND] t=1.36 naive p=0.102
+  Technical (18 rules) vs B&H        return SPA p=0.605 (lower 0.521, upper 0.605)  best=MOM1  most-sig=MOM1 t=0.68 naive p=0.248
+  Technical (18 rules) vs B&H        sharpe SPA p=0.334 (lower 0.286, upper 0.334)  best=MOM1  most-sig=MOM1 t=1.46 naive p=0.077
+    MA1-10   CAGR  11.1%  Sharpe(ann)  0.41  MaxDD -43.5%
+    MA2-12   CAGR  10.0%  Sharpe(ann)  0.35  MaxDD -37.9%
+    MA1-9    CAGR  10.0%  Sharpe(ann)  0.35  MaxDD -52.4%
+    MOM12    CAGR  10.7%  Sharpe(ann)  0.37  MaxDD -46.9%
+    Sell in May CAGR  10.9%  Sharpe(ann)  0.41  MaxDD -53.7%
+    Sept swoon CAGR  10.7%  Sharpe(ann)  0.34  MaxDD -61.3%
+  Rates/vol models (6) vs B&H [268m] return SPA p=1.000 (lower 1.000, upper 1.000)  best=RVOL  most-sig=RVOL t=-0.39 naive p=1.000
+  Rates/vol models (6) vs B&H [268m] sharpe SPA p=1.000 (lower 1.000, upper 1.000)  best=RVOL  most-sig=RVOL t=-0.17 naive p=1.000
+
+-- AFTER the paper 2015-2026 --
+  Buy & hold: CAGR  16.5%  Sharpe(ann)  0.81  MaxDD -33.1%
+  Calendar (4,095 rules) vs B&H      return SPA p=0.873 (lower 0.676, upper 0.907)  best=SEA[J..AMJJA.ON.]  most-sig=SEA[JFMAMJJA.OND] t=1.26 naive p=0.117
+  Calendar (4,095 rules) vs B&H      sharpe SPA p=0.829 (lower 0.647, upper 0.856)  best=SEA[....MJJ...N.]  most-sig=SEA[J..AMJJA.ON.] t=1.84 naive p=0.035
+  Technical (18 rules) vs B&H        return SPA p=1.000 (lower 1.000, upper 1.000)  best=MOM36  most-sig=MOM36 t=0.00 naive p=1.000
+  Technical (18 rules) vs B&H        sharpe SPA p=1.000 (lower 1.000, upper 1.000)  best=MOM36  most-sig=MOM3 t=-0.25 naive p=1.000
+    MA1-10   CAGR  11.8%  Sharpe(ann)  0.73  MaxDD -16.8%
+    MA2-12   CAGR  12.4%  Sharpe(ann)  0.74  MaxDD -18.7%
+    MA1-9    CAGR  10.9%  Sharpe(ann)  0.68  MaxDD -18.7%
+    MOM12    CAGR  12.2%  Sharpe(ann)  0.67  MaxDD -21.2%
+    Sell in May CAGR   7.2%  Sharpe(ann)  0.41  MaxDD -23.8%
+    Sept swoon CAGR  18.5%  Sharpe(ann)  0.94  MaxDD -29.5%
+  Rates/vol models (6) vs B&H [137m] return SPA p=0.827 (lower 0.500, upper 0.827)  best=TBL  most-sig=TBL t=0.05 naive p=0.467
+  Rates/vol models (6) vs B&H [137m] sharpe SPA p=0.504 (lower 0.243, upper 0.590)  best=TBL  most-sig=TBL t=0.82 naive p=0.202
+
+================ Dichtl's published winners, out-of-sample 2015-01..2026-05 (25 bps) ================
+  (pre-registered by the paper, so no multiple-testing correction is needed)
+  Buy & hold                   CAGR  16.5%  Sharpe(ann)  0.81  MaxDD -33.1%
+  MA1-9 (best 2000-14)         CAGR  10.6%  Sharpe(ann)  0.66  MaxDD -19.5%   p(return)=1.00 p(Sharpe)=1.00
+  MA2-12 (best 1931-2014)      CAGR  12.3%  Sharpe(ann)  0.73  MaxDD -19.1%   p(return)=1.00 p(Sharpe)=1.00
+  MA1-12                       CAGR  11.4%  Sharpe(ann)  0.70  MaxDD -17.5%   p(return)=1.00 p(Sharpe)=1.00
+  MA1-10 (Faber)               CAGR  11.5%  Sharpe(ann)  0.71  MaxDD -17.3%   p(return)=1.00 p(Sharpe)=1.00
+  MOM12                        CAGR  12.0%  Sharpe(ann)  0.66  MaxDD -21.2%   p(return)=1.00 p(Sharpe)=1.00
+  Sell in May (cash May-Oct)   CAGR   6.9%  Sharpe(ann)  0.39  MaxDD -24.0%   p(return)=1.00 p(Sharpe)=1.00
+  September swoon (cash Sep)   CAGR  18.2%  Sharpe(ann)  0.92  MaxDD -29.5%   p(return)=0.14 p(Sharpe)=0.08
+
+================ Same winners on the S&P 500, 2016-07..2026-05 (price only, 25 bps) ================
+  Buy & hold                   CAGR  13.6%  Sharpe(ann)  0.72  MaxDD -24.8%
+  MA1-9                        CAGR   7.0%  Sharpe(ann)  0.40  MaxDD -22.5%
+  MA2-12                       CAGR  10.7%  Sharpe(ann)  0.65  MaxDD -20.2%
+  MA1-12                       CAGR   8.6%  Sharpe(ann)  0.52  MaxDD -17.5%
+  MA1-10                       CAGR   7.0%  Sharpe(ann)  0.40  MaxDD -22.5%

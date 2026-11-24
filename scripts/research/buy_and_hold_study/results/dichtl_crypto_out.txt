@@ -1,0 +1,226 @@
+Coins: 35 (30 with full history). Evaluation 2022-07-20..2026-03-31 (1351 days). Cost 15 bps per unit traded unless stated. SPA: B=2000, mean block 10 days.
+
+====================================================================================================
+T1. Equal-weight crypto index: headline numbers
+====================================================================================================
+  Buy & hold (EW index)      CAGR   -7.2%  Sharpe  0.26  MaxDD  -80.7%
+  MA1-20                     CAGR    3.8%  Sharpe  0.29  MaxDD  -66.5%
+  MA1-50                     CAGR   14.9%  Sharpe  0.55  MaxDD  -55.3%
+  MA1-100                    CAGR   12.2%  Sharpe  0.49  MaxDD  -50.1%
+  MA1-200                    CAGR    3.8%  Sharpe  0.29  MaxDD  -58.2%
+  MOM30                      CAGR   11.5%  Sharpe  0.47  MaxDD  -61.6%
+  MOM90                      CAGR   13.6%  Sharpe  0.52  MaxDD  -51.9%
+  OBV2-50                    CAGR   -0.9%  Sharpe  0.20  MaxDD  -68.6%
+  MOM30-p3                   CAGR   24.8%  Sharpe  0.75  MaxDD  -47.4%
+  HN-Xover-EMA-5d/40d        CAGR    7.6%  Sharpe  0.38  MaxDD  -58.1%
+  HN-HiLo-10d                CAGR   -0.4%  Sharpe  0.20  MaxDD  -68.8%
+  HN-Supertrend-2.0          CAGR    5.7%  Sharpe  0.35  MaxDD  -69.1%
+  HN-BBbreak-SMA-5d          CAGR    5.7%  Sharpe  0.34  MaxDD  -38.9%
+  DOW[....FS.]               CAGR   14.9%  Sharpe  0.56  MaxDD  -42.5%
+  Top 10 of all trend rules by Sharpe: MOM30-p3 0.75, MOM90-p3 0.57, MOM90-p2 0.55, MA1-50 0.55, MOM30-p2 0.54, MA10-100-p3 0.54, MA10-100-p2 0.54, HN-Xover-SMA-5d/40d 0.53, HN-MAslope-EMA-20d 0.53, MOM60 0.53
+  Rules with higher Sharpe than B&H (0.26): 120 of 144
+  Rules with smaller max drawdown than B&H (-80.7%): 144 of 144
+
+====================================================================================================
+T2. Hansen SPA test on the EW index (does the BEST rule beat B&H after accounting for the search?)
+====================================================================================================
+  Dichtl trend rules (41)            return SPA p=0.376 (lower 0.369, upper 0.376)  best=MA1-50  most-sig=MA1-50 t=0.97 naive p=0.160
+  Dichtl trend rules (41)            sharpe SPA p=0.619 (lower 0.574, upper 0.619)  best=MA1-50  most-sig=MA10-50 t=0.86 naive p=0.189
+  Trend + Hui-Chan waits (123)       return SPA p=0.261 (lower 0.260, upper 0.261)  best=MOM30-p3  most-sig=MOM30-p3 t=1.36 naive p=0.092
+  Trend + Hui-Chan waits (123)       sharpe SPA p=0.302 (lower 0.273, upper 0.302)  best=MOM30-p3  most-sig=MOM30-p3 t=1.64 naive p=0.044
+  Hackernoon rules (21)              return SPA p=0.358 (lower 0.349, upper 0.358)  best=HN-Xover-SMA-5d/40d  most-sig=HN-Xover-SMA-5d/40d t=0.97 naive p=0.168
+  Hackernoon rules (21)              sharpe SPA p=0.575 (lower 0.543, upper 0.595)  best=HN-Xover-SMA-5d/40d  most-sig=HN-Xover-SMA-5d/40d t=0.87 naive p=0.182
+  Day-of-week rules (126)            return SPA p=0.858 (lower 0.731, upper 0.873)  best=DOW[....FS.]  most-sig=DOW[....FS.] t=0.76 naive p=0.236
+  Day-of-week rules (126)            sharpe SPA p=0.957 (lower 0.794, upper 0.974)  best=DOW[....FS.]  most-sig=DOW[....FS.] t=0.66 naive p=0.254
+  Everything (270)                   return SPA p=0.625 (lower 0.500, upper 0.639)  best=MOM30-p3  most-sig=MOM30-p3 t=1.36 naive p=0.092
+  Everything (270)                   sharpe SPA p=0.717 (lower 0.506, upper 0.757)  best=MOM30-p3  most-sig=MOM30-p3 t=1.64 naive p=0.044
+
+====================================================================================================
+T3. Different universes
+====================================================================================================
+  BTC only: buy & hold       CAGR   33.6%  Sharpe  0.84  MaxDD  -49.5%
+  BTC only: MA1-50           CAGR   28.6%  Sharpe  0.90  MaxDD  -33.0%
+  BTC only: MA1-200          CAGR   33.1%  Sharpe  0.96  MaxDD  -32.0%
+  BTC only: MOM30-p3         CAGR   24.9%  Sharpe  0.79  MaxDD  -36.2%
+  BTC only: HN-Xover-EMA-5d/40d CAGR   23.8%  Sharpe  0.79  MaxDD  -38.7%
+  BTC only: trend+waits+HN (144)     return SPA p=0.886 (lower 0.745, upper 0.891)  best=MOM90-p3  most-sig=MOM90-p3 t=0.24 naive p=0.386
+  BTC only: trend+waits+HN (144)     sharpe SPA p=0.858 (lower 0.763, upper 0.867)  best=OBV10-50-p3  most-sig=OBV10-50-p3 t=0.82 naive p=0.215
+  ETH only: buy & hold       CAGR    8.8%  Sharpe  0.46  MaxDD  -63.8%
+  ETH only: MA1-50           CAGR   27.6%  Sharpe  0.76  MaxDD  -37.9%
+  ETH only: MA1-200          CAGR   22.9%  Sharpe  0.69  MaxDD  -38.5%
+  ETH only: MOM30-p3         CAGR   25.5%  Sharpe  0.71  MaxDD  -47.2%
+  ETH only: HN-Xover-EMA-5d/40d CAGR    0.7%  Sharpe  0.24  MaxDD  -55.3%
+  ETH only: trend+waits+HN (144)     return SPA p=0.721 (lower 0.653, upper 0.721)  best=MA1-50  most-sig=MA1-50 t=0.72 naive p=0.242
+  ETH only: trend+waits+HN (144)     sharpe SPA p=0.857 (lower 0.761, upper 0.857)  best=HN-BBbreak-EMA-5d  most-sig=MA1-50 t=0.87 naive p=0.198
+  30 full-history coins: buy & hold CAGR   -2.4%  Sharpe  0.32  MaxDD  -77.8%
+  30 full-history coins: MA1-50 CAGR   15.6%  Sharpe  0.56  MaxDD  -54.5%
+  30 full-history coins: MA1-200 CAGR    3.4%  Sharpe  0.28  MaxDD  -58.2%
+  30 full-history coins: MOM30-p3 CAGR   26.1%  Sharpe  0.77  MaxDD  -45.9%
+  30 full-history coins: HN-Xover-EMA-5d/40d CAGR    8.5%  Sharpe  0.40  MaxDD  -56.7%
+  30 full-history coins: trend+waits+HN (144) return SPA p=0.352 (lower 0.343, upper 0.352)  best=MOM30-p3  most-sig=MOM30-p3 t=1.23 naive p=0.112
+  30 full-history coins: trend+waits+HN (144) sharpe SPA p=0.450 (lower 0.412, upper 0.466)  best=MOM30-p3  most-sig=MOM30-p3 t=1.49 naive p=0.065
+
+====================================================================================================
+T4. Coin by coin: does the best trend rule beat that coin's own buy & hold? (144 rules, SPA each)
+====================================================================================================
+    coin  spa_p_sharpe                best  bh_sharpe  ma50_sharpe  bh_mdd  ma50_mdd
+AAVEUSDT          0.96           MA1-50-p3       0.46         0.57   -0.75     -0.44
+ ADAUSDT          0.56         OBV10-50-p2       0.18        -0.00   -0.80     -0.71
+ALGOUSDT          0.41            MOM14-p3       0.03         0.30   -0.84     -0.64
+ APTUSDT          0.36             MA1-100      -0.42        -0.10   -0.96     -0.75
+ ARBUSDT          0.10               MOM60      -0.42         0.51   -0.96     -0.53
+ ATAUSDT          0.56          MA1-100-p2      -0.20        -0.28   -0.97     -0.86
+ATOMUSDT          0.66          MA10-20-p2      -0.22         0.13   -0.90     -0.68
+AVAXUSDT          0.28           MA3-20-p3       0.14         0.48   -0.86     -0.68
+ BNBUSDT          0.82 HN-Xover-EMA-5d/40d       0.69         0.66   -0.55     -0.37
+ BTCUSDT          0.86         OBV10-50-p3       0.84         0.90   -0.50     -0.33
+DOGEUSDT          0.14            OBV10-20       0.53         0.44   -0.81     -0.74
+ DOTUSDT          0.51 HN-Xover-HMA-5d/40d      -0.22        -0.18   -0.89     -0.81
+ ETCUSDT          0.73             MA10-50       0.03        -0.13   -0.82     -0.75
+ ETHUSDT          0.88   HN-BBbreak-EMA-5d       0.46         0.76   -0.64     -0.38
+ FETUSDT          0.62               MOM30       0.80         1.13   -0.96     -0.63
+ FILUSDT          0.69 HN-Xover-HMA-5d/40d      -0.01        -0.16   -0.93     -0.85
+GALAUSDT          0.09            MOM30-p3      -0.19         0.46   -0.97     -0.83
+HBARUSDT          0.53             MA10-50       0.52         0.67   -0.79     -0.55
+ ICPUSDT          0.65       HN-LinReg-10d       0.15         0.36   -0.89     -0.78
+ INJUSDT          0.20        OBV10-100-p3       0.72         0.66   -0.95     -0.76
+LINKUSDT          0.96         OBV3-100-p2       0.48         0.24   -0.73     -0.69
+ LTCUSDT          0.81            OBV10-50       0.34        -0.65   -0.63     -0.87
+MANAUSDT          0.07            MOM30-p2      -0.31         0.30   -0.93     -0.70
+NEARUSDT          0.65   HN-BBbreak-EMA-3d       0.13         0.39   -0.89     -0.80
+  OPUSDT          0.25           MA5-50-p3      -0.09         0.23   -0.98     -0.81
+RUNEUSDT          0.22   HN-BBbreak-EMA-5d       0.04         0.60   -0.96     -0.63
+SANDUSDT          0.39       HN-LinReg-10d      -0.33         0.06   -0.95     -0.76
+ SOLUSDT          0.24          OBV5-50-p3       0.65         0.82   -0.79     -0.53
+ SUIUSDT          0.33              MA3-50       0.72         1.45   -0.84     -0.50
+ TIAUSDT          0.52           MOM180-p3      -0.97        -1.47   -0.98     -0.87
+ TRXUSDT          0.98          OBV1-20-p2       0.88         0.51   -0.51     -0.59
+ UNIUSDT          0.67             MA10-50       0.28         0.32   -0.83     -0.58
+ VETUSDT          0.43         OBV10-20-p3      -0.02         0.33   -0.92     -0.67
+ XLMUSDT          0.64   HN-BBbreak-EMA-3d       0.51         0.40   -0.74     -0.62
+ XRPUSDT          0.88          OBV1-20-p2       0.80         0.27   -0.66     -0.65
+
+  Coins where SPA p < 0.10: 2 of 35  (pure luck would give about 3.5)
+  MA1-50 higher Sharpe than B&H: 22/35; smaller drawdown: 33/35
+
+====================================================================================================
+T5. Hui & Chan 'wait 2-3 days before switching' applied to all 41 Dichtl rules (EW index)
+====================================================================================================
+     rule  sharpe  sharpe_p2  sharpe_p3  switches_yr  switches_yr_p3
+   MA1-20    0.29       0.35       0.41        42.25           18.68
+   MA1-50    0.55       0.43       0.47        23.90           11.06
+  MA1-100    0.49       0.49       0.49        16.66            7.16
+  MA1-200    0.29       0.36       0.42        10.77            4.48
+   MA2-20    0.26       0.38       0.36        31.65           19.50
+   MA2-50    0.51       0.44       0.43        17.75           11.34
+  MA2-100    0.49       0.46       0.47        11.88            7.20
+  MA2-200    0.31       0.41       0.42         7.95            4.61
+   MA3-20    0.36       0.34       0.41        26.62           19.45
+   MA3-50    0.41       0.42       0.44        15.27           11.26
+  MA3-100    0.50       0.46       0.52         9.98            7.12
+  MA3-200    0.37       0.45       0.42         6.37            4.57
+   MA5-20    0.34       0.42       0.39        22.41           18.96
+   MA5-50    0.44       0.45       0.52        12.14           10.43
+  MA5-100    0.46       0.52       0.51         7.83            6.69
+  MA5-200    0.41       0.44       0.40         5.03            4.24
+  MA10-20    0.36       0.45       0.44        20.35           17.92
+  MA10-50    0.53       0.50       0.41         9.65            8.87
+ MA10-100    0.52       0.54       0.54         5.99            5.43
+ MA10-200    0.37       0.41       0.43         3.78            3.48
+     MOM7    0.31       0.13       0.25        64.11           28.97
+    MOM14    0.42       0.34       0.44        44.39           18.45
+    MOM30    0.47       0.54       0.75        30.32           11.34
+    MOM60    0.53       0.48       0.51        19.98            8.00
+    MOM90    0.52       0.55       0.57        16.05            6.44
+   MOM180   -0.08       0.07       0.10        12.95            4.86
+  OBV1-20   -0.00       0.29       0.28        49.80           17.52
+  OBV1-50    0.14       0.22       0.37        28.60           10.08
+ OBV1-100    0.33       0.37       0.44        18.56            6.53
+  OBV2-20    0.09       0.25       0.32        31.14           18.22
+  OBV2-50    0.20       0.28       0.37        17.90           10.56
+ OBV2-100    0.33       0.38       0.42        11.46            6.74
+  OBV3-20    0.22       0.26       0.34        26.54           19.16
+  OBV3-50    0.24       0.29       0.31        15.15           11.08
+ OBV3-100    0.33       0.40       0.41         9.75            6.92
+  OBV5-20    0.24       0.21       0.25        21.98           18.39
+  OBV5-50    0.29       0.33       0.40        12.17           10.21
+ OBV5-100    0.40       0.39       0.40         7.50            6.53
+ OBV10-20    0.33       0.42       0.39        19.61           17.31
+ OBV10-50    0.35       0.37       0.39         9.40            8.71
+OBV10-100    0.42       0.42       0.40         5.84            5.37
+
+  Wait-2 improved Sharpe in 29/41 rules; wait-3 in 32/41.  Median change: p2 +0.04, p3 +0.05
+  Median switches per coin per year: 16.0 -> 10.1 with wait-3
+
+====================================================================================================
+T6. Trading-cost sensitivity (EW index, trend + waits + Hackernoon = 144 rules)
+====================================================================================================
+  cost    0 bps: best Sharpe HN-BBbreak-EMA-5d = 0.87 (B&H 0.26); MA1-50 0.64, HN-Xover-EMA 0.44
+    cost 0 bps                       return SPA p=0.257 (lower 0.257, upper 0.257)  best=HN-PriceMA-EMA-30d  most-sig=MOM30-p3 t=1.44 naive p=0.076
+    cost 0 bps                       sharpe SPA p=0.301 (lower 0.289, upper 0.301)  best=HN-BBbreak-EMA-5d  most-sig=MOM30-p3 t=1.78 naive p=0.035
+  cost    5 bps: best Sharpe MOM30-p3 = 0.78 (B&H 0.26); MA1-50 0.61, HN-Xover-EMA 0.42
+    cost 5 bps                       return SPA p=0.273 (lower 0.272, upper 0.273)  best=MOM30-p3  most-sig=MOM30-p3 t=1.41 naive p=0.082
+    cost 5 bps                       sharpe SPA p=0.324 (lower 0.307, upper 0.324)  best=MOM30-p3  most-sig=MOM30-p3 t=1.73 naive p=0.038
+  cost   10 bps: best Sharpe MOM30-p3 = 0.76 (B&H 0.26); MA1-50 0.58, HN-Xover-EMA 0.40
+    cost 10 bps                      return SPA p=0.282 (lower 0.280, upper 0.282)  best=MOM30-p3  most-sig=MOM30-p3 t=1.39 naive p=0.088
+    cost 10 bps                      sharpe SPA p=0.348 (lower 0.311, upper 0.348)  best=MOM30-p3  most-sig=MOM30-p3 t=1.68 naive p=0.042
+  cost   30 bps: best Sharpe MOM30-p3 = 0.71 (B&H 0.26); MA1-50 0.46, HN-Xover-EMA 0.33
+    cost 30 bps                      return SPA p=0.320 (lower 0.313, upper 0.325)  best=MOM30-p3  most-sig=MOM30-p3 t=1.28 naive p=0.104
+    cost 30 bps                      sharpe SPA p=0.440 (lower 0.345, upper 0.457)  best=MOM30-p3  most-sig=MOM30-p3 t=1.49 naive p=0.064
+
+====================================================================================================
+T7. Year by year total return (EW index / BTC)
+====================================================================================================
+
+  EW index
+                     2022 H2  2023  2024  2025  2026 Q1
+Buy & hold              -39% +169%  +67%  -61%     -28%
+MA1-50                  -25% +132%  +58%  -27%     -17%
+MA1-200                 -10%  +53%  +44%  -42%      -0%
+MOM30                   -22% +126%  +61%  -30%     -25%
+MOM30-p3                -20% +132%  +74%   -9%     -22%
+HN-Xover-EMA-5d/40d     -28% +126%  +41%  -35%     -12%
+HN-Supertrend-2.0       -23% +137%  +77%  -57%     -12%
+HN-HiLo-10d             -25% +110%  +58%  -57%      -8%
+
+  BTC
+                     2022 H2  2023  2024  2025  2026 Q1
+Buy & hold              -29% +156% +121%   -6%     -22%
+MA1-50                  -33% +138%  +76%   +3%     -12%
+MA1-200                  +0%  +94%  +81%  -18%      +0%
+MOM30                   -25% +160%  +36%   -3%     -20%
+MOM30-p3                -30% +117%  +69%  +17%     -24%
+HN-Xover-EMA-5d/40d     -39% +106%  +72%  +11%      -8%
+HN-Supertrend-2.0       -27%  +80%  +53%  -29%      -4%
+HN-HiLo-10d             -30%  +76%  +87%  -21%      -6%
+
+====================================================================================================
+T8. Walk-forward: every quarter pick the rule with the best trailing-365-day Sharpe, trade it next quarter
+====================================================================================================
+
+  EW index: 2023-10-01..2026-03-31, picks: HN-Xover-HMA-5d/40d, MA1-20-p2, MOM30, MA10-20-p3, MOM30-p2, HN-BBbreak-EMA-5d, HN-BBbreak-EMA-5d, HN-BBbreak-EMA-5d, HN-BBbreak-EMA-5d, MOM30-p3
+  Buy & hold                 CAGR   -1.8%  Sharpe  0.35  MaxDD  -80.7%
+  Walk-forward selection     CAGR   16.5%  Sharpe  0.59  MaxDD  -51.3%
+  Best in hindsight (MOM30-p3) CAGR   39.0%  Sharpe  1.00  MaxDD  -47.4%
+  walk-forward vs B&H: p(return)=0.30  p(Sharpe)=0.30
+
+  BTC: 2023-10-01..2026-03-31, picks: OBV1-20, OBV2-20-p2, OBV3-20-p2, OBV2-20-p3, HN-LinReg-5d, OBV10-50-p3, OBV10-50-p2, OBV10-50-p2, OBV10-20-p3, OBV5-100
+  Buy & hold                 CAGR   45.0%  Sharpe  1.01  MaxDD  -49.5%
+  Walk-forward selection     CAGR   40.6%  Sharpe  1.27  MaxDD  -27.6%
+  Best in hindsight (OBV5-100) CAGR   61.5%  Sharpe  1.58  MaxDD  -20.1%
+  walk-forward vs B&H: p(return)=1.00  p(Sharpe)=0.29
+
+====================================================================================================
+T9. Sanity check: SPA on 147 RANDOM in/out rules (no information) - how often does it cry 'edge'?
+====================================================================================================
+  BTC, 100 repetitions: SPA p<0.10 on return in 1/100, on Sharpe in 2/100  (a correct test should be at or below ~10)
+
+====================================================================================================
+T10. Bootstrap block-length sensitivity (EW index, 144 trend rules)
+====================================================================================================
+  mean block 3 days                  return SPA p=0.310 (lower 0.307, upper 0.310)  best=MOM30-p3  most-sig=MOM30-p3 t=1.29 naive p=0.100
+  mean block 3 days                  sharpe SPA p=0.454 (lower 0.408, upper 0.454)  best=MOM30-p3  most-sig=MOM30-p3 t=1.47 naive p=0.074
+  mean block 10 days                 return SPA p=0.295 (lower 0.290, upper 0.295)  best=MOM30-p3  most-sig=MOM30-p3 t=1.36 naive p=0.092
+  mean block 10 days                 sharpe SPA p=0.364 (lower 0.326, upper 0.377)  best=MOM30-p3  most-sig=MOM30-p3 t=1.64 naive p=0.044
+  mean block 30 days                 return SPA p=0.255 (lower 0.245, upper 0.255)  best=MOM30-p3  most-sig=MOM30-p3 t=1.45 naive p=0.073
+  mean block 30 days                 sharpe SPA p=0.231 (lower 0.207, upper 0.244)  best=MOM30-p3  most-sig=MOM30-p3 t=1.96 naive p=0.016

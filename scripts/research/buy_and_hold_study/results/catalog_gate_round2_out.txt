@@ -1,0 +1,40 @@
+Round 2 - 35 coins, same dates per coin, to 2026-03-31
+
+strategy            med CAGR med Sharpe med maxDD  G1 coins  G2 folds beats B&H ret beats B&H Sharpe exposure  G3 adj p   verdict
+buy_and_hold          -29.6%       0.11     92.5%    0/35      0/175         0/35             0/35       nan%        -   reference
+drawdown_shield        -6.4%       0.05     75.3%   30/35    154/175        27/35            19/35       nan%        -   reference
+balanced_shield       -16.2%       0.06     82.5%   32/35    165/175        29/35            16/35       nan%        -   reference
+composite              -4.9%       0.03     52.0%   34/35    172/175        27/35            15/35        26%    0.009   PASS
+trend_400_member      -14.2%      -0.05     71.1%   30/35    159/175        26/35            11/35        34%        -   reference
+trend_200_member      -17.0%      -0.20     73.8%   26/35    156/175        20/35             9/35        36%        -   reference
+bull_regime            -1.8%       0.03     44.8%   35/35    175/175        28/35            18/35        12%    0.081   PASS
+donchian_480_240       +4.3%       0.30     53.4%   35/35    173/175        29/35            22/35        23%    0.009   PASS
+grid_10               -37.5%      -1.06     86.8%   24/35    175/175        12/35             0/35        25%    1.000   FAIL (G1, G3)
+grid_20               -28.9%      -0.78     76.1%   35/35    175/175        20/35             0/35        25%    0.405   FAIL (G3)
+grid_40                -8.3%      -0.05     48.6%   35/35    175/175        30/35            11/35        26%    1.000   FAIL (G3)
+
+BTC only (CAGR / Sharpe / maxDD; hold: CAGR / maxDD):
+  buy_and_hold        +15.8%   0.54   67.4%   hold  +15.8%  67.4%
+  drawdown_shield      -4.0%   0.05   53.3%   hold  +15.8%  67.4%
+  balanced_shield     +12.8%   0.51   54.5%   hold  +15.8%  67.4%
+  composite            -6.2%  -0.12   47.8%   hold  +15.9%  67.4%
+  trend_400_member     -3.9%   0.05   52.1%   hold  +15.9%  67.4%
+  trend_200_member    -30.2%  -0.90   81.1%   hold  +15.9%  67.4%
+  bull_regime          +1.4%   0.17   49.2%   hold  +15.9%  67.4%
+  donchian_480_240     +7.6%   0.39   41.1%   hold  +15.9%  67.4%
+  grid_10             -19.7%  -1.15   62.9%   hold  +12.7%  66.7%
+  grid_20              -0.4%   0.07   31.1%   hold  +12.7%  66.7%
+  grid_40              +0.5%   0.12   28.1%   hold  +12.7%  66.7%
+
+Equal-weight 35-coin portfolio (rebalanced daily): CAGR / maxDD
+  buy_and_hold        -18.9%   80.7%
+  drawdown_shield      +1.1%   56.2%
+  balanced_shield      -7.5%   70.3%
+  composite            -1.7%   39.1%
+  trend_400_member     -6.2%   51.5%
+  trend_200_member    -14.9%   57.8%
+  bull_regime          +2.9%   19.3%
+  donchian_480_240     +7.9%   29.4%
+  grid_10             -33.5%   82.0%
+  grid_20             -24.9%   71.0%
+  grid_40              -6.8%   33.6%

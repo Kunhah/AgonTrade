@@ -1,0 +1,17 @@
+                                     coins  turnover/yr  trades/yr  exposure   cagr  hold_cagr  sharpe  hold_sharpe  maxdd  hold_maxdd  calmar  hold_calmar  >hold cagr  >hold sharpe  >hold calmar  lower dd
+variant                  cash_yield                                                                                                                                                                          
+default                  0.00           35      104.698    477.494     0.259 -0.005     -0.319   0.167        0.102  0.471       0.925  -0.011       -0.348          30            21            30        35
+                         0.03           35      104.697    477.494     0.259  0.017     -0.319   0.227        0.102  0.458       0.925   0.033       -0.348          30            23            30        35
+confirm_2d               0.00           35       15.426     77.727     0.249  0.022     -0.319   0.238        0.102  0.489       0.925   0.037       -0.348          32            23            31        35
+                         0.03           35       15.425     77.727     0.249  0.046     -0.319   0.301        0.102  0.480       0.925   0.079       -0.348          32            24            32        35
+confirm_3d (sensitivity) 0.00           35       13.634     68.905     0.245 -0.009     -0.319   0.139        0.102  0.495       0.925  -0.016       -0.348          32            20            30        35
+                         0.03           35       13.633     68.905     0.245  0.014     -0.319   0.207        0.102  0.471       0.925   0.027       -0.348          32            22            31        35
+
+Paired Sharpe change vs default (no cash yield), coin by coin:
+  confirm_2d                 cash 0%: median -0.027, better on 15/35 coins
+  confirm_2d                 cash 3%: median +0.037, better on 20/35 coins
+  confirm_3d (sensitivity)   cash 0%: median -0.044, better on 14/35 coins
+  confirm_3d (sensitivity)   cash 3%: median +0.018, better on 21/35 coins
+  default                    cash 3%: median +0.062, better on 35/35 coins
+
+Caveats: in-sample (same 2022-07..2026-03 data the default was studied on); the 35-coin list is today's Binance survivors; the cash yield is an assumption, not live behaviour; this is not a gate run and claims nothing about beating buy-and-hold.

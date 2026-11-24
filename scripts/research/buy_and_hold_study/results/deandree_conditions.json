@@ -1,0 +1,1640 @@
+{
+ "caution": "DEANDREE (2020) 41 rules, replayed 2022-02..2026-03 on 35 coins (out of sample for the article). Descriptive, in-sample buckets labelled with the previous day's regime; a hypothesis, not an edge.",
+ "spa": {
+  "equal-weight basket": {
+   "p_return": 0.202,
+   "p_sharpe": 0.439,
+   "best": "ma20d_slope_EMA"
+  },
+  "BTC": {
+   "p_return": 0.781,
+   "p_sharpe": 0.8315,
+   "best": "ma20d_slope_WMA"
+  }
+ },
+ "by_range": {
+  "Jan 2022 - Mar 2026 (all)": {
+   "hold": -0.5674040018158631,
+   "best": "xma_5d40d_WVMA",
+   "best_v": 0.7942934723742523,
+   "median": -0.07828114893001002,
+   "beat": 40.0,
+   "btc_beat": 16.0,
+   "btc_hold": 0.461177127207105
+  },
+  "Jan 2023 - Mar 2026": {
+   "hold": 0.42938929391417036,
+   "best": "xma_5d40d_WVMA",
+   "best_v": 1.8445149219900778,
+   "median": 0.5616548368880853,
+   "beat": 25.0,
+   "btc_beat": 0.0,
+   "btc_hold": 3.126484718364331
+  },
+  "Jan 2024 - Mar 2026": {
+   "hold": -0.389263263587043,
+   "best": "bb_breakout_5d_LRC",
+   "best_v": 0.08346651336310622,
+   "median": -0.21349914286555577,
+   "beat": 37.0,
+   "btc_beat": 6.0,
+   "btc_hold": 0.6132581662875758
+  },
+  "2022 (bear)": {
+   "hold": -0.6859396784483387,
+   "best": "ma20d_slope_LRC",
+   "best_v": -0.10645651332773962,
+   "median": -0.3243762355435686,
+   "beat": 41.0,
+   "btc_beat": 41.0,
+   "btc_hold": -0.6459026927436948
+  },
+  "2023": {
+   "hold": 2.2583829157107584,
+   "best": "xma_5d40d_TEMA",
+   "best_v": 1.7003529224541518,
+   "median": 1.3270934295822059,
+   "beat": 0.0,
+   "btc_beat": 0.0,
+   "btc_hold": 1.5578576353096572
+  },
+  "2024": {
+   "hold": 0.6074054268680029,
+   "best": "xma_5d40d_ZLEMA",
+   "best_v": 1.054955506130548,
+   "median": 0.6779571006912356,
+   "beat": 23.0,
+   "btc_beat": 0.0,
+   "btc_hold": 1.2123409882369738
+  },
+  "2025": {
+   "hold": -0.5761127565774643,
+   "best": "xma_5d40d_WVMA",
+   "best_v": -0.16298350927967736,
+   "median": -0.48471853385074387,
+   "beat": 35.0,
+   "btc_beat": 6.0,
+   "btc_hold": -0.061617514988946964
+  }
+ },
+ "rules": {
+  "xma_5d40d_EMA": {
+   "overall": {
+    "ann_return": 0.1268,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.926,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1176,
+     "hold_ann_return": 0.5174,
+     "excess": -0.635,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": -0.2851,
+     "hold_ann_return": -0.2791,
+     "excess": -0.006,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3815,
+     "hold_ann_return": 0.3557,
+     "excess": 0.0258,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.3578,
+     "hold_ann_return": 0.1437,
+     "excess": 0.2141,
+     "n": 18190
+    }
+   }
+  },
+  "price_over_ma30d_EMA": {
+   "overall": {
+    "ann_return": 0.1383,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.874,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1507,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6681,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.0461,
+     "hold_ann_return": -0.2791,
+     "excess": 0.3251,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2231,
+     "hold_ann_return": 0.3557,
+     "excess": -0.1326,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.3479,
+     "hold_ann_return": 0.1437,
+     "excess": 0.2042,
+     "n": 18190
+    }
+   }
+  },
+  "ma20d_slope_EMA": {
+   "overall": {
+    "ann_return": 0.2116,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.931,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1456,
+     "hold_ann_return": 0.5174,
+     "excess": -0.663,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2281,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5072,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3068,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0489,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.3886,
+     "hold_ann_return": 0.1437,
+     "excess": 0.245,
+     "n": 18190
+    }
+   }
+  },
+  "xma_5d40d_LRC": {
+   "overall": {
+    "ann_return": 0.0484,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.857,
+    "g2": 0.92,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.121,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6384,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2561,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5352,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2898,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0659,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.0794,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0642,
+     "n": 18190
+    }
+   }
+  },
+  "price_over_ma30d_LRC": {
+   "overall": {
+    "ann_return": -0.0398,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.771,
+    "g2": 0.834,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1758,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6932,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.4047,
+     "hold_ann_return": -0.2791,
+     "excess": 0.6838,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": -0.0856,
+     "hold_ann_return": 0.3557,
+     "excess": -0.4413,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": -0.0473,
+     "hold_ann_return": 0.1437,
+     "excess": -0.1909,
+     "n": 18190
+    }
+   }
+  },
+  "ma20d_slope_LRC": {
+   "overall": {
+    "ann_return": 0.104,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.857,
+    "g2": 0.903,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.0708,
+     "hold_ann_return": 0.5174,
+     "excess": -0.5882,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.3079,
+     "hold_ann_return": -0.2791,
+     "excess": 0.587,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2596,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0961,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.0439,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0997,
+     "n": 18190
+    }
+   }
+  },
+  "xma_5d40d_HMA": {
+   "overall": {
+    "ann_return": 0.1032,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.971,
+    "g2": 0.926,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": 0.1177,
+     "hold_ann_return": 0.5174,
+     "excess": -0.3997,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.5508,
+     "hold_ann_return": -0.2791,
+     "excess": 0.8299,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.1594,
+     "hold_ann_return": 0.3557,
+     "excess": -0.1963,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.0051,
+     "hold_ann_return": 0.1437,
+     "excess": -0.1386,
+     "n": 18190
+    }
+   }
+  },
+  "price_over_ma30d_HMA": {
+   "overall": {
+    "ann_return": -0.0506,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.8,
+    "g2": 0.817,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1048,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6222,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2378,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5169,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": -0.1076,
+     "hold_ann_return": 0.3557,
+     "excess": -0.4633,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": -0.0095,
+     "hold_ann_return": 0.1437,
+     "excess": -0.1532,
+     "n": 18190
+    }
+   }
+  },
+  "ma20d_slope_HMA": {
+   "overall": {
+    "ann_return": 0.1229,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.926,
+    "g3_p_adj": 0.894,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1607,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6781,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2765,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5556,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2454,
+     "hold_ann_return": 0.3557,
+     "excess": -0.1103,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.1169,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0267,
+     "n": 18190
+    }
+   }
+  },
+  "xma_5d40d_WMA": {
+   "overall": {
+    "ann_return": 0.1552,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.926,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1873,
+     "hold_ann_return": 0.5174,
+     "excess": -0.7047,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": -0.126,
+     "hold_ann_return": -0.2791,
+     "excess": 0.1531,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.4512,
+     "hold_ann_return": 0.3557,
+     "excess": 0.0955,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.3718,
+     "hold_ann_return": 0.1437,
+     "excess": 0.2281,
+     "n": 18190
+    }
+   }
+  },
+  "price_over_ma30d_WMA": {
+   "overall": {
+    "ann_return": 0.0457,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.829,
+    "g2": 0.823,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.3318,
+     "hold_ann_return": 0.5174,
+     "excess": -0.8492,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.1271,
+     "hold_ann_return": -0.2791,
+     "excess": 0.4062,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.1209,
+     "hold_ann_return": 0.3557,
+     "excess": -0.2348,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.2103,
+     "hold_ann_return": 0.1437,
+     "excess": 0.0667,
+     "n": 18190
+    }
+   }
+  },
+  "ma20d_slope_WMA": {
+   "overall": {
+    "ann_return": 0.166,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.92,
+    "g3_p_adj": 0.335,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.2397,
+     "hold_ann_return": 0.5174,
+     "excess": -0.7571,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2202,
+     "hold_ann_return": -0.2791,
+     "excess": 0.4992,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3454,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0103,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.3144,
+     "hold_ann_return": 0.1437,
+     "excess": 0.1708,
+     "n": 18190
+    }
+   }
+  },
+  "xma_5d40d_KAMA": {
+   "overall": {
+    "ann_return": 0.1141,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.92,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1051,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6225,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.041,
+     "hold_ann_return": -0.2791,
+     "excess": 0.32,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3404,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0153,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.2398,
+     "hold_ann_return": 0.1437,
+     "excess": 0.0962,
+     "n": 18190
+    }
+   }
+  },
+  "price_over_ma30d_KAMA": {
+   "overall": {
+    "ann_return": -0.059,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.686,
+    "g2": 0.823,
+    "g3_p_adj": null,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.5264,
+     "hold_ann_return": 0.5174,
+     "excess": -1.0438,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2926,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5717,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.0155,
+     "hold_ann_return": 0.3557,
+     "excess": -0.3402,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.0253,
+     "hold_ann_return": 0.1437,
+     "excess": -0.1184,
+     "n": 18190
+    }
+   }
+  },
+  "ma20d_slope_KAMA": {
+   "overall": {
+    "ann_return": 0.1095,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.931,
+    "g3_p_adj": 0.335,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.3275,
+     "hold_ann_return": 0.5174,
+     "excess": -0.8449,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.478,
+     "hold_ann_return": -0.2791,
+     "excess": 0.7571,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3018,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0539,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.1302,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0135,
+     "n": 18190
+    }
+   }
+  },
+  "xma_5d40d_SuperSmoother": {
+   "overall": {
+    "ann_return": 0.0527,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.897,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.2704,
+     "hold_ann_return": 0.5174,
+     "excess": -0.7878,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.0661,
+     "hold_ann_return": -0.2791,
+     "excess": 0.3452,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2866,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0691,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.1901,
+     "hold_ann_return": 0.1437,
+     "excess": 0.0465,
+     "n": 18190
+    }
+   }
+  },
+  "price_over_ma30d_SuperSmoother": {
+   "overall": {
+    "ann_return": 0.0132,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.829,
+    "g2": 0.834,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.4066,
+     "hold_ann_return": 0.5174,
+     "excess": -0.924,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.334,
+     "hold_ann_return": -0.2791,
+     "excess": 0.6131,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.0662,
+     "hold_ann_return": 0.3557,
+     "excess": -0.2895,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.1291,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0146,
+     "n": 18190
+    }
+   }
+  },
+  "ma20d_slope_SuperSmoother": {
+   "overall": {
+    "ann_return": 0.0891,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.869,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.0973,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6147,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.0827,
+     "hold_ann_return": -0.2791,
+     "excess": 0.3618,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2704,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0853,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.1529,
+     "hold_ann_return": 0.1437,
+     "excess": 0.0092,
+     "n": 18190
+    }
+   }
+  },
+  "xma_5d40d_WVMA": {
+   "overall": {
+    "ann_return": 0.209,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.954,
+    "g3_p_adj": 0.224,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.0281,
+     "hold_ann_return": 0.5174,
+     "excess": -0.5455,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": -0.2308,
+     "hold_ann_return": -0.2791,
+     "excess": 0.0482,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.5372,
+     "hold_ann_return": 0.3557,
+     "excess": 0.1815,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.4277,
+     "hold_ann_return": 0.1437,
+     "excess": 0.2841,
+     "n": 18190
+    }
+   }
+  },
+  "price_over_ma30d_WVMA": {
+   "overall": {
+    "ann_return": 0.0785,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.891,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.2773,
+     "hold_ann_return": 0.5174,
+     "excess": -0.7947,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": -0.0104,
+     "hold_ann_return": -0.2791,
+     "excess": 0.2686,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.1292,
+     "hold_ann_return": 0.3557,
+     "excess": -0.2265,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.2902,
+     "hold_ann_return": 0.1437,
+     "excess": 0.1465,
+     "n": 18190
+    }
+   }
+  },
+  "ma20d_slope_WVMA": {
+   "overall": {
+    "ann_return": 0.1473,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.943,
+    "g3_p_adj": 0.224,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.2944,
+     "hold_ann_return": 0.5174,
+     "excess": -0.8118,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": -0.0176,
+     "hold_ann_return": -0.2791,
+     "excess": 0.2615,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.4807,
+     "hold_ann_return": 0.3557,
+     "excess": 0.125,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.3441,
+     "hold_ann_return": 0.1437,
+     "excess": 0.2004,
+     "n": 18190
+    }
+   }
+  },
+  "xma_5d40d_TEMA": {
+   "overall": {
+    "ann_return": 0.0949,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.897,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1522,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6696,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2815,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5606,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3096,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0461,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.1135,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0302,
+     "n": 18190
+    }
+   }
+  },
+  "price_over_ma30d_TEMA": {
+   "overall": {
+    "ann_return": -0.1269,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.743,
+    "g2": 0.84,
+    "g3_p_adj": null,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.3458,
+     "hold_ann_return": 0.5174,
+     "excess": -0.8632,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.1627,
+     "hold_ann_return": -0.2791,
+     "excess": 0.4418,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": -0.0231,
+     "hold_ann_return": 0.3557,
+     "excess": -0.3788,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": -0.0063,
+     "hold_ann_return": 0.1437,
+     "excess": -0.1499,
+     "n": 18190
+    }
+   }
+  },
+  "ma20d_slope_TEMA": {
+   "overall": {
+    "ann_return": 0.057,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.914,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.3877,
+     "hold_ann_return": 0.5174,
+     "excess": -0.9051,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.4179,
+     "hold_ann_return": -0.2791,
+     "excess": 0.6969,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2305,
+     "hold_ann_return": 0.3557,
+     "excess": -0.1252,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.0831,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0606,
+     "n": 18190
+    }
+   }
+  },
+  "xma_5d40d_ZLEMA": {
+   "overall": {
+    "ann_return": 0.0796,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.857,
+    "g2": 0.897,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": 0.0345,
+     "hold_ann_return": 0.5174,
+     "excess": -0.4829,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2028,
+     "hold_ann_return": -0.2791,
+     "excess": 0.4819,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2555,
+     "hold_ann_return": 0.3557,
+     "excess": -0.1002,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.0484,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0953,
+     "n": 18190
+    }
+   }
+  },
+  "price_over_ma30d_ZLEMA": {
+   "overall": {
+    "ann_return": -0.0419,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.686,
+    "g2": 0.806,
+    "g3_p_adj": null,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1365,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6539,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.1924,
+     "hold_ann_return": -0.2791,
+     "excess": 0.4715,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": -0.0834,
+     "hold_ann_return": 0.3557,
+     "excess": -0.4391,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.0407,
+     "hold_ann_return": 0.1437,
+     "excess": -0.1029,
+     "n": 18190
+    }
+   }
+  },
+  "ma20d_slope_ZLEMA": {
+   "overall": {
+    "ann_return": 0.0316,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.857,
+    "g2": 0.891,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.374,
+     "hold_ann_return": 0.5174,
+     "excess": -0.8914,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.385,
+     "hold_ann_return": -0.2791,
+     "excess": 0.664,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.0659,
+     "hold_ann_return": 0.3557,
+     "excess": -0.2898,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.1164,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0272,
+     "n": 18190
+    }
+   }
+  },
+  "bb_breakout_3d_EMA": {
+   "overall": {
+    "ann_return": 0.0816,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.931,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.3396,
+     "hold_ann_return": 0.5174,
+     "excess": -0.857,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2471,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5262,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3599,
+     "hold_ann_return": 0.3557,
+     "excess": 0.0042,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.1216,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0221,
+     "n": 18190
+    }
+   }
+  },
+  "bb_breakout_3d_LRC": {
+   "overall": {
+    "ann_return": 0.0959,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.874,
+    "g3_p_adj": 0.782,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.316,
+     "hold_ann_return": 0.5174,
+     "excess": -0.8334,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2633,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5424,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.28,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0757,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.0937,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0499,
+     "n": 18190
+    }
+   }
+  },
+  "bb_breakout_3d_SuperSmoother": {
+   "overall": {
+    "ann_return": 0.1169,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.891,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.3192,
+     "hold_ann_return": 0.5174,
+     "excess": -0.8366,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.3839,
+     "hold_ann_return": -0.2791,
+     "excess": 0.663,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.283,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0727,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.1187,
+     "hold_ann_return": 0.1437,
+     "excess": -0.0249,
+     "n": 18190
+    }
+   }
+  },
+  "bb_breakout_5d_EMA": {
+   "overall": {
+    "ann_return": 0.1072,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.891,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.3459,
+     "hold_ann_return": 0.5174,
+     "excess": -0.8633,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.1964,
+     "hold_ann_return": -0.2791,
+     "excess": 0.4755,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2679,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0878,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.3042,
+     "hold_ann_return": 0.1437,
+     "excess": 0.1605,
+     "n": 18190
+    }
+   }
+  },
+  "bb_breakout_5d_LRC": {
+   "overall": {
+    "ann_return": 0.1854,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.931,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.3264,
+     "hold_ann_return": 0.5174,
+     "excess": -0.8438,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.3115,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5906,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.4161,
+     "hold_ann_return": 0.3557,
+     "excess": 0.0604,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.375,
+     "hold_ann_return": 0.1437,
+     "excess": 0.2313,
+     "n": 18190
+    }
+   }
+  },
+  "bb_breakout_5d_SuperSmoother": {
+   "overall": {
+    "ann_return": 0.1585,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.943,
+    "g2": 0.937,
+    "g3_p_adj": 0.447,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.3436,
+     "hold_ann_return": 0.5174,
+     "excess": -0.861,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.2816,
+     "hold_ann_return": -0.2791,
+     "excess": 0.5607,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3781,
+     "hold_ann_return": 0.3557,
+     "excess": 0.0224,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.3642,
+     "hold_ann_return": 0.1437,
+     "excess": 0.2206,
+     "n": 18190
+    }
+   }
+  },
+  "hilo_5d": {
+   "overall": {
+    "ann_return": 0.0832,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.92,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.4903,
+     "hold_ann_return": 0.5174,
+     "excess": -1.0077,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.1846,
+     "hold_ann_return": -0.2791,
+     "excess": 0.4637,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3131,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0426,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.2547,
+     "hold_ann_return": 0.1437,
+     "excess": 0.111,
+     "n": 18190
+    }
+   }
+  },
+  "hilo_10d": {
+   "overall": {
+    "ann_return": 0.1248,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.914,
+    "g2": 0.897,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1886,
+     "hold_ann_return": 0.5174,
+     "excess": -0.706,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.1773,
+     "hold_ann_return": -0.2791,
+     "excess": 0.4564,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2275,
+     "hold_ann_return": 0.3557,
+     "excess": -0.1282,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.2681,
+     "hold_ann_return": 0.1437,
+     "excess": 0.1244,
+     "n": 18190
+    }
+   }
+  },
+  "regression_slope_5d": {
+   "overall": {
+    "ann_return": 0.0489,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.949,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.4825,
+     "hold_ann_return": 0.5174,
+     "excess": -0.9999,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.455,
+     "hold_ann_return": -0.2791,
+     "excess": 0.7341,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.283,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0727,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.0317,
+     "hold_ann_return": 0.1437,
+     "excess": -0.112,
+     "n": 18190
+    }
+   }
+  },
+  "regression_slope_10d": {
+   "overall": {
+    "ann_return": 0.149,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.971,
+    "g2": 0.903,
+    "g3_p_adj": 0.112,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.1533,
+     "hold_ann_return": 0.5174,
+     "excess": -0.6707,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.0655,
+     "hold_ann_return": -0.2791,
+     "excess": 0.3446,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.2775,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0782,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.3136,
+     "hold_ann_return": 0.1437,
+     "excess": 0.1699,
+     "n": 18190
+    }
+   }
+  },
+  "regression_slope_15d": {
+   "overall": {
+    "ann_return": 0.1533,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.931,
+    "g3_p_adj": 0.335,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": 0.0472,
+     "hold_ann_return": 0.5174,
+     "excess": -0.4702,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": 0.021,
+     "hold_ann_return": -0.2791,
+     "excess": 0.3,
+     "n": 7837
+    },
+    "bull/high": {
+     "ann_return": 0.3256,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0301,
+     "n": 11292
+    },
+    "bull/low": {
+     "ann_return": 0.2426,
+     "hold_ann_return": 0.1437,
+     "excess": 0.0989,
+     "n": 18190
+    }
+   }
+  },
+  "supertrend_5d_x1.5": {
+   "overall": {
+    "ann_return": 0.1067,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.857,
+    "g2": 0.88,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.5738,
+     "hold_ann_return": 0.5174,
+     "excess": -1.0912,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": -0.1559,
+     "hold_ann_return": -0.2791,
+     "excess": 0.1232,
+     "n": 7836
+    },
+    "bull/high": {
+     "ann_return": 0.3197,
+     "hold_ann_return": 0.3557,
+     "excess": -0.036,
+     "n": 11291
+    },
+    "bull/low": {
+     "ann_return": 0.5705,
+     "hold_ann_return": 0.1437,
+     "excess": 0.4269,
+     "n": 18188
+    }
+   }
+  },
+  "supertrend_5d_x2.0": {
+   "overall": {
+    "ann_return": 0.1755,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.943,
+    "g2": 0.931,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.447,
+     "hold_ann_return": 0.5174,
+     "excess": -0.9644,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": -0.2347,
+     "hold_ann_return": -0.2791,
+     "excess": 0.0444,
+     "n": 7836
+    },
+    "bull/high": {
+     "ann_return": 0.429,
+     "hold_ann_return": 0.3557,
+     "excess": 0.0733,
+     "n": 11291
+    },
+    "bull/low": {
+     "ann_return": 0.6359,
+     "hold_ann_return": 0.1437,
+     "excess": 0.4923,
+     "n": 18188
+    }
+   }
+  },
+  "supertrend_5d_x2.5": {
+   "overall": {
+    "ann_return": 0.1589,
+    "hold_ann_return": 0.0785
+   },
+   "gate": {
+    "g1": 0.886,
+    "g2": 0.88,
+    "g3_p_adj": 1.0,
+    "verdict": "FAIL"
+   },
+   "regime": {
+    "bear/high": {
+     "ann_return": -0.535,
+     "hold_ann_return": 0.5174,
+     "excess": -1.0524,
+     "n": 8874
+    },
+    "bear/low": {
+     "ann_return": -0.2887,
+     "hold_ann_return": -0.2791,
+     "excess": -0.0096,
+     "n": 7836
+    },
+    "bull/high": {
+     "ann_return": 0.2981,
+     "hold_ann_return": 0.3557,
+     "excess": -0.0576,
+     "n": 11291
+    },
+    "bull/low": {
+     "ann_return": 0.7104,
+     "hold_ann_return": 0.1437,
+     "excess": 0.5667,
+     "n": 18188
+    }
+   }
+  }
+ }
+}

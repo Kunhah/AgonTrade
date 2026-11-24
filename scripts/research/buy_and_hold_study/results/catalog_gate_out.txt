@@ -1,0 +1,49 @@
+Catalog publication gate - 35 coins, hourly, to 2026-03-31, 15 bps per leg
+
+Gate: G1 >= 75% coins lower maxDD | G2 >= 75% folds lower maxDD | G3 random-timing p (x3 Bonferroni) < 0.1
+
+== drawdown_shield: PASS ==
+  G1 coins with lower maxDD : 30/35 = 86%
+  G2 folds with lower maxDD : 155/175 = 89%
+  G3 avg maxDD 70.6% vs random-timing median 82.2%  p=0.001  adjusted p=0.003
+  Median maxDD 75.3% vs hold 93.6% | median CAGR -9.2% vs hold -33.4% | beats hold on return in 29/35 coins
+  Time in uptrend 42% | crossings per year 199
+    BTCUSDT  CAGR  -5.4% (hold +12.0%)  maxDD 53.3% (hold 67.4%)
+    ETHUSDT  CAGR  +7.7% (hold  -9.7%)  maxDD 47.1% (hold 74.5%)
+    SOLUSDT  CAGR  +9.6% (hold -12.0%)  maxDD 67.6% (hold 94.2%)
+    worst coins (maxDD rule - hold): LTCUSDT +10.2%, XRPUSDT +19.0%, TRXUSDT +20.4%
+
+== drawdown_shield_fast: FAIL ==
+  G1 coins with lower maxDD : 26/35 = 74%
+  G2 folds with lower maxDD : 153/175 = 87%
+  G3 avg maxDD 75.1% vs random-timing median 86.8%  p=0.001  adjusted p=0.003
+  Median maxDD 75.0% vs hold 94.5% | median CAGR -19.0% vs hold -31.2% | beats hold on return in 26/35 coins
+  Time in uptrend 44% | crossings per year 291
+    BTCUSDT  CAGR -31.7% (hold +12.3%)  maxDD 80.6% (hold 67.4%)
+    ETHUSDT  CAGR -26.3% (hold  -8.9%)  maxDD 77.9% (hold 74.5%)
+    SOLUSDT  CAGR  +2.1% (hold -11.6%)  maxDD 65.8% (hold 94.7%)
+    worst coins (maxDD rule - hold): XRPUSDT +21.7%, TRXUSDT +22.0%, LTCUSDT +23.4%
+
+== balanced_shield: PASS ==
+  G1 coins with lower maxDD : 32/35 = 91%
+  G2 folds with lower maxDD : 165/175 = 94%
+  G3 avg maxDD 79.1% vs random-timing median 81.1%  p=0.006  adjusted p=0.018
+  Median maxDD 82.5% vs hold 92.5% | median CAGR -16.3% vs hold -29.6% | beats hold on return in 29/35 coins
+  Time in uptrend 39% | crossings per year 132
+    BTCUSDT  CAGR +12.8% (hold +15.9%)  maxDD 54.5% (hold 67.4%)
+    ETHUSDT  CAGR  +8.7% (hold  -5.6%)  maxDD 51.2% (hold 74.5%)
+    SOLUSDT  CAGR +12.7% (hold  -4.2%)  maxDD 84.3% (hold 94.2%)
+    worst coins (maxDD rule - hold): LTCUSDT +1.5%, BNBUSDT +2.5%, TRXUSDT +4.4%
+
+Sanity check - the same presets with their timing randomly shuffled (should NOT pass G3):
+  drawdown_shield        adjusted p=1.000
+  drawdown_shield_fast   adjusted p=1.000
+  balanced_shield        adjusted p=0.051
+
+Late check, BTC/ETH 2026-04-01..2026-07-31 (4 months, informational only):
+  drawdown_shield        BTCUSDT  return -10.1% vs hold  -8.0%   maxDD 22.9% vs hold 29.4%
+  drawdown_shield        ETHUSDT  return  -0.7% vs hold -11.9%   maxDD 20.9% vs hold 37.9%
+  drawdown_shield_fast   BTCUSDT  return  -6.6% vs hold  -8.0%   maxDD 15.7% vs hold 29.4%
+  drawdown_shield_fast   ETHUSDT  return -21.4% vs hold -11.9%   maxDD 29.5% vs hold 37.9%
+  balanced_shield        BTCUSDT  return  -4.5% vs hold  -8.0%   maxDD 19.7% vs hold 29.4%
+  balanced_shield        ETHUSDT  return  -1.2% vs hold -11.9%   maxDD 23.1% vs hold 37.9%

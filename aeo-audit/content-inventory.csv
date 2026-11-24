@@ -1,0 +1,105 @@
+url,type,purpose,title,words,dup_with_siblings,expertise,verdict,issues
+https://agontrade.io/en-us/,home,navigational/commercial,"Agon | Crypto trading bots and arbitrage terminal, tested before they trade",1727,0.03,table,keep,
+https://agontrade.io/pt-br/,home,navigational/commercial,"Agon | Robôs de trading cripto e terminal de arbitragem, testados antes de operar",1854,0.03,table,keep,
+https://agontrade.io/es/,home,navigational/commercial,"Agon | Bots de trading cripto y terminal de arbitraje, probados antes de operar",1878,0.03,table,keep,
+https://agontrade.io/en-us/blog/,blog,informational: research article,Agon Research | Crypto strategy backtests and methodology,466,0.61,none,inaccurate,inaccurate/off-positioning: beginner-friendly
+https://agontrade.io/en-us/blog/3-5-million-crypto-backtests/,blog,informational: research article,We Tested 3.5 Million Crypto Strategies. Here Is What Actually Survived | Agon Research,388,0.11,dated 2026-08-07,keep,
+https://agontrade.io/en-us/blog/locked-holdout-backtesting/,blog,informational: research article,The Biggest Backtesting Mistake: Looking at Your Holdout Twice | Agon Research,366,0.13,dated 2026-08-07,keep,
+https://agontrade.io/en-us/blog/deflated-sharpe-ratio/,blog,informational: research article,Deflated Sharpe Ratio: Why a Great Backtest Score Can Mean Nothing | Agon Research,323,0.13,dated 2026-08-07,keep,
+https://agontrade.io/en-us/blog/why-crypto-indicators-fail/,blog,informational: research article,Why Most Crypto Trading Indicators Do Not Survive Honest Testing | Agon Research,342,0.19,dated 2026-08-07,keep,
+https://agontrade.io/en-us/blog/overfitting-algorithmic-trading/,blog,informational: research article,What Is Overfitting in Algorithmic Trading? | Agon Research,352,0.13,dated 2026-08-07,keep,
+https://agontrade.io/en-us/blog/funding-rates-explained/,blog,informational: research article,Funding Rates Explained: What Perpetual Futures Crowding Can Tell You | Agon Research,359,0.12,dated 2026-08-07,inaccurate,inaccurate/off-positioning: beginner-friendly
+https://agontrade.io/en-us/blog/order-flow-imbalance-explained/,blog,informational: research article,Order Flow Imbalance Explained: Reading Aggressive Crypto Trading | Agon Research,339,0.13,dated 2026-08-07,inaccurate,inaccurate/off-positioning: beginner-friendly
+https://agontrade.io/en-us/blog/risk-management-beats-prediction/,blog,informational: research article,Why Risk Management Beats Prediction in Crypto Trading | Agon Research,321,0.16,dated 2026-08-07,keep,
+https://agontrade.io/en-us/blog/drawdown-more-important-than-win-rate/,blog,informational: research article,Why Drawdown Matters More Than Win Rate | Agon Research,335,0.16,dated 2026-08-07,keep,
+https://agontrade.io/en-us/blog/crypto-market-regimes/,blog,informational: research article,Why Crypto Market Regimes Matter More Than Entry Signals | Agon Research,336,0.13,dated 2026-08-07,keep,
+https://agontrade.io/en-us/blog/grid-bots-bear-market-tool/,blog,informational: research article,"Grid Bots Are a Range and Bear-Market Tool, Not a Bull-Market Engine | Agon Research",340,0.19,dated 2026-08-07,keep,
+https://agontrade.io/en-us/blog/trend-following-crash-insurance/,blog,informational: research article,"Trend Following Is Crash Insurance, Not a Free Source of Alpha | Agon Research",314,0.15,dated 2026-08-07,keep,
+https://agontrade.io/pt-br/blog/,blog,informational: research article,Agon Pesquisa | Backtests e metodologia de estratégias cripto,478,0.61,none,inaccurate,inaccurate/off-positioning: beginner-friendly
+https://agontrade.io/es/blog/,blog,informational: research article,Agon Investigación | Backtests y metodología de estrategias cripto,477,0.61,none,inaccurate,inaccurate/off-positioning: beginner-friendly
+https://agontrade.io/en-us/news/,news,news hub,News & product updates | Agon,9,1.0,none,thin,thin: 9 words
+https://agontrade.io/pt-br/news/,news,news hub,News & product updates | Agon,9,1.0,none,thin,thin: 9 words
+https://agontrade.io/es/news/,news,news hub,News & product updates | Agon,9,1.0,none,thin,thin: 9 words
+https://agontrade.io/en-us/freebies/,freebies,lead magnet,Free Trading Guides | Agon,910,0,none,keep,
+https://agontrade.io/pt-br/freebies/,freebies,lead magnet,Guias gratuitos de trading | Agon,922,0.01,none,keep,
+https://agontrade.io/es/freebies/,freebies,lead magnet,Guías gratuitas de trading | Agon,931,0.01,none,keep,
+https://agontrade.io/en-us/tools/,tools,commercial: free tool,Free Trading Tools | Agon,213,0.24,none,thin,thin: 213 words
+https://agontrade.io/en-us/tools/position-size/,tools,commercial: free tool,Free Position Size Calculator | Agon,156,0.24,none,thin,thin: 156 words
+https://agontrade.io/en-us/tools/trade-journal/,tools,commercial: free tool,Free Trade Journal Analyzer | Agon,158,0.24,none,thin,thin: 158 words
+https://agontrade.io/en-us/tools/portfolio-backtest/,tools,commercial: free tool,Free Buy and Hold Portfolio Backtest | Agon,423,0.12,FAQPage,keep,
+https://agontrade.io/en-us/tools/chart-reader/,tools,commercial: free tool,Free Chart Screenshot Reader | Agon,469,0.17,FAQPage,keep,
+https://agontrade.io/pt-br/tools/,tools,commercial: free tool,Ferramentas gratuitas de trading | Agon,229,0.24,none,thin,thin: 229 words
+https://agontrade.io/pt-br/tools/position-size/,tools,commercial: free tool,Calculadora gratuita de tamanho de posicao | Agon,165,0.24,none,thin,thin: 165 words
+https://agontrade.io/pt-br/tools/trade-journal/,tools,commercial: free tool,Analisador gratuito de diario de trades | Agon,164,0.22,none,thin,thin: 164 words
+https://agontrade.io/pt-br/tools/portfolio-backtest/,tools,commercial: free tool,Backtest gratuito de carteira comprar e segurar | Agon,425,0.12,FAQPage,keep,
+https://agontrade.io/pt-br/tools/chart-reader/,tools,commercial: free tool,Leitor gratuito de prints de grafico | Agon,482,0.17,FAQPage,keep,
+https://agontrade.io/es/tools/,tools,commercial: free tool,Herramientas gratuitas de trading | Agon,235,0.23,none,thin,thin: 235 words
+https://agontrade.io/es/tools/position-size/,tools,commercial: free tool,Calculadora gratuita de tamano de posicion | Agon,167,0.23,none,thin,thin: 167 words
+https://agontrade.io/es/tools/trade-journal/,tools,commercial: free tool,Analizador gratuito de diario de operaciones | Agon,169,0.23,none,thin,thin: 169 words
+https://agontrade.io/es/tools/portfolio-backtest/,tools,commercial: free tool,Backtest gratuito de cartera de comprar y mantener | Agon,440,0.12,FAQPage,keep,
+https://agontrade.io/es/tools/chart-reader/,tools,commercial: free tool,Lector gratuito de capturas de graficos | Agon,483,0.17,FAQPage,keep,
+https://agontrade.io/en-us/arbitrage-terminal/,arbitrage-terminal,commercial: arbitrage product,"Arbitrage Terminal: crypto funding rates and spreads, net of fees | Agon",808,0.0,FAQPage,inaccurate,inaccurate/off-positioning: is crypto arbitrage risk-free
+https://agontrade.io/pt-br/arbitrage-terminal/,arbitrage-terminal,commercial: arbitrage product,"Terminal de Arbitragem: funding e spreads cripto, líquidos de taxas | Agon",873,0.0,FAQPage,keep,
+https://agontrade.io/es/arbitrage-terminal/,arbitrage-terminal,commercial: arbitrage product,"Terminal de Arbitraje: funding y spreads cripto, netos de comisiones | Agon",891,0.0,FAQPage,keep,
+https://agontrade.io/en-us/affiliate/,affiliate,affiliate,Affiliate Program | Agon,155,0.25,none,thin,thin: 155 words
+https://agontrade.io/pt-br/affiliate/,affiliate,affiliate,Programa de afiliados | Agon,159,0.26,none,thin,thin: 159 words
+https://agontrade.io/es/affiliate/,affiliate,affiliate,Programa de afiliados | Agon,161,0.26,none,thin,thin: 161 words
+https://agontrade.io/en-us/support/,support,support,Support & FAQ — Agon,236,0,none,thin,thin: 236 words
+https://agontrade.io/pt-br/support/,support,support,Suporte e FAQ — Agon,247,0,none,thin,thin: 247 words
+https://agontrade.io/es/support/,support,support,Soporte y FAQ — Agon,246,0,none,thin,thin: 246 words
+https://agontrade.io/en-us/privacy/,privacy,privacy,Privacy Policy | Agon,562,0,none,keep,
+https://agontrade.io/pt-br/privacy/,privacy,privacy,Política de privacidade | Agon,564,0.0,none,keep,
+https://agontrade.io/es/privacy/,privacy,privacy,Política de privacidad | Agon,548,0.0,none,keep,
+https://agontrade.io/en-us/terms/,terms,terms,Terms of Service | Agon,848,0,none,keep,
+https://agontrade.io/pt-br/terms/,terms,terms,Termos de serviço | Agon,864,0.0,none,keep,
+https://agontrade.io/es/terms/,terms,terms,Términos de servicio | Agon,881,0.0,none,keep,
+https://agontrade.io/en-us/broker-api-guide/,broker-api-guide,broker-api-guide,Connect your exchange (API keys) | Agon,313,0.03,1 external sources,keep,
+https://agontrade.io/pt-br/broker-api-guide/,broker-api-guide,broker-api-guide,Conecte sua exchange (chaves de API) | Agon,335,0.03,1 external sources,keep,
+https://agontrade.io/es/broker-api-guide/,broker-api-guide,broker-api-guide,Conecta tu exchange (claves de API) | Agon,340,0.03,1 external sources,keep,
+https://agontrade.io/en-us/bot-json-guide/,bot-json-guide,bot-json-guide,Advanced Bot Options & Raw JSON Reference | Agon,2330,0.11,none,keep,
+https://agontrade.io/pt-br/bot-json-guide/,bot-json-guide,bot-json-guide,Opções Avançadas de Bot e Referência de JSON Bruto | Agon,2689,0.14,none,keep,
+https://agontrade.io/es/bot-json-guide/,bot-json-guide,bot-json-guide,Opciones Avanzadas de Bot y Referencia de JSON Crudo | Agon,2795,0.14,none,keep,
+https://agontrade.io/en-us/backtest/,backtest,commercial: backtest product,Backtest a Trading Strategy on Past Data | Agon,372,0.08,none,keep,
+https://agontrade.io/pt-br/backtest/,backtest,commercial: backtest product,Faça Backtest de uma Estratégia em Dados Passados | Agon,421,0.09,none,keep,
+https://agontrade.io/es/backtest/,backtest,commercial: backtest product,Haz Backtest de una Estrategia con Datos Pasados | Agon,417,0.09,none,keep,
+https://agontrade.io/en-us/trading-presets/,trading-presets,trading-presets,Trading Presets — Backtested Strategy Configurations | Agon,265,0,none,thin,thin: 265 words
+https://agontrade.io/pt-br/trading-presets/,trading-presets,trading-presets,Trading Presets — Configurações de Estratégia Testadas em Backtest | Agon,293,0.0,none,thin,thin: 293 words
+https://agontrade.io/es/trading-presets/,trading-presets,trading-presets,Trading Presets — Configuraciones de Estrategia con Backtest | Agon,290,0.0,none,thin,thin: 290 words
+https://agontrade.io/en-us/download/,download,download,Download Agon for Android | Agon,456,0.0,none,keep,
+https://agontrade.io/pt-br/download/,download,download,Baixe o Agon para Android | Agon,496,0.01,none,keep,
+https://agontrade.io/es/download/,download,download,Descarga Agon para Android | Agon,495,0.01,none,keep,
+https://agontrade.io/en-us/compare/,compare,commercial: compare with a competitor,"Agon vs Cryptohopper, 3Commas, Bitsgap & More",359,0.07,table,keep,
+https://agontrade.io/en-us/compare/cryptohopper/,compare,commercial: compare with a competitor,Agon vs Cryptohopper: An Honest Comparison (2026),657,0.45,"1 external sources, table, FAQPage",inaccurate,inaccurate/off-positioning: 12 exchange adapters
+https://agontrade.io/en-us/compare/3commas/,compare,commercial: compare with a competitor,Agon vs 3Commas: An Honest Comparison (2026),643,0.46,"1 external sources, table, FAQPage",inaccurate,inaccurate/off-positioning: 12 exchange adapters
+https://agontrade.io/en-us/compare/bitsgap/,compare,commercial: compare with a competitor,Agon vs Bitsgap: An Honest Comparison (2026),610,0.49,"1 external sources, table, FAQPage",inaccurate,inaccurate/off-positioning: 12 exchange adapters
+https://agontrade.io/en-us/compare/coinrule/,compare,commercial: compare with a competitor,Agon vs Coinrule: An Honest Comparison (2026),615,0.47,"1 external sources, table, FAQPage",inaccurate,inaccurate/off-positioning: 12 exchange adapters
+https://agontrade.io/en-us/compare/pionex/,compare,commercial: compare with a competitor,Agon vs Pionex: An Honest Comparison (2026),628,0.44,"1 external sources, table, FAQPage",inaccurate,inaccurate/off-positioning: 12 exchange adapters
+https://agontrade.io/en-us/compare/wundertrading/,compare,commercial: compare with a competitor,Agon vs WunderTrading: An Honest Comparison (2026),593,0.49,"1 external sources, table, FAQPage",inaccurate,inaccurate/off-positioning: 12 exchange adapters
+https://agontrade.io/pt-br/trade/cardano/coinex/,trade,commercial: trade an asset on a venue,Operar ADA na CoinEx — Estratégias Automatizadas | Agon,642,0.68,"1 external sources, FAQPage",templated,templated: 0.68 overlap with siblings
+https://agontrade.io/pt-br/trade/bitcoin/okx/,trade,commercial: trade an asset on a venue,Operar BTC na OKX — Estratégias Automatizadas | Agon,659,0.5,"1 external sources, FAQPage",templated,templated: 0.5 overlap with siblings
+https://agontrade.io/en-us/trade/tron/binance/,trade,commercial: trade an asset on a venue,Trade TRX on Binance — Automated Strategies | Agon,577,0.62,"1 external sources, FAQPage",templated,templated: 0.62 overlap with siblings
+https://agontrade.io/pt-br/trade/tezos/,trade,commercial: trade an asset on a venue,Operar XTZ — Robôs Automatizados de Tezos | Agon,679,0.39,FAQPage,keep,
+https://agontrade.io/en-us/trade/xrp/bybit/,trade,commercial: trade an asset on a venue,Trade XRP on Bybit — Automated Strategies | Agon,588,0.54,"1 external sources, FAQPage",templated,templated: 0.54 overlap with siblings
+https://agontrade.io/es/trade/stellar/bybit/,trade,commercial: trade an asset on a venue,Operar XLM en Bybit — Estrategias Automatizadas | Agon,667,0.66,"1 external sources, FAQPage",templated,templated: 0.66 overlap with siblings
+https://agontrade.io/pt-br/trade/cardano/binance-futures/,trade,commercial: trade an asset on a venue,Operar ADA na Binance Futures — Estratégias Automatizadas | Agon,710,0.65,"1 external sources, FAQPage",templated,templated: 0.65 overlap with siblings
+https://agontrade.io/es/trade/avalanche/binance/,trade,commercial: trade an asset on a venue,Operar AVAX en Binance — Estrategias Automatizadas | Agon,649,0.64,"1 external sources, FAQPage",templated,templated: 0.64 overlap with siblings
+https://agontrade.io/es/trade/cardano/kraken/,trade,commercial: trade an asset on a venue,Operar ADA en Kraken — Estrategias Automatizadas | Agon,652,0.64,"1 external sources, FAQPage",templated,templated: 0.64 overlap with siblings
+https://agontrade.io/pt-br/trade/chainlink/coinex/,trade,commercial: trade an asset on a venue,Operar LINK na CoinEx — Estratégias Automatizadas | Agon,642,0.8,"1 external sources, FAQPage",templated,templated: 0.8 overlap with siblings
+https://agontrade.io/es/trade/bitcoin/bybit/,trade,commercial: trade an asset on a venue,Operar BTC en Bybit — Estrategias Automatizadas | Agon,674,0.66,"1 external sources, FAQPage",templated,templated: 0.66 overlap with siblings
+https://agontrade.io/pt-br/trade/xrp/coinex/,trade,commercial: trade an asset on a venue,Operar XRP na CoinEx — Estratégias Automatizadas | Agon,649,0.67,"1 external sources, FAQPage",templated,templated: 0.67 overlap with siblings
+https://agontrade.io/en-us/trade/solana/kucoin/,trade,commercial: trade an asset on a venue,Trade SOL on KuCoin — Automated Strategies | Agon,588,0.8,"1 external sources, FAQPage",templated,templated: 0.8 overlap with siblings
+https://agontrade.io/en-us/trade/bnb/kucoin/,trade,commercial: trade an asset on a venue,Trade BNB on KuCoin — Automated Strategies | Agon,588,0.8,"1 external sources, FAQPage",templated,templated: 0.8 overlap with siblings
+https://agontrade.io/es/trade/dogecoin/coinex/,trade,commercial: trade an asset on a venue,Operar DOGE en CoinEx — Estrategias Automatizadas | Agon,675,0.66,"1 external sources, FAQPage",templated,templated: 0.66 overlap with siblings
+https://agontrade.io/es/trade/cosmos/,trade,commercial: trade an asset on a venue,Operar ATOM — Bots Automatizados de Cosmos | Agon,745,0.36,FAQPage,keep,
+https://agontrade.io/en-us/trade/litecoin/mexc/,trade,commercial: trade an asset on a venue,Trade LTC on MEXC — Automated Strategies | Agon,593,0.54,"1 external sources, FAQPage",templated,templated: 0.54 overlap with siblings
+https://agontrade.io/pt-br/trade/chainlink/mexc/,trade,commercial: trade an asset on a venue,Operar LINK na MEXC — Estratégias Automatizadas | Agon,642,0.8,"1 external sources, FAQPage",templated,templated: 0.8 overlap with siblings
+https://agontrade.io/en-us/trade/polkadot/kucoin/,trade,commercial: trade an asset on a venue,Trade DOT on KuCoin — Automated Strategies | Agon,588,0.8,"1 external sources, FAQPage",templated,templated: 0.8 overlap with siblings
+https://agontrade.io/es/trade/xrp/coinex/,trade,commercial: trade an asset on a venue,Operar XRP en CoinEx — Estrategias Automatizadas | Agon,669,0.66,"1 external sources, FAQPage",templated,templated: 0.66 overlap with siblings
+https://agontrade.io/es/trade-on/coinbase/,trade-on,commercial: trade on an exchange,Operar en Coinbase Advanced — Bots de Trading Automatizados | Agon,708,0.09,"1 external sources, FAQPage",keep,
+https://agontrade.io/en-us/trade-on/coinbase/,trade-on,commercial: trade on an exchange,Trade on Coinbase Advanced — Automated Trading Bots | Agon,639,0.53,"1 external sources, FAQPage",templated,templated: 0.53 overlap with siblings
+https://agontrade.io/en-us/trade-on/kraken-futures/,trade-on,commercial: trade on an exchange,Trade on Kraken Futures — Automated Trading Bots | Agon,552,0.51,"1 external sources, FAQPage",templated,templated: 0.51 overlap with siblings
+https://agontrade.io/pt-br/trade-on/kucoin/,trade-on,commercial: trade on an exchange,Operar na KuCoin — Robôs de Trading Automatizados | Agon,683,0.68,"1 external sources, FAQPage",templated,templated: 0.68 overlap with siblings
+https://agontrade.io/pt-br/trade-on/mexc/,trade-on,commercial: trade on an exchange,Operar na MEXC — Robôs de Trading Automatizados | Agon,681,0.68,"1 external sources, FAQPage",templated,templated: 0.68 overlap with siblings
+https://agontrade.io/pt-br/trade-on/coinex/,trade-on,commercial: trade on an exchange,Operar na CoinEx — Robôs de Trading Automatizados | Agon,681,0.68,"1 external sources, FAQPage",templated,templated: 0.68 overlap with siblings
+https://agontrade.io/en-us/trade-on/blofin/,trade-on,commercial: trade on an exchange,Trade on BloFin — Automated Trading Bots | Agon,628,0.53,"1 external sources, FAQPage",templated,templated: 0.53 overlap with siblings
+https://agontrade.io/pt-br/trade-on/bitget/,trade-on,commercial: trade on an exchange,Operar na Bitget — Robôs de Trading Automatizados | Agon,678,0.62,"1 external sources, FAQPage",templated,templated: 0.62 overlap with siblings

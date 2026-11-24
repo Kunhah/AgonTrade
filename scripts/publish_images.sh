@@ -50,6 +50,11 @@ DOKPLOY_COMPOSE_FILE=${DOKPLOY_COMPOSE_FILE:-}
 # 1 = rewrite those pinned tags in place on exit (default). 0 = only print the
 # edit. Either way nothing is committed or pushed; that stays a deliberate step.
 UPDATE_COMPOSE=${UPDATE_COMPOSE:-1}
+# Dokploy API credentials for uploading that file and redeploying (sync_dokploy).
+# Kept outside the repo so the API key can never be committed.
+DOKPLOY_ENV_FILE=${DOKPLOY_ENV_FILE:-$HOME/.config/agontrade/dokploy.env}
+# ask = prompt on a terminal (default), 1 = always redeploy, 0 = upload only.
+DOKPLOY_DEPLOY=${DOKPLOY_DEPLOY:-ask}
 CARGO_INCREMENTAL=${CARGO_INCREMENTAL:-0}
 # Frontend wasm build shape. Only affects the `frontend` image build.
 #   0 = wasm-pack monolith. The proven path, and the ONLY one ever validated in a browser.
@@ -176,12 +181,90 @@ print_compose_updates() {
   echo "   Then commit, push, and redeploy the compose app in Dokploy."
 }
 
+# Pushes the updated compose file to Dokploy through its API, which replaces
+# pasting it into the UI by hand, then optionally redeploys. Does nothing unless
+# DOKPLOY_URL, DOKPLOY_API_KEY and DOKPLOY_COMPOSE_ID are set (in the
+# environment or in DOKPLOY_ENV_FILE). Before it overwrites anything, it checks
+# that the file Dokploy has now matches the local one apart from image tags. If
+# someone edited the compose in the UI, it prints the diff and stops instead of
+# discarding that edit. DOKPLOY_FORCE=1 overwrites anyway.
+sync_dokploy() {
+  [[ -s "$PUBLISHED_LOG" && "$UPDATE_COMPOSE" == "1" && -f "$DOKPLOY_COMPOSE_FILE" ]] || return 0
+  if [[ -f "$DOKPLOY_ENV_FILE" ]]; then
+    # shellcheck disable=SC1090
+    set -a; source "$DOKPLOY_ENV_FILE"; set +a
+  fi
+  if [[ -z "${DOKPLOY_URL:-}" || -z "${DOKPLOY_API_KEY:-}" || -z "${DOKPLOY_COMPOSE_ID:-}" ]]; then
+    echo
+    echo "   💡 To skip pasting it into Dokploy, put DOKPLOY_URL, DOKPLOY_API_KEY and"
+    echo "      DOKPLOY_COMPOSE_ID in $DOKPLOY_ENV_FILE (see scripts/dokploy.env.example)."
+    return 0
+  fi
+  local api="${DOKPLOY_URL%/}/api"
+  local remote_json remote_file
+  echo
+  echo "☁️  Dokploy: syncing compose $DOKPLOY_COMPOSE_ID"
+  if ! remote_json="$(curl -fsS -H "x-api-key: $DOKPLOY_API_KEY" \
+      "$api/compose.one?composeId=$DOKPLOY_COMPOSE_ID")"; then
+    echo "   ⚠️  Could not read the compose from Dokploy; nothing uploaded." >&2
+    return 1
+  fi
+  remote_file="$(jq -r '.composeFile // empty' <<<"$remote_json")"
+
+  # Same text apart from the tags on our own images = safe to overwrite.
+  local strip='s#(docker\.io/kunhah/agontrade-[a-z-]+):[A-Za-z0-9._-]+#\1:TAG#g'
+  local drift
+  drift="$(diff <(sed -E "$strip" <<<"$remote_file") <(sed -E "$strip" "$DOKPLOY_COMPOSE_FILE") || true)"
+  if [[ -n "$drift" && "${DOKPLOY_FORCE:-0}" != "1" ]]; then
+    echo "   ⚠️  The compose in Dokploy differs from the local file in more than image tags" >&2
+    echo "      (< Dokploy, > local). Not uploading, so nothing is overwritten:" >&2
+    sed 's/^/      /' <<<"$drift" | head -40 >&2
+    echo "      Copy those edits into the repo and re-run, or set DOKPLOY_FORCE=1 to overwrite them." >&2
+    return 1
+  fi
+
+  if ! jq -n --arg id "$DOKPLOY_COMPOSE_ID" --rawfile f "$DOKPLOY_COMPOSE_FILE" \
+      '{composeId: $id, composeFile: $f}' |
+    curl -fsS -o /dev/null -X POST -H "x-api-key: $DOKPLOY_API_KEY" \
+      -H 'Content-Type: application/json' --data-binary @- "$api/compose.update"; then
+    echo "   ⚠️  Upload to Dokploy failed; paste the file by hand." >&2
+    return 1
+  fi
+  echo "   ✅ Compose uploaded to Dokploy."
+
+  local deploy="${DOKPLOY_DEPLOY:-ask}"
+  if [[ "$deploy" == "ask" ]]; then
+    deploy=0
+    if [[ -t 0 ]]; then
+      local reply
+      read -r -p "   Redeploy the compose app now? [y/N] " reply || true
+      [[ "$reply" =~ ^[Yy] ]] && deploy=1
+    fi
+  fi
+  if [[ "$deploy" == "1" ]]; then
+    if curl -fsS -o /dev/null -X POST -H "x-api-key: $DOKPLOY_API_KEY" \
+        -H 'Content-Type: application/json' \
+        --data "$(jq -n --arg id "$DOKPLOY_COMPOSE_ID" '{composeId: $id}')" \
+        "$api/compose.deploy"; then
+      echo "   🚀 Redeploy queued. Follow it in the Dokploy UI."
+    else
+      echo "   ⚠️  Redeploy request failed; click Deploy in Dokploy." >&2
+      return 1
+    fi
+  else
+    echo "   Not redeployed. Click Deploy in Dokploy (or set DOKPLOY_DEPLOY=1)."
+  fi
+}
+
 on_exit() {
   local status=$?
   # Only the top-level shell reports and cleans up; a PARALLEL_BUILDS subshell
   # exiting must not print a partial summary or delete the shared logs.
   [[ "$BASHPID" == "$$" ]] || return "$status"
   print_compose_updates || true
+  # Sync only after a fully successful run. A partial run still rewrites the
+  # local file, which can be reviewed and uploaded by hand.
+  [[ "$status" == "0" ]] && { sync_dokploy || true; }
   rm -f "$FAILED_LATEST_LOG" "$PUBLISHED_LOG"
   [[ -n "$log_dir" ]] && rm -rf "$log_dir"
   return "$status"

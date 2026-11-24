@@ -1,0 +1,77 @@
+SANITY bond10y CAGR 6.403%, cash CAGR 5.087%, bond-stock corr -0.09
+EQUITIES 1976-07-02 -> 2026-06-26
+                                   CAGR      Vol   Sharpe    MaxDD  Multiple  Turnover/yr
+Buy & hold 100% NASDAQ            0.119    0.209    0.406   -0.779   278.363        0.020
+60/40 buy & hold (never rebal)    0.109    0.162    0.414   -0.672   175.898        0.020
+60/40 rebalanced monthly          0.103    0.125    0.453   -0.505   136.153        0.294
+60/40 rebalanced quarterly        0.105    0.124    0.471   -0.487   149.769        0.200
+60/40 rebalanced yearly           0.106    0.122    0.477   -0.476   151.908        0.111
+Trend: 10-mo SMA, else cash       0.111    0.152    0.442   -0.479   192.715        3.260
+Trend: 10-mo SMA, else bonds      0.130    0.159    0.536   -0.438   448.160        3.260
+TS momentum 12-mo, else cash      0.097    0.160    0.347   -0.486   100.884        2.540
+
+CAGR BY DECADE
+                                1976-79    1980s    1990s    2000s    2010s    2020s
+Buy & hold 100% NASDAQ            0.156    0.118    0.243   -0.058    0.146    0.172
+60/40 buy & hold (never rebal)    0.112    0.122    0.207   -0.036    0.124    0.155
+60/40 rebalanced monthly          0.110    0.128    0.181    0.001    0.107    0.103
+60/40 rebalanced quarterly        0.109    0.129    0.183    0.006    0.108    0.106
+60/40 rebalanced yearly           0.110    0.126    0.185    0.010    0.107    0.105
+Trend: 10-mo SMA, else cash       0.085    0.119    0.208    0.029    0.089    0.128
+Trend: 10-mo SMA, else bonds      0.104    0.162    0.215    0.067    0.102    0.105
+TS momentum 12-mo, else cash      0.129    0.093    0.186   -0.021    0.092    0.144
+
+CRASH EPISODES (total return)
+                                Dot-com 2000-02  GFC 2007-09  2022 bear
+Buy & hold 100% NASDAQ                   -0.722       -0.442     -0.329
+60/40 buy & hold (never rebal)           -0.617       -0.290     -0.314
+60/40 rebalanced monthly                 -0.435       -0.221     -0.261
+60/40 rebalanced quarterly               -0.413       -0.213     -0.261
+60/40 rebalanced yearly                  -0.420       -0.188     -0.261
+Trend: 10-mo SMA, else cash              -0.436       -0.111     -0.061
+Trend: 10-mo SMA, else bonds             -0.314       -0.020     -0.219
+TS momentum 12-mo, else cash             -0.421       -0.111     -0.191
+
+CRYPTO 2022-04-02 -> 2026-03-31 orig coins: 30
+                                               CAGR      Vol   Sharpe    MaxDD  Multiple  Turnover/yr
+BTC buy & hold                                0.105    0.509    0.451   -0.661     1.491        0.250
+ETH buy & hold                               -0.116    0.698    0.172   -0.717     0.611        0.250
+Equal-weight 30 coins, buy & hold            -0.152    0.688    0.109   -0.745     0.518        0.250
+Equal-weight 30 coins, rebal monthly         -0.215    0.743    0.050   -0.783     0.380        1.675
+Equal-weight 30 coins, rebal weekly          -0.225    0.741    0.032   -0.782     0.362        2.896
+Equal-weight 30 coins, rebal daily           -0.225    0.740    0.031   -0.780     0.361        6.832
+50% BTC / 50% cash, buy & hold                0.056    0.261    0.341   -0.362     1.245        0.125
+50% BTC / 50% cash, rebal weekly              0.082    0.252    0.438   -0.400     1.370        0.752
+50% BTC / 50% ETH, buy & hold                 0.012    0.553    0.300   -0.673     1.051        0.250
+50% BTC / 50% ETH, rebal weekly               0.007    0.578    0.303   -0.669     1.031        1.275
+Momentum: top 5 by 30d return, weekly        -0.066    0.818    0.326   -0.861     0.763       39.774
+Momentum: top 5 by 90d return, weekly        -0.064    0.785    0.310   -0.808     0.769       24.278
+Momentum: bottom 5 by 30d (losers), weekly   -0.472    0.862   -0.304   -0.927     0.078       47.995
+Trend: BTC if > 50d SMA, else cash            0.229    0.336    0.781   -0.433     2.280       20.513
+Trend: BTC if > 100d SMA, else cash           0.233    0.339    0.788   -0.362     2.316       14.509
+Trend: BTC if > 200d SMA, else cash           0.308    0.357    0.930   -0.317     2.928        8.005
+
+CRYPTO BY YEAR
+t                                              2022     2023     2024     2025     2026
+BTC buy & hold                               -0.639    1.545    1.118   -0.073   -0.231
+ETH buy & hold                               -0.653    0.901    0.419   -0.116   -0.299
+Equal-weight 30 coins, buy & hold            -0.735    1.715    0.409   -0.445   -0.206
+Equal-weight 30 coins, rebal monthly         -0.750    1.725    0.696   -0.606   -0.295
+Equal-weight 30 coins, rebal weekly          -0.755    1.672    0.670   -0.604   -0.293
+Equal-weight 30 coins, rebal daily           -0.754    1.615    0.678   -0.601   -0.292
+50% BTC / 50% cash, buy & hold               -0.319    0.411    0.549   -0.049   -0.153
+50% BTC / 50% cash, rebal weekly             -0.380    0.644    0.502   -0.021   -0.118
+50% BTC / 50% ETH, buy & hold                -0.646    1.229    0.828   -0.087   -0.252
+50% BTC / 50% ETH, rebal weekly              -0.641    1.213    0.775   -0.067   -0.264
+Momentum: top 5 by 30d return, weekly        -0.636    3.650    1.088   -0.673   -0.414
+Momentum: top 5 by 90d return, weekly        -0.728    4.365    0.764   -0.643   -0.315
+Momentum: bottom 5 by 30d (losers), weekly   -0.786    0.892   -0.124   -0.686   -0.425
+Trend: BTC if > 50d SMA, else cash           -0.423    1.396    0.700    0.044   -0.112
+Trend: BTC if > 100d SMA, else cash          -0.267    0.826    0.579    0.037    0.000
+Trend: BTC if > 200d SMA, else cash           0.000    0.942    0.739   -0.179    0.000
+
+COST SENSITIVITY (CAGR)
+                                         0 bps    5 bps   10 bps   20 bps   50 bps
+Equal-weight 30 coins, rebal daily      -0.220   -0.223   -0.225   -0.231   -0.246
+Equal-weight 30 coins, rebal weekly     -0.222   -0.224   -0.225   -0.227   -0.234
+Momentum: top 5 by 30d return, weekly   -0.028   -0.047   -0.066   -0.102   -0.204

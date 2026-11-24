@@ -1,0 +1,631 @@
+{
+ "caution": "Hourly-bar spot grid, 35 coins, 2022-02..2026-03. Descriptive and in-sample; a hypothesis, not an edge.",
+ "choppy_er_max": 0.1066,
+ "trending_er_min": 0.2393,
+ "runs": {
+  "10bps_maker_w5": {
+   "overall": {
+    "ann_return": -1.9313,
+    "hold_ann_return": 0.0849,
+    "excess": -2.0162,
+    "up_days": 0.515,
+    "n": 51157
+   },
+   "coins_positive": 0,
+   "coins": 35,
+   "chop_known": {
+    "choppy": {
+     "ann_return": -1.7261,
+     "hold_ann_return": -0.5197,
+     "excess": -1.2064,
+     "up_days": 0.512,
+     "n": 17052
+    },
+    "mixed": {
+     "ann_return": -1.8054,
+     "hold_ann_return": 0.1001,
+     "excess": -1.9054,
+     "up_days": 0.518,
+     "n": 17053
+    },
+    "trending": {
+     "ann_return": -2.2624,
+     "hold_ann_return": 0.6744,
+     "excess": -2.9368,
+     "up_days": 0.517,
+     "n": 17052
+    }
+   },
+   "chop_hindsight": {
+    "choppy": {
+     "ann_return": -2.1986,
+     "hold_ann_return": -0.6466,
+     "excess": -1.552,
+     "up_days": 0.507,
+     "n": 16674
+    },
+    "mixed": {
+     "ann_return": -2.0409,
+     "hold_ann_return": 0.1695,
+     "excess": -2.2104,
+     "up_days": 0.518,
+     "n": 16774
+    },
+    "trending": {
+     "ann_return": -1.6162,
+     "hold_ann_return": 0.7483,
+     "excess": -2.3646,
+     "up_days": 0.523,
+     "n": 16719
+    }
+   },
+   "last30_range_within_band": {
+    "ann_return": -0.5446,
+    "hold_ann_return": 0.1448,
+    "excess": -0.6894,
+    "up_days": 0.409,
+    "n": 259
+   },
+   "last30_range_wider": {
+    "ann_return": -1.9384,
+    "hold_ann_return": 0.0846,
+    "excess": -2.023,
+    "up_days": 0.516,
+    "n": 50898
+   },
+   "btc": {
+    "ann_return": -0.5994,
+    "hold_ann_return": 0.2725,
+    "excess": -0.8719,
+    "up_days": 0.506,
+    "n": 1520
+   }
+  },
+  "10bps_maker_w10": {
+   "overall": {
+    "ann_return": -0.6294,
+    "hold_ann_return": 0.0849,
+    "excess": -0.7143,
+    "up_days": 0.497,
+    "n": 51157
+   },
+   "coins_positive": 0,
+   "coins": 35,
+   "chop_known": {
+    "choppy": {
+     "ann_return": -0.5871,
+     "hold_ann_return": -0.5197,
+     "excess": -0.0674,
+     "up_days": 0.477,
+     "n": 17052
+    },
+    "mixed": {
+     "ann_return": -0.5715,
+     "hold_ann_return": 0.1001,
+     "excess": -0.6715,
+     "up_days": 0.496,
+     "n": 17053
+    },
+    "trending": {
+     "ann_return": -0.7296,
+     "hold_ann_return": 0.6744,
+     "excess": -1.404,
+     "up_days": 0.517,
+     "n": 17052
+    }
+   },
+   "chop_hindsight": {
+    "choppy": {
+     "ann_return": -0.8807,
+     "hold_ann_return": -0.6466,
+     "excess": -0.2341,
+     "up_days": 0.49,
+     "n": 16674
+    },
+    "mixed": {
+     "ann_return": -0.6749,
+     "hold_ann_return": 0.1695,
+     "excess": -0.8444,
+     "up_days": 0.502,
+     "n": 16774
+    },
+    "trending": {
+     "ann_return": -0.3645,
+     "hold_ann_return": 0.7483,
+     "excess": -1.1129,
+     "up_days": 0.502,
+     "n": 16719
+    }
+   },
+   "last30_range_within_band": {
+    "ann_return": -0.2196,
+    "hold_ann_return": 0.0327,
+    "excess": -0.2523,
+    "up_days": 0.408,
+    "n": 4706
+   },
+   "last30_range_wider": {
+    "ann_return": -0.6709,
+    "hold_ann_return": 0.0902,
+    "excess": -0.7611,
+    "up_days": 0.506,
+    "n": 46451
+   },
+   "btc": {
+    "ann_return": -0.1197,
+    "hold_ann_return": 0.2725,
+    "excess": -0.3922,
+    "up_days": 0.378,
+    "n": 1520
+   }
+  },
+  "10bps_maker_w20": {
+   "overall": {
+    "ann_return": -0.1473,
+    "hold_ann_return": 0.0849,
+    "excess": -0.2322,
+    "up_days": 0.444,
+    "n": 51157
+   },
+   "coins_positive": 7,
+   "coins": 35,
+   "chop_known": {
+    "choppy": {
+     "ann_return": -0.2157,
+     "hold_ann_return": -0.5197,
+     "excess": 0.304,
+     "up_days": 0.431,
+     "n": 17052
+    },
+    "mixed": {
+     "ann_return": -0.194,
+     "hold_ann_return": 0.1001,
+     "excess": -0.2941,
+     "up_days": 0.433,
+     "n": 17053
+    },
+    "trending": {
+     "ann_return": -0.0321,
+     "hold_ann_return": 0.6744,
+     "excess": -0.7065,
+     "up_days": 0.467,
+     "n": 17052
+    }
+   },
+   "chop_hindsight": {
+    "choppy": {
+     "ann_return": -0.3921,
+     "hold_ann_return": -0.6466,
+     "excess": 0.2545,
+     "up_days": 0.442,
+     "n": 16674
+    },
+    "mixed": {
+     "ann_return": -0.1465,
+     "hold_ann_return": 0.1695,
+     "excess": -0.316,
+     "up_days": 0.444,
+     "n": 16774
+    },
+    "trending": {
+     "ann_return": 0.0809,
+     "hold_ann_return": 0.7483,
+     "excess": -0.6674,
+     "up_days": 0.447,
+     "n": 16719
+    }
+   },
+   "last30_range_within_band": {
+    "ann_return": -0.2286,
+    "hold_ann_return": -0.1165,
+    "excess": -0.1121,
+    "up_days": 0.414,
+    "n": 22932
+   },
+   "last30_range_wider": {
+    "ann_return": -0.0812,
+    "hold_ann_return": 0.2485,
+    "excess": -0.3297,
+    "up_days": 0.467,
+    "n": 28225
+   },
+   "btc": {
+    "ann_return": 0.0788,
+    "hold_ann_return": 0.2725,
+    "excess": -0.1937,
+    "up_days": 0.336,
+    "n": 1520
+   }
+  },
+  "10bps_maker_w40": {
+   "overall": {
+    "ann_return": 0.0096,
+    "hold_ann_return": 0.0849,
+    "excess": -0.0753,
+    "up_days": 0.404,
+    "n": 51157
+   },
+   "coins_positive": 19,
+   "coins": 35,
+   "chop_known": {
+    "choppy": {
+     "ann_return": -0.1022,
+     "hold_ann_return": -0.5197,
+     "excess": 0.4176,
+     "up_days": 0.409,
+     "n": 17052
+    },
+    "mixed": {
+     "ann_return": -0.0064,
+     "hold_ann_return": 0.1001,
+     "excess": -0.1064,
+     "up_days": 0.401,
+     "n": 17053
+    },
+    "trending": {
+     "ann_return": 0.1375,
+     "hold_ann_return": 0.6744,
+     "excess": -0.5369,
+     "up_days": 0.402,
+     "n": 17052
+    }
+   },
+   "chop_hindsight": {
+    "choppy": {
+     "ann_return": -0.2195,
+     "hold_ann_return": -0.6466,
+     "excess": 0.427,
+     "up_days": 0.395,
+     "n": 16674
+    },
+    "mixed": {
+     "ann_return": 0.0643,
+     "hold_ann_return": 0.1695,
+     "excess": -0.1052,
+     "up_days": 0.411,
+     "n": 16774
+    },
+    "trending": {
+     "ann_return": 0.1746,
+     "hold_ann_return": 0.7483,
+     "excess": -0.5737,
+     "up_days": 0.407,
+     "n": 16719
+    }
+   },
+   "last30_range_within_band": {
+    "ann_return": -0.0456,
+    "hold_ann_return": -0.1217,
+    "excess": 0.0761,
+    "up_days": 0.403,
+    "n": 44020
+   },
+   "last30_range_wider": {
+    "ann_return": 0.3506,
+    "hold_ann_return": 1.3593,
+    "excess": -1.0087,
+    "up_days": 0.412,
+    "n": 7137
+   },
+   "btc": {
+    "ann_return": 0.0422,
+    "hold_ann_return": 0.2725,
+    "excess": -0.2303,
+    "up_days": 0.265,
+    "n": 1520
+   }
+  },
+  "2bps_maker_w5": {
+   "overall": {
+    "ann_return": -1.1669,
+    "hold_ann_return": 0.0849,
+    "excess": -1.2518,
+    "up_days": 0.56,
+    "n": 51157
+   },
+   "coins_positive": 0,
+   "coins": 35,
+   "chop_known": {
+    "choppy": {
+     "ann_return": -1.0418,
+     "hold_ann_return": -0.5197,
+     "excess": -0.522,
+     "up_days": 0.557,
+     "n": 17052
+    },
+    "mixed": {
+     "ann_return": -1.0727,
+     "hold_ann_return": 0.1001,
+     "excess": -1.1727,
+     "up_days": 0.561,
+     "n": 17053
+    },
+    "trending": {
+     "ann_return": -1.3863,
+     "hold_ann_return": 0.6744,
+     "excess": -2.0607,
+     "up_days": 0.562,
+     "n": 17052
+    }
+   },
+   "chop_hindsight": {
+    "choppy": {
+     "ann_return": -1.3994,
+     "hold_ann_return": -0.6466,
+     "excess": -0.7529,
+     "up_days": 0.553,
+     "n": 16674
+    },
+    "mixed": {
+     "ann_return": -1.246,
+     "hold_ann_return": 0.1695,
+     "excess": -1.4155,
+     "up_days": 0.561,
+     "n": 16774
+    },
+    "trending": {
+     "ann_return": -0.9076,
+     "hold_ann_return": 0.7483,
+     "excess": -1.6559,
+     "up_days": 0.566,
+     "n": 16719
+    }
+   },
+   "last30_range_within_band": {
+    "ann_return": -0.4067,
+    "hold_ann_return": 0.1448,
+    "excess": -0.5515,
+    "up_days": 0.44,
+    "n": 259
+   },
+   "last30_range_wider": {
+    "ann_return": -1.1708,
+    "hold_ann_return": 0.0846,
+    "excess": -1.2554,
+    "up_days": 0.56,
+    "n": 50898
+   },
+   "btc": {
+    "ann_return": -0.2791,
+    "hold_ann_return": 0.2725,
+    "excess": -0.5516,
+    "up_days": 0.549,
+    "n": 1520
+   }
+  },
+  "2bps_maker_w10": {
+   "overall": {
+    "ann_return": -0.3416,
+    "hold_ann_return": 0.0849,
+    "excess": -0.4265,
+    "up_days": 0.516,
+    "n": 51157
+   },
+   "coins_positive": 0,
+   "coins": 35,
+   "chop_known": {
+    "choppy": {
+     "ann_return": -0.3379,
+     "hold_ann_return": -0.5197,
+     "excess": 0.1818,
+     "up_days": 0.496,
+     "n": 17052
+    },
+    "mixed": {
+     "ann_return": -0.3025,
+     "hold_ann_return": 0.1001,
+     "excess": -0.4025,
+     "up_days": 0.514,
+     "n": 17053
+    },
+    "trending": {
+     "ann_return": -0.3843,
+     "hold_ann_return": 0.6744,
+     "excess": -1.0587,
+     "up_days": 0.538,
+     "n": 17052
+    }
+   },
+   "chop_hindsight": {
+    "choppy": {
+     "ann_return": -0.5766,
+     "hold_ann_return": -0.6466,
+     "excess": 0.07,
+     "up_days": 0.511,
+     "n": 16674
+    },
+    "mixed": {
+     "ann_return": -0.3722,
+     "hold_ann_return": 0.1695,
+     "excess": -0.5417,
+     "up_days": 0.52,
+     "n": 16774
+    },
+    "trending": {
+     "ann_return": -0.1013,
+     "hold_ann_return": 0.7483,
+     "excess": -0.8496,
+     "up_days": 0.521,
+     "n": 16719
+    }
+   },
+   "last30_range_within_band": {
+    "ann_return": -0.1344,
+    "hold_ann_return": 0.0327,
+    "excess": -0.1671,
+    "up_days": 0.423,
+    "n": 4706
+   },
+   "last30_range_wider": {
+    "ann_return": -0.3626,
+    "hold_ann_return": 0.0902,
+    "excess": -0.4528,
+    "up_days": 0.525,
+    "n": 46451
+   },
+   "btc": {
+    "ann_return": -0.0301,
+    "hold_ann_return": 0.2725,
+    "excess": -0.3026,
+    "up_days": 0.389,
+    "n": 1520
+   }
+  },
+  "2bps_maker_w20": {
+   "overall": {
+    "ann_return": -0.0576,
+    "hold_ann_return": 0.0849,
+    "excess": -0.1426,
+    "up_days": 0.45,
+    "n": 51157
+   },
+   "coins_positive": 12,
+   "coins": 35,
+   "chop_known": {
+    "choppy": {
+     "ann_return": -0.1389,
+     "hold_ann_return": -0.5197,
+     "excess": 0.3808,
+     "up_days": 0.438,
+     "n": 17052
+    },
+    "mixed": {
+     "ann_return": -0.112,
+     "hold_ann_return": 0.1001,
+     "excess": -0.2121,
+     "up_days": 0.44,
+     "n": 17053
+    },
+    "trending": {
+     "ann_return": 0.078,
+     "hold_ann_return": 0.6744,
+     "excess": -0.5964,
+     "up_days": 0.473,
+     "n": 17052
+    }
+   },
+   "chop_hindsight": {
+    "choppy": {
+     "ann_return": -0.2945,
+     "hold_ann_return": -0.6466,
+     "excess": 0.3521,
+     "up_days": 0.449,
+     "n": 16674
+    },
+    "mixed": {
+     "ann_return": -0.0524,
+     "hold_ann_return": 0.1695,
+     "excess": -0.2218,
+     "up_days": 0.451,
+     "n": 16774
+    },
+    "trending": {
+     "ann_return": 0.1607,
+     "hold_ann_return": 0.7483,
+     "excess": -0.5876,
+     "up_days": 0.453,
+     "n": 16719
+    }
+   },
+   "last30_range_within_band": {
+    "ann_return": -0.1766,
+    "hold_ann_return": -0.1165,
+    "excess": -0.0601,
+    "up_days": 0.419,
+    "n": 22932
+   },
+   "last30_range_wider": {
+    "ann_return": 0.039,
+    "hold_ann_return": 0.2485,
+    "excess": -0.2095,
+    "up_days": 0.475,
+    "n": 28225
+   },
+   "btc": {
+    "ann_return": 0.103,
+    "hold_ann_return": 0.2725,
+    "excess": -0.1695,
+    "up_days": 0.342,
+    "n": 1520
+   }
+  },
+  "2bps_maker_w40": {
+   "overall": {
+    "ann_return": 0.0322,
+    "hold_ann_return": 0.0849,
+    "excess": -0.0527,
+    "up_days": 0.406,
+    "n": 51157
+   },
+   "coins_positive": 22,
+   "coins": 35,
+   "chop_known": {
+    "choppy": {
+     "ann_return": -0.0822,
+     "hold_ann_return": -0.5197,
+     "excess": 0.4376,
+     "up_days": 0.411,
+     "n": 17052
+    },
+    "mixed": {
+     "ann_return": 0.0142,
+     "hold_ann_return": 0.1001,
+     "excess": -0.0859,
+     "up_days": 0.403,
+     "n": 17053
+    },
+    "trending": {
+     "ann_return": 0.1647,
+     "hold_ann_return": 0.6744,
+     "excess": -0.5097,
+     "up_days": 0.403,
+     "n": 17052
+    }
+   },
+   "chop_hindsight": {
+    "choppy": {
+     "ann_return": -0.1938,
+     "hold_ann_return": -0.6466,
+     "excess": 0.4528,
+     "up_days": 0.397,
+     "n": 16674
+    },
+    "mixed": {
+     "ann_return": 0.0883,
+     "hold_ann_return": 0.1695,
+     "excess": -0.0812,
+     "up_days": 0.413,
+     "n": 16774
+    },
+    "trending": {
+     "ann_return": 0.1934,
+     "hold_ann_return": 0.7483,
+     "excess": -0.5549,
+     "up_days": 0.409,
+     "n": 16719
+    }
+   },
+   "last30_range_within_band": {
+    "ann_return": -0.0262,
+    "hold_ann_return": -0.1217,
+    "excess": 0.0955,
+    "up_days": 0.404,
+    "n": 44020
+   },
+   "last30_range_wider": {
+    "ann_return": 0.393,
+    "hold_ann_return": 1.3593,
+    "excess": -0.9663,
+    "up_days": 0.413,
+    "n": 7137
+   },
+   "btc": {
+    "ann_return": 0.0487,
+    "hold_ann_return": 0.2725,
+    "excess": -0.2238,
+    "up_days": 0.269,
+    "n": 1520
+   }
+  }
+ }
+}

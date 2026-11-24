@@ -1,0 +1,206 @@
+====================================================================================================
+WALK-FORWARD
+
+--- EQUITIES | Trend SMA (all lengths x cash/bonds) | train 5y, test 1y, pick by trailing Sharpe | OOS 1983-07-26 -> 2026-06-26
+                                  CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)               0.099   0.179   0.388  -0.675
+Buy & hold (same OOS window)     0.107   0.220   0.387  -0.779
+Best in hindsight (sma3-bonds)   0.126   0.157   0.574  -0.460
+Median of all variants           0.105   0.164   0.452  -0.438
+    picks: [('sma4-bonds', 7), ('sma3-bonds', 7), ('bh', 6), ('sma6-bonds', 5), ('sma6-cash', 5), ('sma3-cash', 3)]
+
+--- EQUITIES | Trend SMA (all lengths x cash/bonds) | train 10y, test 1y, pick by trailing Sharpe | OOS 1988-07-20 -> 2026-06-26
+                                  CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)               0.125   0.168   0.577  -0.452
+Buy & hold (same OOS window)     0.116   0.228   0.445  -0.779
+Best in hindsight (sma4-bonds)   0.131   0.160   0.633  -0.343
+Median of all variants           0.116   0.168   0.535  -0.438
+    picks: [('sma3-bonds', 12), ('sma4-bonds', 11), ('sma18-bonds', 3), ('sma15-bonds', 3), ('sma8-cash', 3), ('bh', 2)]
+
+--- EQUITIES | TS momentum (all lookbacks) | train 5y, test 1y, pick by trailing Sharpe | OOS 1983-07-26 -> 2026-06-26
+                                    CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)                 0.103   0.179   0.409  -0.675
+Buy & hold (same OOS window)       0.107   0.220   0.387  -0.779
+Best in hindsight (tsmom3-bonds)   0.119   0.152   0.546  -0.368
+Median of all variants             0.095   0.159   0.402  -0.430
+    picks: [('tsmom3-bonds', 11), ('bh', 10), ('tsmom1-bonds', 8), ('tsmom9-bonds', 6), ('tsmom6-cash', 3), ('tsmom1-cash', 2)]
+
+--- EQUITIES | TS momentum (all lookbacks) | train 10y, test 1y, pick by trailing Sharpe | OOS 1988-07-20 -> 2026-06-26
+                                    CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)                 0.109   0.172   0.486  -0.474
+Buy & hold (same OOS window)       0.116   0.228   0.445  -0.779
+Best in hindsight (tsmom3-bonds)   0.129   0.155   0.640  -0.368
+Median of all variants             0.106   0.164   0.481  -0.430
+    picks: [('tsmom1-bonds', 11), ('tsmom3-bonds', 11), ('bh', 8), ('tsmom9-bonds', 5), ('tsmom1-cash', 2), ('tsmom6-bonds', 1)]
+
+--- EQUITIES | Stock/bond mix (weights x rebal freq) | train 5y, test 1y, pick by trailing Sharpe | OOS 1983-07-26 -> 2026-06-26
+                                CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)             0.096   0.125   0.468  -0.417
+Buy & hold (same OOS window)   0.107   0.220   0.387  -0.779
+Best in hindsight (crp40-Y)    0.089   0.090   0.542  -0.275
+Median of all variants         0.098   0.129   0.467  -0.496
+    picks: [('crp40-Y', 13), ('crp40-Q', 13), ('bh', 7), ('crp50-Y', 3), ('crp50-Q', 2), ('crp40-M', 2)]
+
+--- EQUITIES | Stock/bond mix (weights x rebal freq) | train 10y, test 1y, pick by trailing Sharpe | OOS 1988-07-20 -> 2026-06-26
+                                CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)             0.097   0.106   0.598  -0.300
+Buy & hold (same OOS window)   0.116   0.228   0.445  -0.779
+Best in hindsight (crp40-Y)    0.089   0.091   0.599  -0.275
+Median of all variants         0.101   0.133   0.521  -0.496
+    picks: [('crp40-Y', 18), ('crp40-Q', 12), ('crp60-Q', 3), ('crp50-Q', 2), ('bh', 2), ('crp70-Y', 1)]
+
+--- EQUITIES | Everything incl. buy & hold | train 5y, test 1y, pick by trailing Sharpe | OOS 1983-07-26 -> 2026-06-26
+                                  CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)               0.099   0.142   0.449  -0.417
+Buy & hold (same OOS window)     0.107   0.220   0.387  -0.779
+Best in hindsight (sma3-bonds)   0.126   0.157   0.574  -0.460
+Median of all variants           0.101   0.157   0.453  -0.441
+    picks: [('sma4-bonds', 6), ('sma3-bonds', 6), ('sma6-cash', 5), ('sma6-bonds', 4), ('tsmom9-bonds', 4), ('sma3-cash', 3)]
+
+--- EQUITIES | Everything incl. buy & hold | train 10y, test 1y, pick by trailing Sharpe | OOS 1988-07-20 -> 2026-06-26
+                                    CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)                 0.109   0.140   0.558  -0.346
+Buy & hold (same OOS window)       0.116   0.228   0.445  -0.779
+Best in hindsight (tsmom3-bonds)   0.129   0.155   0.640  -0.368
+Median of all variants             0.108   0.162   0.519  -0.441
+    picks: [('sma3-bonds', 8), ('sma4-bonds', 7), ('crp40-Q', 4), ('tsmom9-bonds', 4), ('tsmom3-bonds', 3), ('crp40-Y', 3)]
+
+--- CRYPTO | BTC trend (SMA 20-200) | train 180d, test 91d | OOS 2022-09-30 -> 2026-03-31
+                                CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)             0.220   0.372   0.720  -0.392
+Buy & hold (same OOS window)   0.428   0.479   0.983  -0.495
+Best in hindsight (trend50)    0.441   0.342   1.238  -0.265
+Median of all variants         0.368   0.352   1.013  -0.347
+    picks: ['trend200', 'trend200', 'trend100', 'bh-btc', 'trend50', 'trend30', 'bh-btc', 'trend200', 'trend20', 'trend20', 'trend75', 'trend75', 'bh-btc', 'trend200', 'trend100']
+
+--- CRYPTO | BTC trend (SMA 20-200) | train 365d, test 91d | OOS 2023-04-03 -> 2026-03-31
+                                CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)             0.347   0.379   0.974  -0.281
+Buy & hold (same OOS window)   0.344   0.468   0.865  -0.495
+Best in hindsight (trend50)    0.367   0.334   1.104  -0.265
+Median of all variants         0.284   0.342   0.864  -0.347
+    picks: ['trend150', 'trend200', 'trend50', 'trend50', 'trend50', 'trend50', 'bh-btc', 'bh-btc', 'bh-btc', 'bh-btc', 'trend75', 'trend75', 'trend100']
+
+--- CRYPTO | XS momentum (lookback x top-k) | train 180d, test 91d | OOS 2022-09-30 -> 2026-03-31
+                                  CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)               0.545   0.759   0.948  -0.784
+Buy & hold (same OOS window)     0.428   0.479   0.983  -0.495
+Best in hindsight (mom14-top3)   0.848   0.918   1.118  -0.786
+Median of all variants           0.224   0.793   0.647  -0.805
+    picks: ['mom14-top3', 'mom14-top3', 'mom60-top3', 'bh-btc', 'mom14-top3', 'mom14-top3', 'mom14-top3', 'bh-btc', 'bh-btc', 'mom60-top5', 'mom60-top5', 'bh-btc', 'bh-btc', 'mom7-top3', 'mom14-top3']
+
+--- CRYPTO | XS momentum (lookback x top-k) | train 365d, test 91d | OOS 2023-04-03 -> 2026-03-31
+                                  CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)               0.436   0.760   0.851  -0.756
+Buy & hold (same OOS window)     0.344   0.468   0.865  -0.495
+Best in hindsight (mom14-top3)   0.752   0.886   1.065  -0.786
+Median of all variants           0.103   0.755   0.505  -0.805
+    picks: ['mom14-top3', 'mom14-top3', 'mom60-top3', 'mom14-top3', 'mom14-top3', 'mom14-top3', 'mom30-top5', 'bh-btc', 'mom60-top5', 'mom60-top5', 'bh-btc', 'bh-btc', 'mom14-top3']
+
+--- CRYPTO | Rebalancing (BTC/cash, EW basket) | train 180d, test 91d | OOS 2022-09-30 -> 2026-03-31
+                                CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)             0.197   0.517   0.608  -0.480
+Buy & hold (same OOS window)   0.428   0.479   0.983  -0.495
+Best in hindsight (bh-btc)     0.428   0.479   0.983  -0.495
+Median of all variants         0.115   0.479   0.971  -0.495
+    picks: ['ew-M', 'ew-never', 'btc25-cash-W', 'btc25-cash-W', 'bh-btc', 'ew-M', 'ew-M', 'bh-btc', 'bh-btc', 'bh-btc', 'bh-btc', 'bh-btc', 'bh-btc', 'ew-never', 'bh-btc']
+
+--- CRYPTO | Rebalancing (BTC/cash, EW basket) | train 365d, test 91d | OOS 2023-04-03 -> 2026-03-31
+                                CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)             0.062   0.392   0.348  -0.495
+Buy & hold (same OOS window)   0.344   0.468   0.865  -0.495
+Best in hindsight (bh-btc)     0.344   0.468   0.865  -0.495
+Median of all variants         0.094   0.468   0.828  -0.495
+    picks: ['btc25-cash-W', 'btc25-cash-W', 'btc25-cash-W', 'btc25-cash-W', 'bh-btc', 'bh-btc', 'bh-btc', 'bh-btc', 'bh-btc', 'bh-btc', 'bh-btc', 'bh-btc', 'ew-never']
+
+--- CRYPTO | Everything incl. buy & hold | train 180d, test 91d | OOS 2022-09-30 -> 2026-03-31
+                                CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)             0.565   0.682   0.990  -0.838
+Buy & hold (same OOS window)   0.428   0.479   0.983  -0.495
+Best in hindsight (trend50)    0.441   0.342   1.238  -0.265
+Median of all variants         0.226   0.718   0.669  -0.732
+    picks: ['trend200', 'mom14-top3', 'trend100', 'btc25-cash-W', 'mom14-top3', 'mom14-top3', 'mom14-top3', 'trend200', 'trend20', 'mom60-top5', 'mom60-top5', 'trend75', 'bh-btc', 'mom7-top3', 'trend100']
+
+--- CRYPTO | Everything incl. buy & hold | train 365d, test 91d | OOS 2023-04-03 -> 2026-03-31
+                                CAGR     Vol  Sharpe   MaxDD
+Walk-forward (OOS)             0.355   0.666   0.785  -0.756
+Buy & hold (same OOS window)   0.344   0.468   0.865  -0.495
+Best in hindsight (trend50)    0.367   0.334   1.104  -0.265
+Median of all variants         0.142   0.697   0.580  -0.732
+    picks: ['trend150', 'trend200', 'trend50', 'mom14-top3', 'mom14-top3', 'mom14-top3', 'mom30-top5', 'bh-btc', 'mom60-top5', 'mom60-top5', 'trend75', 'trend75', 'trend100']
+[wf 1s]
+====================================================================================================
+MONTE CARLO — BLOCK BOOTSTRAP
+
+--- EQUITIES, 1000 paths x 48y, mean block 21d (~1 month: breaks long trends)
+                            CAGR p5  CAGR p50  CAGR p95  Sharpe p50  MaxDD p50  MaxDD p5 (bad)  P(CAGR>B&H)  P(Sharpe>B&H)  P(MDD better)
+Buy & hold NASDAQ             0.064     0.119     0.176       0.405     -0.558          -0.760          NaN            NaN            NaN
+60/40 never rebalanced        0.064     0.109     0.164       0.411     -0.458          -0.641        0.071          0.441          1.000
+60/40 rebal yearly            0.070     0.105     0.140       0.460     -0.327          -0.483        0.165          0.897          1.000
+Trend 10m SMA, else cash      0.051     0.098     0.151       0.355     -0.432          -0.603        0.131          0.266          0.881
+Trend 10m SMA, else bonds     0.058     0.106     0.163       0.387     -0.439          -0.604        0.267          0.426          0.871
+TS momentum 12m, else cash    0.048     0.094     0.146       0.327     -0.432          -0.598        0.086          0.183          0.867
+
+--- EQUITIES, 1000 paths x 48y, mean block 252d (~1 year: keeps trends)
+                            CAGR p5  CAGR p50  CAGR p95  Sharpe p50  MaxDD p50  MaxDD p5 (bad)  P(CAGR>B&H)  P(Sharpe>B&H)  P(MDD better)
+Buy & hold NASDAQ             0.064     0.119     0.175       0.408     -0.670          -0.822          NaN            NaN            NaN
+60/40 never rebalanced        0.066     0.108     0.163       0.413     -0.529          -0.728        0.070          0.459          1.000
+60/40 rebal yearly            0.071     0.104     0.138       0.464     -0.403          -0.521        0.181          0.898          1.000
+Trend 10m SMA, else cash      0.068     0.106     0.148       0.420     -0.408          -0.538        0.266          0.516          0.970
+Trend 10m SMA, else bonds     0.082     0.122     0.166       0.492     -0.399          -0.532        0.513          0.753          0.969
+TS momentum 12m, else cash    0.060     0.101     0.144       0.372     -0.428          -0.560        0.170          0.339          0.958
+[mc eq 29s]
+
+--- CRYPTO, 1000 paths x 3.7y, mean block 10d
+                             CAGR p5  CAGR p50  CAGR p95  Sharpe p50  MaxDD p50  MaxDD p5 (bad)  P(CAGR>B&H)  P(Sharpe>B&H)  P(MDD better)
+BTC buy & hold                -0.310     0.075     0.681       0.398     -0.627          -0.865          NaN            NaN            NaN
+EW 30 coins buy & hold        -0.439    -0.085     0.715       0.229     -0.809          -0.942        0.190          0.253          0.040
+EW 30 coins rebal weekly      -0.605    -0.240     0.420       0.008     -0.875          -0.982        0.052          0.086          0.006
+50/50 BTC/cash buy & hold     -0.119     0.039     0.446       0.279     -0.409          -0.592        0.384          0.055          1.000
+50/50 BTC/cash rebal weekly   -0.142     0.072     0.339       0.397     -0.365          -0.597        0.489          0.362          1.000
+Momentum top5 30d weekly      -0.574    -0.171     0.737       0.157     -0.862          -0.978        0.167          0.224          0.011
+Momentum top5 90d weekly      -0.537    -0.132     0.665       0.193     -0.839          -0.967        0.196          0.275          0.021
+Trend BTC > 50d SMA           -0.257     0.024     0.433       0.248     -0.519          -0.766        0.366          0.300          0.756
+Trend BTC > 200d SMA          -0.241     0.027     0.494       0.253     -0.512          -0.726        0.355          0.292          0.745
+
+--- CRYPTO, 1000 paths x 3.7y, mean block 60d
+                             CAGR p5  CAGR p50  CAGR p95  Sharpe p50  MaxDD p50  MaxDD p5 (bad)  P(CAGR>B&H)  P(Sharpe>B&H)  P(MDD better)
+BTC buy & hold                -0.338     0.108     0.766       0.458     -0.648          -0.887          NaN            NaN            NaN
+EW 30 coins buy & hold        -0.457    -0.078     0.804       0.248     -0.821          -0.947        0.175          0.234          0.018
+EW 30 coins rebal weekly      -0.623    -0.233     0.489       0.021     -0.878          -0.985        0.027          0.045          0.001
+50/50 BTC/cash buy & hold     -0.126     0.057     0.511       0.340     -0.420          -0.604        0.374          0.065          1.000
+50/50 BTC/cash rebal weekly   -0.157     0.086     0.375       0.453     -0.377          -0.622        0.444          0.359          1.000
+Momentum top5 30d weekly      -0.617    -0.114     1.037       0.242     -0.879          -0.986        0.228          0.267          0.007
+Momentum top5 90d weekly      -0.585    -0.103     0.963       0.251     -0.860          -0.979        0.209          0.242          0.007
+Trend BTC > 50d SMA           -0.199     0.128     0.661       0.521     -0.491          -0.721        0.527          0.529          0.884
+Trend BTC > 200d SMA          -0.185     0.110     0.640       0.470     -0.445          -0.669        0.504          0.468          0.846
+[mc cr 35s]
+====================================================================================================
+PERMUTATION TESTS (real data): is the timing better than random timing with the same exposure?
+  EQ trend 10m SMA else cash (in mkt 72%)    CAGR   actual   0.108 | null p5/p50/p95   0.067   0.095   0.123 | p = 0.211
+  EQ trend 10m SMA else cash (in mkt 72%)    Sharpe actual   0.427 | null p5/p50/p95   0.180   0.324   0.466 | p = 0.125
+  EQ trend 10m SMA else bonds (in mkt 72%)   CAGR   actual   0.127 | null p5/p50/p95   0.067   0.100   0.128 | p = 0.054
+  EQ trend 10m SMA else bonds (in mkt 72%)   Sharpe actual   0.519 | null p5/p50/p95   0.181   0.343   0.485 | p = 0.023
+  CR trend BTC 50d SMA (in mkt 51%)          CAGR   actual   0.229 | null p5/p50/p95  -0.192   0.005   0.243 | p = 0.059
+  CR trend BTC 50d SMA (in mkt 51%)          Sharpe actual   0.781 | null p5/p50/p95  -0.387   0.202   0.776 | p = 0.048
+  CR trend BTC 200d SMA (in mkt 58%)         CAGR   actual   0.308 | null p5/p50/p95  -0.185   0.011   0.424 | p = 0.065
+  CR trend BTC 200d SMA (in mkt 58%)         Sharpe actual   0.930 | null p5/p50/p95  -0.322   0.226   1.127 | p = 0.062
+  CR momentum top5 30d vs random 5 coins     CAGR   actual  -0.031 | null p5/p50/p95  -0.458  -0.339  -0.187 | p = 0.001
+  CR momentum top5 30d vs random 5 coins     Sharpe actual   0.372 | null p5/p50/p95  -0.377  -0.122   0.144 | p = 0.001
+  CR momentum top5 90d vs random 5 coins     CAGR   actual  -0.181 | null p5/p50/p95  -0.468  -0.348  -0.203 | p = 0.030
+  CR momentum top5 90d vs random 5 coins     Sharpe actual   0.136 | null p5/p50/p95  -0.409  -0.141   0.118 | p = 0.039
+[perm 27s]
+====================================================================================================
+SYNTHETIC GBM: 50/50 two-asset portfolio, rebalanced weekly vs never (vol 60% each, corr 0.3, 10 bps)
+                    P(rebal CAGR > B&H)  median CAGR edge  mean CAGR edge  P(rebal Sharpe > B&H)
+4y  growth gap 0%                 0.688             0.034           0.006                  0.692
+    growth gap 10%                0.670             0.033           0.002                  0.677
+    growth gap 20%                0.616             0.025          -0.011                  0.630
+    growth gap 40%                0.447            -0.017          -0.066                  0.453
+    growth gap 80%                0.110            -0.218          -0.266                  0.115
+20y growth gap 0%                 0.778             0.042           0.027                  0.793
+    growth gap 10%                0.667             0.029           0.011                  0.686
+    growth gap 20%                0.465            -0.008          -0.023                  0.483
+    growth gap 40%                0.091            -0.129          -0.136                  0.108
+    growth gap 80%                0.000            -0.415          -0.422                  0.000
+[synth 81s]
