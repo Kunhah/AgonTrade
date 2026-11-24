@@ -1,0 +1,101 @@
+/Arbitrage
+/target
+target
+**/target
+.git
+.github
+node_modules
+dist
+.DS_Store
+*.log
+/.vscode
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+# Dokploy env files contain real secrets after `fill from .env`.
+# Match the specific filenames so they are ignored regardless of
+# extension placement (the global `**/.env.*` rule only catches names
+# starting with `.env.`, not arbitrary `*.env`).
+dokploy/env/*.env
+# Whitelist placeholder-only templates if you ever want to track them.
+!dokploy/env/*.example.env
+
+/AgonTrade_Frontend/target
+target
+**/target
+/AgonTrade_Frontend/.git
+/AgonTrade_Frontend/.github
+/AgonTrade_Frontend/.gitignore
+/AgonTrade_Frontend/node_modules
+/AgonTrade_Frontend/dist
+/AgonTrade_Frontend/.DS_Store
+*.log
+/AgonTrade_Frontend/.vscode
+/AgonTrade_Frontend/.env
+/AgonTrade_Frontend/.env.*
+/AgonTrade_Frontend/**/.env
+/AgonTrade_Frontend/**/.env.*
+!/AgonTrade_Frontend/.env.example
+!/AgonTrade_Frontend/**/.env.example
+
+/AgonTrade_Bot/target
+target
+**/target
+/AgonTrade_Bot/.git
+/AgonTrade_Bot/.github
+/AgonTrade_Bot/.gitignore
+/AgonTrade_Bot/node_modules
+/AgonTrade_Bot/dist
+/AgonTrade_Bot/.DS_Store
+*.log
+/AgonTrade_Bot/.vscode
+/AgonTrade_Bot/.env
+/AgonTrade_Bot/.env.*
+/AgonTrade_Bot/**/.env
+/AgonTrade_Bot/**/.env.*
+!/AgonTrade_Bot/.env.example
+!/AgonTrade_Bot/**/.env.example
+
+/AgonTrade_Telegram/target
+target
+**/target
+/AgonTrade_Telegram/.git
+/AgonTrade_Telegram/.github
+/AgonTrade_Telegram/.gitignore
+/AgonTrade_Telegram/node_modules
+/AgonTrade_Telegram/dist
+/AgonTrade_Telegram/.DS_Store
+*.log
+/AgonTrade_Telegram/.vscode
+/AgonTrade_Telegram/.env
+/AgonTrade_Telegram/.env.*
+/AgonTrade_Telegram/**/.env
+/AgonTrade_Telegram/**/.env.*
+!/AgonTrade_Telegram/.env.example
+!/AgonTrade_Telegram/**/.env.example
+
+# Local-verify scaffolding — NEVER commit. The override is auto-merged by
+# `docker compose up` (no -f needed) and swaps in a mock crypto gateway that
+# confirms any tx + test Stripe keys + host-published datastores. See security
+# review: committing these = payment bypass in any plain `docker compose up`.
+/docker-compose.override.yml
+/test_crypto/
+
+# Local Postgres TLS test certs (contains private keys)
+pgcerts/
+
+# Local-only: git worktrees, Python caches, research data caches, AEO SQLite db, editor backups
+/.worktrees/
+__pycache__/
+scripts/research/**/cache/
+/data/*.db
+/data/*.db-shm
+/data/*.db-wal
+*.bak-*
+# Third-party material and local backups (kept on disk, not in git)
+/AEO_Complete_Course_Claude_Code.txt
+/grok-bot-setup.pdf
+/marketing/*.tar.gz
