@@ -140,7 +140,7 @@ services:
     #
     # The services do not have to share a tag: the script stamps one per
     # invocation, so publishing only the frontend leaves the others on theirs.
-    image: docker.io/kunhah/agontrade-frontend:20261123-111951-86f50b9b
+    image: docker.io/kunhah/agontrade-frontend:20261208-153413-9fdd3038
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       <<: *frontend-environment
@@ -179,7 +179,7 @@ services:
     init: true
     # Literal tag for the same reasons as the frontend image above;
     # scripts/publish_images.sh rewrites it on every publish.
-    image: docker.io/kunhah/agontrade-frontend:20261123-111951-86f50b9b
+    image: docker.io/kunhah/agontrade-frontend:20261208-153413-9fdd3038
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       <<: *frontend-environment
@@ -189,7 +189,7 @@ services:
       # rejects any origin not listed, so this must name the live site's own hosts
       # rather than inherit AgonTrade's list.
       ALLOWED_ORIGINS: "${AGON_ALLOWED_ORIGINS:-${AXIOM_ALLOWED_ORIGINS:-https://agontrade.io,https://www.agontrade.io,http://72.62.107.127:8080,http://localhost:8080,http://127.0.0.1:8080}}"
-      RESEND_FROM_EMAIL: "${AGON_RESEND_FROM_EMAIL:-${AXIOM_RESEND_FROM_EMAIL:-AgonTrade <no-reply@agontrade.cloud>}}"
+      RESEND_FROM_EMAIL: "${AGON_RESEND_FROM_EMAIL:-${AXIOM_RESEND_FROM_EMAIL:-AgonTrade <no-reply@agontrade.io>}}"
       # Social login lands back on the live site's own host, under its own Google
       # client (its console must list agontrade.io, with and without www).
       # Falls back to the shared client if no site-specific one is set.
@@ -238,7 +238,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261123-111951-86f50b9b
+    image: docker.io/kunhah/agontrade-backend:20261208-153413-9fdd3038
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     environment:
       # Server
@@ -401,7 +401,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261123-111951-86f50b9b
+    image: docker.io/kunhah/agontrade-backend:20261208-153413-9fdd3038
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Forward OI/liquidation capture is research ingestion, not a production
     # dependency. It keeps an all-market WebSocket open, so make it explicit.
@@ -450,7 +450,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261123-111951-86f50b9b
+    image: docker.io/kunhah/agontrade-backend:20261208-153413-9fdd3038
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Full tick capture is intentionally opt-in. It receives every Binance
     # aggTrade for every configured market, which is material public ingress
@@ -494,7 +494,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261123-111951-86f50b9b
+    image: docker.io/kunhah/agontrade-backend:20261208-153413-9fdd3038
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Keep the second-venue full-tick stream behind the same explicit research
     # profile as Binance. Its sample interval reduces disk writes, not the
@@ -531,7 +531,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-backend:20261123-111951-86f50b9b
+    image: docker.io/kunhah/agontrade-backend:20261208-153413-9fdd3038
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     # Options snapshots are compact but still continuous external polling.
     # Collect them only during a defined research window.
@@ -643,7 +643,7 @@ services:
     # image from the registry, not compile Rust on the deploy host — and a
     # `build:` present alongside a stale local `:local` tag is precisely how a
     # deploy ends up running old code.
-    image: docker.io/kunhah/agontrade-arbitrage:20261123-111951-86f50b9b
+    image: docker.io/kunhah/agontrade-arbitrage:20261208-153413-9fdd3038
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     profiles: ["arbitrage"]
     environment:
@@ -848,7 +848,7 @@ services:
     # accumulate until the container cannot even be stopped. tini does the
     # reaping and costs one process.
     init: true
-    image: docker.io/kunhah/agontrade-arbitrage:20261123-111951-86f50b9b
+    image: docker.io/kunhah/agontrade-arbitrage:20261208-153413-9fdd3038
     pull_policy: ${agontrade_IMAGE_PULL_POLICY:-missing}
     profiles: ["recorder"]
     environment:

@@ -439,6 +439,98 @@ feed id is the disabled sentinel.
 
 ---
 
+## 9b. Solana Perps (perpetual futures on Solana)
+
+Added 2026-12-08. "Solana Perps" is the app's name for the perpetual markets of
+Pacifica, a third-party order-book exchange on Solana. AgonTrade does not run
+the exchange: markets, matching and custody are Pacifica's. The id in data,
+credentials and config is `pacifica`.
+
+**Research (AgonTrade_Arbitrage).** The funding screener reads the venue through
+its public API: 80 perpetual markets with hourly funding, the SOL-USDC spot
+market, order-book prices for the 12 largest markets and up to 4000 hours of
+funding history per market for the carry replay. The funding page has a "Solana
+only" filter and lists turned-down routes with the reason. Details and replay
+results: [CARRY.md](../AgonTrade_Arbitrage/CARRY.md), section 7.
+
+**Trading (AgonTrade_Bot and AgonTrade_Arbitrage).** Both services have an
+order adapter for the venue:
+
+- Bot: [brokers/pacifica.rs](../AgonTrade_Bot/src/brokers/pacifica.rs)
+  (`BrokerType::Pacifica`), so a user's bot can trade a Solana perp like any
+  other futures venue.
+- Arbitrage: [exchanges/pacifica.rs](../AgonTrade_Arbitrage/exchanges/pacifica.rs)
+  (`ExchangeType::Pacifica`), so the carry manager can use it as its perp leg.
+
+**Where it is in the app.**
+
+- Dashboard → Markets group → Markets → **Solana Perps**: every market with
+  price, hourly funding, funding annualized, 24h volume and spread, and a
+  "Create bot" button that opens the bot form on that market. Deep link:
+  `/dashboard?tab=markets&view=solana-perps`. Rows come from
+  `GET /api/v1/solana-perps/markets` on the arbitrage service, which serves
+  the funding screener's latest read, so the view costs the venue nothing.
+- Dashboard → Account group → Connections → **Solana wallet**: the connect
+  panel. The same panel appears in the bot form when the venue is picked.
+- Dashboard → Trade group → Arbitrage → Scanners → Funding (advanced mode):
+  the carry research. The arbitrage terminal is mounted inside the dashboard
+  workspace; `/dashboard?tab=arbitrage&screen=funding#scanners` opens it, and
+  the standalone `/arbitrage` page still works.
+
+**Connecting (no API key to paste).**
+
+1. The user deposits USDC at Pacifica from their Solana wallet. An account
+   exists there only after the first deposit.
+2. `POST /api/brokers/pacifica/agent/prepare` generates a new keypair (the
+   "agent") and returns the text the wallet must sign.
+3. The wallet signs that text (`signMessage`; nothing goes on-chain, no fee).
+4. `POST /api/brokers/pacifica/agent/confirm` checks the signature, sends the
+   binding to Pacifica and stores the credential in the vault: `api_key` is the
+   wallet address, `secret_key` is the agent's secret key.
+
+Code: [api/pacifica_agent.rs](../AgonTrade_Bot/src/api/pacifica_agent.rs) and
+`components/solana_perps_connect.rs` in the frontend.
+
+**What the agent key can do.** It signs orders, cancels, leverage and margin
+changes for that one account. The wallet's own key never leaves the wallet, and
+both adapters refuse a key whose address is the account itself. Unlike a
+Hyperliquid agent, Pacifica's API also accepts an agent signature on a
+withdrawal request; the request has an amount and no destination, so it pays
+USDC to the account's own wallet and nowhere else. Neither adapter calls it.
+Two-factor authentication at Pacifica makes every withdrawal need a code.
+
+**Verified on the test network, 2026-12-08.** Pacifica's test network runs on
+Solana devnet with test funds. Against a throwaway account there:
+
+- Setup: test dollars minted from the venue's devnet faucet, deposited, and an
+  agent key bound with the same message and request the connect screen sends.
+- Bot adapter: market buy and sell filled, a limit order rested and cancelled,
+  a stop order rested and cancelled, an order was found by its client id, and
+  in spot mode a sell with nothing held was refused without opening a short.
+- Arbitrage adapter: an immediate-or-cancel limit under the market filled
+  nothing and was not left resting; an IOC short and its cover both filled.
+
+Rerun with the ignored tests (they hard-code the test network):
+`cargo test --lib pacifica_testnet -- --ignored --nocapture` in AgonTrade_Bot
+and `cargo test --lib pacifica_exchange_testnet -- --ignored --nocapture` in
+AgonTrade_Arbitrage. Both read `PACIFICA_TEST_ACCOUNT` and
+`PACIFICA_TEST_AGENT_KEY`; the Bot reads them from its `.env`.
+`pacifica_testnet_fund_and_bind` sets up a new test account from a devnet
+keypair file.
+
+**Not yet verified.**
+
+- The connect screen in a browser with a real wallet extension, and a bot
+  started from the app trading through it. Both need a deploy.
+- Anything on the main network.
+- Fees are not reported per order; the balance reflects them.
+- Not built: the venue's spot market as a tradable leg, a quote stream (quotes
+  are polled), and an in-app deposit.
+
+**Limits.** Without an API config key the venue allows 100 request credits a
+minute per server address, shared by all users. Set `PACIFICA_API_CONFIG_KEY`
+to raise it.
+
 ## 10. Known gaps (Tier 2/3 follow-ups)
 
 - **Persistence** of the treasury indexer (currently in-process atomic
